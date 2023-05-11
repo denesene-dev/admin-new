@@ -104,11 +104,24 @@ const Sidebar = () => {
         // filter items by subCategories
         if (typeof links !== 'undefined') {
           links?.forEach((link) => {
+            const {children} = link
+
             if (
               lowercase(link?.name).includes(searchVal) &&
               results.findIndex((i) => i.id === item.id) === -1
             ) {
               results.push(item)
+            }
+
+            if (typeof children !== 'undefined') {
+              children.forEach(({ name: childName }) => {
+                if (
+                  lowercase(childName).includes(searchVal) &&
+                  results.findIndex((i) => i.id === item.id) === -1
+                ) {
+                  results.push(item)
+                }
+              })
             }
           })
         }
@@ -232,7 +245,7 @@ const Sidebar = () => {
                               >
                                 {children.map(({ id, name, to }) => (
                                   <Link
-                                    className="text-black hover:text-blue-600 hover:underline hover:underline-offset-8 hover:animate-pulse"
+                                    className="dark:text-white text-black hover:text-[#9750DD] hover:underline hover:underline-offset-8 hover:animate-pulse"
                                     href={to}
                                     key={id}
                                   >
