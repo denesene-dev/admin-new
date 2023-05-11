@@ -1,0 +1,438 @@
+import * as React from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { APP_URL } from '@/utils'
+
+import { useCookies } from 'react-cookie'
+import { useImmer } from 'use-immer'
+import { isMobile } from 'react-device-detect'
+import { useAutoAnimate } from '@formkit/auto-animate/react'
+
+import { WithTooltip } from '@/utils/sidebar'
+import { Text, Button, Collapse, Grid, Tooltip, Badge } from '@nextui-org/react'
+import styles from '@/styles/sidebar.module.css'
+import {
+  sidebarItems,
+  HiExternalLink,
+  IoIosArrowBack,
+  CollapseIcon,
+  ExpandIcon,
+  GoSearch,
+  CgDanger,
+  CloseIcon
+} from '@/utils/sidebar'
+
+const Sidebar = () => {
+  const [cookies, setCookies] = useCookies(['sidebar_open'])
+  const [menuItems, setMenuItems] = React.useState(sidebarItems)
+  const [open, setOpen] = React.useState(null)
+  const [search, setSearch] = useImmer({
+    key: '',
+    results: [],
+    status: null
+  })
+  const [animateRef] = useAutoAnimate()
+
+  React.useEffect(() => {
+    setTimeout(() => {
+      if (typeof cookies.sidebar_open !== 'undefined' && !isMobile) {
+        setOpen(JSON.parse(cookies.sidebar_open))
+      }
+    }, 1000)
+  }, [])
+
+  React.useEffect(() => {
+    open !== null && setCookies('sidebar_open', open.toString())
+  }, [open])
+
+  React.useEffect(() => {
+    const { results, status } = search
+
+    if ((status === 'started' || status === 'finished') && results.length) {
+      setMenuItems(results)
+    } else if (
+      (status !== 'no_results' && !results.length) ||
+      status === 'cleared'
+    ) {
+      setMenuItems(sidebarItems)
+    } else {
+      setMenuItems([])
+    }
+  }, [search])
+
+  const handleOpenState = () => {
+    setOpen(!open)
+  }
+
+  const expandMenuItem = (id) => {
+    setOpen(true)
+    const expandItem = menuItems.find((item) => item.id === id)
+    const others = sidebarItems.filter((item) => item.id !== id)
+
+    const expanded = [
+      ...others,
+      {
+        ...expandItem,
+        expanded: true
+      }
+    ]
+
+    setMenuItems(expanded.sort((a, b) => a.id - b.id))
+  }
+
+  const handleSearch = (e) => {
+    const { value } = e.target
+
+    if (value) {
+      setSearch((draft) => {
+        draft.status = 'started'
+        draft.key = value
+      })
+      let results = []
+      const lowercase = (str) => str.toLocaleLowerCase('tr-TR')
+      const searchVal = lowercase(value.trim())
+
+      sidebarItems.forEach((item) => {
+        const name = lowercase(item.name)
+        const { links } = item
+
+        // filter items by name
+        if (name.includes(searchVal)) {
+          results.push(item)
+        }
+
+        // filter items by subCategories
+        if (typeof links !== 'undefined') {
+          links?.forEach((link) => {
+            if (
+              lowercase(link?.name).includes(searchVal) &&
+              results.findIndex((i) => i.id === item.id) === -1
+            ) {
+              results.push(item)
+            }
+          })
+        }
+      })
+
+      if (!results.length) {
+        setSearch((draft) => {
+          draft.status = 'no_results'
+        })
+        return
+      } else {
+        setSearch((draft) => {
+          draft.results = results
+        })
+      }
+    } else {
+      setSearch((draft) => {
+        draft.results = []
+        draft.key = ''
+      })
+    }
+
+    setSearch((draft) => {
+      draft.status = 'finished'
+    })
+  }
+
+  const whenSidebarOpen = {
+    head: (
+      <Link href="/" className={styles['app_sidebar__head_branding']}>
+        <Image
+          src="/logo.png"
+          width={30}
+          height={30}
+          alt="logo"
+          className="-mt-0.5"
+        />
+        <Text className="whitespace-nowrap font-bold tracking-tigher hover:text-[#7d7d7d]">
+          DNSN ADMIN
+        </Text>
+      </Link>
+    ),
+    content: (
+      <Grid.Container className="py-4">
+        <Grid className="w-full">
+          <Collapse.Group splitted className="p-0">
+            {search.status === 'finished' && search.results.length > 0 && (
+              <div className="mb-4">
+                <Text size="revert" css={{ fontWeight: '600' }}>
+                  {search.results.length} sonuç bulundu
+                </Text>
+              </div>
+            )}
+            {search.status === 'no_results' && (
+              <div className="mb-4">
+                <div className="flex items-center justify-center py-2 text-red-400">
+                  <CgDanger />
+                  <b className="bold leading-3 text-xs ml-2 selection:bg-red-100/50">
+                    Aramanızla eşleşen sonuç yok
+                  </b>
+                </div>
+                <Text
+                  css={{
+                    textAlign: 'center',
+                    textDecoration: 'underline',
+                    cursor: 'pointer'
+                  }}
+                  size="small"
+                  onClick={() =>
+                    setSearch((draft) => {
+                      draft.key = ''
+                      draft.status = 'cleared'
+                    })
+                  }
+                >
+                  Filtreyi Kaldır
+                </Text>
+              </div>
+            )}
+            <div ref={animateRef}>
+              {menuItems.map((item) => {
+                if (item?.type === 'button') {
+                  return (
+                    <Link href={item?.to ?? '/'} key={item.id}>
+                      <Button
+                        icon={
+                          <item.icon
+                            fill="currentColor"
+                            className="text-xl ml-2"
+                          />
+                        }
+                        color="gradient"
+                        className="w-full mb-2 text-base"
+                      >
+                        {item.name}
+                      </Button>
+                    </Link>
+                  )
+                }
+
+                return (
+                  <Collapse
+                    key={item.id}
+                    contentLeft={<item.icon size={22} />}
+                    title={<Text h5>{item.name}</Text>}
+                    expanded={item?.expanded}
+                    arrowIcon={<IoIosArrowBack />}
+                  >
+                    <Button.Group
+                      className="w-full overflow-hidden "
+                      color="secondary"
+                    >
+                      <div className="flex flex-wrap gap-2">
+                        {item.links.map(({ name, to, children }, i) => (
+                          <React.Fragment key={i}>
+                            {typeof children !== 'undefined' ? (
+                              <Collapse
+                                className="w-full"
+                                title={<Text h6>{name}</Text>}
+                                arrowIcon={<IoIosArrowBack />}
+                              >
+                                {children.map(({ id, name, to }) => (
+                                  <Link
+                                    className="text-black hover:text-blue-600 hover:underline hover:underline-offset-8 hover:animate-pulse"
+                                    href={to}
+                                    key={id}
+                                  >
+                                    {name}
+                                    <br />
+                                  </Link>
+                                ))}
+                              </Collapse>
+                            ) : (
+                              <Link className="w-full" href={to}>
+                                <Button
+                                  light
+                                  className="w-full hover:underline hover:underline-offset-3 text-base"
+                                >
+                                  {name}
+                                </Button>
+                              </Link>
+                            )}
+                          </React.Fragment>
+                        ))}
+                      </div>
+                    </Button.Group>
+                  </Collapse>
+                )
+              })}
+            </div>
+          </Collapse.Group>
+        </Grid>
+      </Grid.Container>
+    ),
+    footer: (
+      <div>
+        <Link
+          href={APP_URL}
+          target="_blank"
+          className="text-xs flex items-center justify-center gap-1 hover:underline mb-2"
+        >
+          <HiExternalLink size={14} />
+          <span>Siteyi görüntüle</span>
+        </Link>
+        <p className="text-xs text-center">
+          &copy; {new Date().getFullYear()} DNSN - Tüm hakları saklıdır.
+        </p>
+      </div>
+    )
+  }
+
+  const whenSidebarClose = {
+    content: (
+      <div className="w-full flex flex-col gap-6 py-6">
+        {menuItems.map((item) => (
+          <WithTooltip
+            key={item.id}
+            label={item.name}
+            color={item?.type === 'button' ? 'secondary' : 'invert'}
+            className={`${styles.sidebar__icon_btn} ${
+              item?.type === 'button' ? styles.sidebar__active_btn : ''
+            }`}
+            onClick={() => expandMenuItem(item.id)}
+            link={item?.to ?? null}
+          >
+            <item.icon
+              size={22}
+              color={item?.isActive ? '#fff' : 'var(--color)'}
+            />
+          </WithTooltip>
+        ))}
+        <WithTooltip
+          color="error"
+          className={styles.sidebar__icon_gradient}
+          label="Siteyi Görüntüle"
+          link={APP_URL}
+          external
+        >
+          <HiExternalLink />
+        </WithTooltip>
+      </div>
+    )
+  }
+
+  const getContent = (key) =>
+    open ? whenSidebarOpen[key] : whenSidebarClose[key]
+
+  const clearSearchParams = () => {
+    setSearch((d) => {
+      d.key = ''
+      d.results = []
+      d.status = 'cleared'
+    })
+  }
+
+  return (
+    <div
+      className={styles['app_sidebar']}
+      style={{ '--sidebar-width': `${open ? '365' : '60'}px` }}
+      id="sidebar"
+    >
+      <div className={styles['app_sidebar__overlay']}></div>
+      <div
+        className={styles['app_sidebar__head']}
+        style={{ justifyContent: open ? 'space-between' : 'center' }}
+      >
+        {getContent('head')}
+        <div className={styles['app_sidebar__collapse_btn']}>
+          <Button
+            light
+            icon={open ? <CollapseIcon size={28} /> : <ExpandIcon size={28} />}
+            onPress={handleOpenState}
+          />
+        </div>
+      </div>
+      <div
+        className="overflow-x-hidden overflow-y-auto hidden-scrollbar"
+        style={{ padding: open ? '16px' : '16px 8px' }}
+      >
+        <div
+          className="relative"
+          style={
+            !open
+              ? {
+                  margin: '0 auto',
+                  width: '40px'
+                }
+              : {}
+          }
+        >
+          {!open && (
+            <div
+              className={
+                'absolute top-1/2 left-1/2 w-6 h-6 ' + styles['search-btn-bg']
+              }
+              style={{ transform: 'translate(-50%, -50%)' }}
+            ></div>
+          )}
+          <label
+            htmlFor="sidebar__search"
+            className="absolute top-0 left-0 h-full inline-flex items-center justify-center cursor-pointer"
+            onClick={() => !open && setOpen(true)}
+            style={{
+              width: open ? '36px' : '100%'
+            }}
+          >
+            <GoSearch size={open ? 16 : 18} />
+          </label>
+          {open === false && search.results.length > 0 && (
+            <Badge
+              shadow
+              size="xs"
+              color="secondary"
+              className="absolute -top-1.5 -right-1.5 pointer-event-none max-h-[20px]"
+            >
+              {search.results.length}
+            </Badge>
+          )}
+          <input
+            type="text"
+            value={search.key}
+            onChange={handleSearch}
+            className={styles.sidebar__search}
+            placeholder={open ? 'Menüde arayın..' : ''}
+            id="sidebar__search"
+            style={
+              open
+                ? {
+                    padding: '10px 2.5rem 10px 38px'
+                  }
+                : {
+                    boxShadow: '0 5px 10px 0 #7408a663',
+                    padding: '8px'
+                  }
+            }
+          />
+          <div
+            className={`${styles['close-icon']} absolute top-0 right-0 inline-flex items-center justify-center w-10 h-full rounded-[10px] select-none transition-all`}
+            onClick={clearSearchParams}
+            style={
+              open && search.key.length > 0
+                ? {
+                    opacity: '100%',
+                    pointerEvents: 'auto',
+                    userSelect: 'auto',
+                    transform: 'scale(1)'
+                  }
+                : {
+                    opacity: '0',
+                    pointerEvents: 'none',
+                    userSelect: 'none',
+                    transform: 'scale(0)'
+                  }
+            }
+          >
+            <CloseIcon size={20} />
+          </div>
+        </div>
+
+        {getContent('content')}
+        {getContent('footer')}
+      </div>
+    </div>
+  )
+}
+
+export default Sidebar

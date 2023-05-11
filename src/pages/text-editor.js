@@ -1,0 +1,165 @@
+import * as React from 'react'
+import Head from 'next/head'
+import ContentLayout from '@/components/layout/content'
+
+// Utils
+import { $fetch, checkCookie, BASE_URL, apiUrl, findAuthToken } from '@/utils'
+import { SkeletonView, editorSettings, getLabel } from '@/utils/text-editor'
+
+import axios from 'axios'
+import { toast } from 'react-toastify'
+import { Editor } from '@tinymce/tinymce-react'
+import useDarkMode from '@/hooks/useDarkMode'
+import { Button } from '@nextui-org/react'
+
+// Mui
+import InputLabel from '@mui/material/InputLabel'
+import MenuItem from '@mui/material/MenuItem'
+import FormControl from '@mui/material/FormControl'
+import Select from '@mui/material/Select'
+
+const TextEditor = () => {
+  const isDark = useDarkMode()
+  const [token] = findAuthToken()
+
+  const [selectedId, setSelectedId] = React.useState(0)
+  const [adminTexts, setAdminTexts] = React.useState([])
+  const [loading, setLoading] = React.useState(false)
+  const [content, setContent] = React.useState('')
+  const [trigger, setTrigger] = React.useState(false)
+
+  // EDITOR SETTINGS
+  const editor = React.useRef(null)
+  const contentCSS = [`${BASE_URL}/editor.css`]
+
+  if (isDark) {
+    contentCSS.push('dark')
+  }
+  // EDITOR SETTINGS END
+
+  React.useEffect(() => {
+    $fetch('GetWhatIsDnsnsAdminTexts').then((res) => {
+      console.log(res)
+      setAdminTexts(res)
+    })
+  }, [trigger])
+
+  React.useEffect(() => {
+    const filterText = adminTexts.filter(
+      (i) => i.WhatIsDnsnsTextId === selectedId
+    )[0]
+    setContent(filterText?.Text ?? '')
+  }, [selectedId])
+
+  const saveEditor = async () => {
+    setLoading(true)
+
+    const updateVal = editor.current.getContent()
+    const body = {
+      Text: updateVal,
+      WhatIsDnsnTextTypeId: selectedId,
+      WhatIsDnsnsTextId: ''
+    }
+
+    try {
+      const res = await axios.post(apiUrl('UpdateWhatIsDnsnsText'), body, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+
+      if (res.status === 204) {
+        toast.success('Başarıyla güncellendi!')
+        setTrigger((prevVal) => !prevVal)
+      } else {
+        throw new Error('An error occurred while updating post..')
+      }
+    } catch (e) {
+      toast.error('Değişiklikler kaydedilemedi')
+      console.error(e.message)
+    }
+
+    setLoading(false)
+  }
+
+  const Selecter = () => {
+    const handleChange = (event) => {
+      setSelectedId(event.target.value)
+    }
+
+    return (
+      <FormControl color="secondary" variant="filled" sx={{ minWidth: 240 }}>
+        <InputLabel id="selecter">Düzenlenecek Sayfa</InputLabel>
+        <Select
+          labelId="selecter"
+          id="selecter"
+          value={selectedId}
+          color="secondary"
+          label="Seçin"
+          onChange={handleChange}
+        >
+          <MenuItem value={0}>Seçin</MenuItem>
+          {adminTexts?.map(({ WhatIsDnsnsTextId: TextID }) => (
+            <MenuItem value={TextID} key={TextID}>
+              {getLabel(TextID)}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+    )
+  }
+
+  return (
+    <React.Fragment>
+      <Head>
+        <title>Text Editor - Admin</title>
+      </Head>
+      <ContentLayout
+        title="Text Editor"
+        endContent={
+          <SkeletonView data={[...adminTexts]} whenLoad={<Selecter />} />
+        }
+      >
+        {selectedId > 0 && (
+          <React.Fragment>
+            <div
+              style={{
+                opacity: loading ? '75%' : '100%',
+                transform: loading ? 'scale(0.9)' : 'scale(1)'
+              }}
+              className="transition-all"
+            >
+              <Editor
+                apiKey={process.env.NEXT_PUBLIC_TEXT_EDITOR_APP_ID}
+                init={{
+                  ...editorSettings,
+                  skin: `oxide${isDark ? '-dark' : ''}`,
+                  content_css: contentCSS
+                }}
+                onInit={(evt, _editor) => {
+                  editor.current = _editor
+                }}
+                disabled={loading}
+                initialValue={content}
+              />
+            </div>
+            <Button
+              color="gradient"
+              size="lg"
+              css={{ m: '32px auto 0 auto' }}
+              auto
+              ghost
+              disabled={loading}
+              onClick={saveEditor}
+            >
+              Değişiklikleri Kaydet
+            </Button>
+          </React.Fragment>
+        )}
+      </ContentLayout>
+    </React.Fragment>
+  )
+}
+
+export const getServerSideProps = async (ctx) => checkCookie(ctx)
+export default TextEditor

@@ -1,0 +1,244 @@
+// Icons
+import { RxGlobe, RxHome } from 'react-icons/rx'
+import { MdOutlineAdminPanelSettings } from 'react-icons/md'
+import { BiSupport } from 'react-icons/bi'
+import {
+  RiSuitcaseLine,
+  RiUserSettingsLine,
+  RiCloseCircleFill,
+  RiSurveyLine
+} from 'react-icons/ri'
+import { TfiDropbox } from 'react-icons/tfi'
+import { RxGear, RxCube } from 'react-icons/rx'
+import { HiExternalLink } from 'react-icons/hi'
+import { IoIosArrowBack } from 'react-icons/io'
+import { CgDanger } from 'react-icons/cg'
+import {
+  TbLayoutSidebarLeftCollapse,
+  TbLayoutSidebarRightCollapse
+} from 'react-icons/tb'
+import { GoSearch } from 'react-icons/go'
+
+//
+import { Tooltip } from '@nextui-org/react'
+import Link from 'next/link'
+
+export const sidebarItems = [
+  {
+    id: 1,
+    name: 'Ana Sayfa',
+    icon: RxHome,
+    isActive: true,
+    type: 'button',
+    to: '/'
+  },
+  {
+    id: 2,
+    name: 'Kullanıcı Ayarları',
+    icon: MdOutlineAdminPanelSettings,
+    links: [
+      {
+        name: 'Kullanıcı Kartları',
+        to: '/settings'
+      },
+      {
+        name: 'DNSN Organizasyon',
+        to: '/text-editor'
+      },
+      {
+        name: 'Rol Tanımları',
+        to: '/text-editor'
+      }
+    ],
+    subUrl: '/admin'
+  },
+  {
+    id: 4,
+    name: 'Müşteri Yönetimi',
+    icon: RiSuitcaseLine,
+    links: [
+      {
+        name: 'Müşteri Kartları',
+        to: '/sample'
+      },
+      {
+        name: 'Müşteri Listesi',
+        to: '/sample'
+      },
+      {
+        name: 'Müşteri Bilgi Listesi',
+        to: '/sample/profiles'
+      },
+      {
+        name: 'Kutu/Anket Değişkenleri',
+        to: '/sample/profiles'
+      },
+      {
+        name: 'Müşteri Sonuç Raporları',
+        to: '/sample/profiles'
+      },
+      {
+        name: 'Müşteri Destek İşlemleri',
+        to: '/sample/profiles'
+      },
+      {
+        name: 'Müşteri Yetki/Rol Tanımları',
+        to: '/sample/profiles'
+      }
+    ],
+    subUrl: '/consumer'
+  },
+  {
+    id: 3,
+    name: 'Site Yönetimi',
+    icon: RxGlobe,
+    links: [
+      {
+        name: 'Üyeye Yönelik Değişkenler',
+        to: '/management',
+        children: [
+          {
+            id: 1,
+            name: 'Tüketici Profili',
+            to: '/management'
+          },
+          {
+            id: 2,
+            name: 'Zaman Kullanımı',
+            to: '/examples'
+          }
+        ]
+      },
+      {
+        name: 'DNSN Nedir? Yönetimi',
+        to: '/text-editor'
+      },
+      {
+        name: 'Websitesi Raporları',
+        to: '/examples'
+      }
+    ],
+    subUrl: '/management'
+  },
+  {
+    id: 6,
+    name: 'Kutu Yönetimi',
+    icon: TfiDropbox,
+    links: [
+      {
+        name: 'Kutu Tanımları',
+        to: '/kututanim'
+      },
+      {
+        name: 'Kutu Üretimi',
+        to: '/kutu'
+      },
+      {
+        name: 'Kutu Sevk Takip',
+        to: '/kutueslestirme'
+      },
+      {
+        name: 'Dağıtım Takip Raporları',
+        to: '/kutueslestirme'
+      },
+      {
+        name: 'Kutu Anket Raporları',
+        to: '/kutueslestirme'
+      },
+      {
+        name: 'İade Edilen Kutular',
+        to: '/kutuiade'
+      }
+    ],
+    subUrl: '/box'
+  },
+  {
+    id: 5,
+    name: 'Üye Yönetimi',
+    icon: RiUserSettingsLine,
+    links: [
+      {
+        name: 'Puan Yönetimi',
+        to: '/settings'
+      },
+      {
+        name: 'Anket Yorum Takip',
+        to: '/profiles'
+      },
+      {
+        name: 'Açık Destek Talepleri',
+        to: '/users'
+      },
+      {
+        name: 'Aktif Destek Talepleri',
+        to: '/users'
+      },
+      {
+        name: 'Kapalı Destek Talepleri',
+        to: '/users'
+      }
+    ],
+    subUrl: '/admin'
+  },
+  {
+    id: 7,
+    name: 'Operasyon Yönetimi',
+    icon: RxCube,
+    links: [
+      {
+        name: 'Stok İşlemleri',
+        to: '/info'
+      },
+      {
+        name: 'Fiziksel Kutular',
+        to: '/info'
+      },
+      {
+        name: 'Tedarikçiler',
+        to: '/info'
+      },
+      {
+        name: 'Ürün Alım Emirleri',
+        to: '/info'
+      },
+      {
+        name: 'Diğer Alım Emirleri',
+        to: '/info'
+      }
+    ],
+    subUrl: '/stock'
+  }
+]
+
+export const WithTooltip = (props) => {
+  const base = (
+    <Tooltip
+      {...props}
+      content={props.label}
+      color={props.color ?? 'primary'}
+      placement="right"
+      className={`${props.className} inline-flex items-center justify-center w-full h-[40px] rounded-[10px] cursor-pointer`}
+      style={{ border: '1px solid var(--border-color)', color: 'currentcolor' }}
+    >
+      {props.children}
+    </Tooltip>
+  )
+
+  const withLink = (url, external = false) => (
+    <Link href={url} target={Boolean(external) ? '_blank' : '_self'}>
+      {base}
+    </Link>
+  )
+
+  return props?.link ? withLink(props.link, props.external) : base
+}
+
+export {
+  HiExternalLink,
+  IoIosArrowBack,
+  TbLayoutSidebarLeftCollapse as CollapseIcon,
+  TbLayoutSidebarRightCollapse as ExpandIcon,
+  GoSearch,
+  CgDanger,
+  RiCloseCircleFill as CloseIcon
+}

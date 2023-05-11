@@ -1,0 +1,23 @@
+import { Text } from '@nextui-org/react'
+
+const ContentLayout = ({ title, children, endContent = null }) => {
+  return (
+    <>
+      <div
+        className="px-6 py-4 flex items-center"
+        style={{
+          borderBottom: '1px solid #7408a6',
+          justifyContent: endContent !== null ? 'space-between' : 'flex-start'
+        }}
+      >
+        <Text h2 css={{ mb: 0 }}>
+          {title}
+        </Text>
+        {endContent}
+      </div>
+      <div className="p-6">{children}</div>
+    </>
+  )
+}
+
+export default ContentLayout
