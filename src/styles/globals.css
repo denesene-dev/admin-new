@@ -6,7 +6,7 @@
 * {
   scroll-behavior: smooth !important;
   -webkit-tap-highlight-color: transparent;
-  font-family: "Montserrat", sans-serif !important;
+  font-family: 'Montserrat', sans-serif !important;
 }
 
 html,
@@ -81,8 +81,8 @@ div[data-overlay-container='true'] {
 }
 
 .zoom-in:hover {
-  transform: scale(1.1)!important;
-  box-shadow: 0 25px 50px -12px rgba(0,0,0,.45);
+  transform: scale(1.1) !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
 }
 
 ._grid-home {
@@ -111,7 +111,6 @@ div[data-overlay-container='true'] {
   }
 }
 
-
 /* Dark -- Colors */
 @media (prefers-color-scheme: dark) {
   *::-webkit-scrollbar-thumb:hover {
@@ -122,6 +121,6 @@ div[data-overlay-container='true'] {
   }
   .zoom-in:hover {
     box-shadow: 0 25px 50px -12px #222;
-    border-color: rgba(255,255,255,.2)
+    border-color: rgba(255, 255, 255, 0.2);
   }
 }

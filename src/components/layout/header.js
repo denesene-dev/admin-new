@@ -4,6 +4,7 @@ import { useCookies } from 'react-cookie'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import WeatherWidget from '@/components/widgets/weatherService'
+import Toggle from '../../Toggle'
 
 const Header = () => {
   const router = useRouter()
@@ -68,6 +69,7 @@ const Header = () => {
       </Modal>
       <div className="flex items-center justify-between w-full h-full px-4">
         <WeatherWidget />
+        <Toggle />
         <Dropdown placement="bottom-right">
           <Dropdown.Trigger>
             <div className="inline-flex justify-between items-center px-2 gap-2 select-none cursor-pointer">
