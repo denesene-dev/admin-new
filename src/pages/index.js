@@ -45,11 +45,11 @@ export default function Home() {
         <title>DNSN ADMIN</title>
       </Head>
       <div className="relative flex items-center justify-center w-full h-full">
-        <div className="max-w-4xl -mt-44">
+        <div className="max-w-4xl flex flex-col h-full gap-6">
           <Text h2 css={{ ta: 'center' }}>
             Admin Paneline Hoş Geldiniz!
           </Text>
-          <div className="rounded-3xl _grid-home">
+          <div className="rounded-3xl _grid-home flex-[1] max-h-[400px]">
             {helpers.map((state, i) => (
               <div className="flex items-center justify-center" key={i}>
                 <Link

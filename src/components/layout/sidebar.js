@@ -9,7 +9,7 @@ import { isMobile } from 'react-device-detect'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 
 import { WithTooltip } from '@/utils/sidebar'
-import { Text, Button, Collapse, Grid, Tooltip, Badge } from '@nextui-org/react'
+import { Text, Button, Collapse, Grid, Badge } from '@nextui-org/react'
 import styles from '@/styles/sidebar.module.css'
 import {
   sidebarItems,
@@ -104,7 +104,7 @@ const Sidebar = () => {
         // filter items by subCategories
         if (typeof links !== 'undefined') {
           links?.forEach((link) => {
-            const {children} = link
+            const { children } = link
 
             if (
               lowercase(link?.name).includes(searchVal) &&
@@ -304,6 +304,7 @@ const Sidebar = () => {
             className={`${styles.sidebar__icon_btn} ${
               item?.type === 'button' ? styles.sidebar__active_btn : ''
             }`}
+            id="sidebar-icon-btn"
             onClick={() => expandMenuItem(item.id)}
             link={item?.to ?? null}
           >
@@ -340,12 +341,21 @@ const Sidebar = () => {
   return (
     <div
       className={styles['app_sidebar']}
-      style={{ '--sidebar-width': `${open ? '365' : '60'}px` }}
+      style={{
+        '--sidebar-width': `${open ? '365' : '60'}px`,
+        transform: `scale(${open ? '0.95' : '1'})`,
+        borderRadius: `${open ? '1.5em' : '0 1.5em 1.5em 0'}`,
+        marginLeft: open ? '15px' : '0'
+      }}
       id="sidebar"
     >
-      <div className={styles['app_sidebar__overlay']}></div>
+      <div
+        className={styles['app_sidebar__overlay']}
+        id="sidebar_overlay"
+      ></div>
       <div
         className={styles['app_sidebar__head']}
+        id="sidebar-heading"
         style={{ justifyContent: open ? 'space-between' : 'center' }}
       >
         {getContent('head')}
@@ -377,6 +387,7 @@ const Sidebar = () => {
               className={
                 'absolute top-1/2 left-1/2 w-6 h-6 ' + styles['search-btn-bg']
               }
+              id="search-btn-bg"
               style={{ transform: 'translate(-50%, -50%)' }}
             ></div>
           )}
@@ -436,6 +447,7 @@ const Sidebar = () => {
                     transform: 'scale(0)'
                   }
             }
+            id="clear-search-icon"
           >
             <CloseIcon size={20} />
           </div>

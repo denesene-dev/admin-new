@@ -35,7 +35,13 @@ const WeatherService = () => {
 
   const WeatherView = ({ data }) => (
     <div className="flex items-center justify-between gap-1 p-3">
-      <Image src={data.iconSource} width={20} height={20} alt="weather_icon" />
+      <Image
+        src={data.iconSource}
+        width={20}
+        height={20}
+        alt="weather_icon"
+        className="weather-icon"
+      />
       <div className="flex flex-col px-1">
         <Text size="$xs">Bursa</Text>
         <Text b size="$lg" css={{ letterSpacing: '-.035em', mt: '-8px' }}>

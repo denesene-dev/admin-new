@@ -3,16 +3,16 @@
   flex-direction: column;
   min-width: var(--sidebar-width);
   height: 100%;
-  border-right: 1px solid rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   transition: 0.2s all ease;
   flex-basis: var(--sidebar-width);
   background-color: #f9f9f9;
   position: relative;
   z-index: var(--z);
+  border-radius: 1.5em;
 }
 
 .app_sidebar__overlay {
-  --image-url: url('/images/light-bg.jpg');
   position: absolute;
   top: 0;
   left: 0;
@@ -22,7 +22,7 @@
   z-index: -1;
   opacity: 0.25;
   transition: 0.3s opacity ease-in-out;
-  background-image: var(--image-url);
+  background-image: url('/images/light-bg.jpg');
   background-repeat: no-repeat;
   background-position: bottom left;
   background-attachment: fixed;
@@ -107,48 +107,4 @@ input.sidebar__search:focus {
 
 .close-icon {
   color: #1d1d1f;
-}
-
-html.dark-theme #app_sidebar,
-html.dark-theme .app_sidebar__overlay {
-  background-color: #101010;
-  --image-url: url('/images/dark-bg.png');
-}
-
-@media (prefers-color-scheme: dark) {
-  .app_sidebar {
-    background-color: #101010;
-  }
-
-  .app_sidebar__overlay {
-    --image-url: url('/images/dark-bg.png');
-  }
-
-  .search-btn-bg,
-  input.sidebar__search {
-    background: #292f3d;
-  }
-
-  .app_sidebar,
-  .app_sidebar__head {
-    border-color: rgba(255, 255, 255, 0.2);
-  }
-  input.sidebar__search {
-    border-color: rgba(255, 255, 255, 0.1);
-    color: #f9f9f9;
-  }
-  input.sidebar__search:hover {
-    border-color: rgba(255, 255, 255, 0.25);
-  }
-  .sidebar__icon_btn {
-    --border-color: rgba(255, 255, 255, 0.1);
-    --color: rgba(255, 255, 255, 0.85);
-  }
-  .sidebar__icon_btn:hover {
-    background: rgba(0, 102, 255, 0.095);
-    --color: #06f;
-  }
-  .close-icon {
-    color: #fefefe;
-  }
 }

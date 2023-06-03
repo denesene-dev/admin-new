@@ -93,6 +93,55 @@ div[data-overlay-container='true'] {
   border: 1px solid rgba(0,0,0,.1) */
 }
 
+html.dark-theme #sidebar {
+  background-color: #101010;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+html.dark-theme #sidebar_overlay {
+  background-image: url('/images/dark-bg.png');
+}
+
+html.dark-theme #sidebar__search {
+  background: #292f3d;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f9f9f9;
+}
+
+html.dark-theme #sidebar__search:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+html.dark-theme #sidebar__search::placeholder {
+  color: #999;
+}
+
+html.dark-theme #sidebar-heading {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+html.dark-theme #sidebar-icon-btn {
+  --border-color: rgba(255, 255, 255, 0.1);
+  --color: rgba(255, 255, 255, 0.85);
+}
+
+html.dark-theme #sidebar-icon-btn:hover {
+  background: rgba(0, 102, 255, 0.095);
+  --color: #06f;
+}
+
+html.dark-theme #clear-search-icon {
+  color: #fefefe;
+}
+
+html.dark-theme #search-btn-bg {
+  background-color: #292f3d;
+}
+
+html.light-theme .weather-icon {
+  filter: invert();
+}
+
 @media screen and (max-width: 1068px) {
   ._grid-home {
     --grid-number: 3;

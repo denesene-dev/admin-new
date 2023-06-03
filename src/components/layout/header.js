@@ -4,7 +4,7 @@ import { useCookies } from 'react-cookie'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import WeatherWidget from '@/components/widgets/weatherService'
-import Toggle from '../../Toggle'
+import ThemeChanger from '@/components/widgets/ThemeChanger'
 
 const Header = () => {
   const router = useRouter()
@@ -69,53 +69,55 @@ const Header = () => {
       </Modal>
       <div className="flex items-center justify-between w-full h-full px-4">
         <WeatherWidget />
-        <Toggle />
-        <Dropdown placement="bottom-right">
-          <Dropdown.Trigger>
-            <div className="inline-flex justify-between items-center px-2 gap-2 select-none cursor-pointer">
-              <div className="py-1 flex flex-col text-right">
-                <Text
-                  span
-                  size={17}
-                  css={{
-                    textGradient: '45deg, $blue600 -20%, $pink600 50%',
-                    whiteSpace: 'nowrap'
-                  }}
-                  weight="bold"
-                >
-                  Murat Aydın
-                </Text>
-                <Text p size="$xs">
-                  Admin Kullanıcısı
-                </Text>
+        <div className="flex items-center justify-end gap-4">
+          <ThemeChanger />
+          <Dropdown placement="bottom-right">
+            <Dropdown.Trigger>
+              <div className="inline-flex justify-between items-center px-2 gap-2 select-none cursor-pointer">
+                <div className="py-1 flex flex-col text-right">
+                  <Text
+                    span
+                    size={17}
+                    css={{
+                      textGradient: '45deg, $blue600 -20%, $pink600 50%',
+                      whiteSpace: 'nowrap'
+                    }}
+                    weight="bold"
+                  >
+                    Murat Aydın
+                  </Text>
+                  <Text p size="$xs">
+                    Admin Kullanıcısı
+                  </Text>
+                </div>
+                <Avatar
+                  size="md"
+                  color="secondary"
+                  src="https://storyset.com/images/avatar-bro.svg"
+                  bordered
+                  squared
+                />
               </div>
-              <Avatar
-                size="md"
-                color="secondary"
-                src="https://storyset.com/images/avatar-bro.svg"
-                bordered
-                squared
-              />
-            </div>
-          </Dropdown.Trigger>
-          <Dropdown.Menu
-            color="secondary"
-            aria-label="Avatar Actions"
-            onAction={handleDropdownAction}
-          >
-            <Dropdown.Item key="profile" css={{ height: '$18' }}>
-              <Text b color="inherit" css={{ d: 'flex' }}>
-                Giriş Yapıldı
-              </Text>
-              <Text b color="inherit" css={{ d: 'flex' }}>
-                @maydin
-              </Text>
-            </Dropdown.Item>
-            <Dropdown.Item key="logout" color="error" withDivider>
-              Çıkış Yap
-            </Dropdown.Item>
-          </Dropdown.Menu>
-        </Dropdown>
+            </Dropdown.Trigger>
+            <Dropdown.Menu
+              color="secondary"
+              aria-label="Avatar Actions"
+              onAction={handleDropdownAction}
+            >
+              <Dropdown.Item key="profile" css={{ height: '$18' }}>
+                <Text b color="inherit" css={{ d: 'flex' }}>
+                  Giriş Yapıldı
+                </Text>
+                <Text b color="inherit" css={{ d: 'flex' }}>
+                  @maydin
+                </Text>
+              </Dropdown.Item>
+              <Dropdown.Item key="logout" color="error" withDivider>
+                Çıkış Yap
+              </Dropdown.Item>
+            </Dropdown.Menu>
+          </Dropdown>
+        </div>
       </div>
     </div>
   )
