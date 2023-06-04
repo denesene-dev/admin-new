@@ -4,7 +4,7 @@ const ContentLayout = ({ title, children, endContent = null }) => {
   return (
     <>
       <div
-        className="px-6 py-4 flex items-center"
+        className="px-6 py-4 flex items-center flex-col md:flex-row gap-2"
         style={{
           borderBottom: '1px solid #7408a6',
           justifyContent: endContent !== null ? 'space-between' : 'flex-start'
