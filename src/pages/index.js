@@ -45,7 +45,7 @@ export default function Home() {
         <title>DNSN ADMIN</title>
       </Head>
       <div className="relative flex items-center justify-center w-full h-full">
-        <div className="max-w-4xl flex flex-col h-full gap-6">
+        <div className="max-w-4xl mt-24 flex flex-col h-full gap-6">
           <Text h2 css={{ ta: 'center' }}>
             Admin Paneline Hoş Geldiniz!
           </Text>

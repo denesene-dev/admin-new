@@ -1,15 +1,12 @@
-// Icons
-import { RxGlobe, RxHome } from 'react-icons/rx'
+import { RxGlobe, RxHome, RxCube } from 'react-icons/rx'
 import { MdOutlineAdminPanelSettings } from 'react-icons/md'
 import { BiSupport } from 'react-icons/bi'
 import {
   RiSuitcaseLine,
   RiUserSettingsLine,
-  RiCloseCircleFill,
-  RiSurveyLine
+  RiCloseCircleFill
 } from 'react-icons/ri'
 import { TfiDropbox } from 'react-icons/tfi'
-import { RxGear, RxCube } from 'react-icons/rx'
 import { HiExternalLink } from 'react-icons/hi'
 import { IoIosArrowBack } from 'react-icons/io'
 import { CgDanger } from 'react-icons/cg'
@@ -19,7 +16,6 @@ import {
 } from 'react-icons/tb'
 import { GoSearch } from 'react-icons/go'
 
-//
 import { Tooltip } from '@nextui-org/react'
 import Link from 'next/link'
 
@@ -99,11 +95,16 @@ export const sidebarItems = [
         children: [
           {
             id: 1,
-            name: 'Tüketici Profili',
-            to: '/management'
+            name: 'Kişisel Özellikler Soru Girişi',
+            to: '/site-yonetimi/kisisel-ozellikler-soru-girisi'
           },
           {
             id: 2,
+            name: 'Tüketici Profili',
+            to: '/examples'
+          },
+          {
+            id: 3,
             name: 'Zaman Kullanımı',
             to: '/examples'
           }

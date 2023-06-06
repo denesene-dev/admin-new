@@ -142,6 +142,10 @@ html.light-theme .weather-icon {
   filter: invert();
 }
 
+html.light-theme .sidebar-children-link:not(:hover) {
+  color: #333;
+}
+
 @media screen and (max-width: 1068px) {
   ._grid-home {
     --grid-number: 3;

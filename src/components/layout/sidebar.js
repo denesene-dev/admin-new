@@ -245,7 +245,7 @@ const Sidebar = () => {
                               >
                                 {children.map(({ id, name, to }) => (
                                   <Link
-                                    className="dark:text-white text-black hover:text-[#9750DD] hover:underline hover:underline-offset-8 hover:animate-pulse"
+                                    className="dark:text-white text-black hover:text-[#9750DD] hover:underline hover:underline-offset-8 hover:animate-pulse sidebar-children-link"
                                     href={to}
                                     key={id}
                                   >
