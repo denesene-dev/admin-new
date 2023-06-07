@@ -243,16 +243,18 @@ const Sidebar = () => {
                                 title={<Text h6>{name}</Text>}
                                 arrowIcon={<IoIosArrowBack />}
                               >
-                                {children.map(({ id, name, to }) => (
-                                  <Link
-                                    className="dark:text-white text-black hover:text-[#9750DD] hover:underline hover:underline-offset-8 hover:animate-pulse sidebar-children-link"
-                                    href={to}
-                                    key={id}
-                                  >
-                                    {name}
-                                    <br />
-                                  </Link>
-                                ))}
+                                {children.map(
+                                  ({ id, name, to: childrenLink }) => (
+                                    <Link
+                                      className="dark:text-white text-black hover:text-[#9750DD] hover:underline hover:underline-offset-8 hover:animate-pulse sidebar-children-link"
+                                      href={`${to}/${childrenLink}`}
+                                      key={id}
+                                    >
+                                      {name}
+                                      <br />
+                                    </Link>
+                                  )
+                                )}
                               </Collapse>
                             ) : (
                               <Link className="w-full" href={to}>

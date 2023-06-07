@@ -138,12 +138,36 @@ html.dark-theme #search-btn-bg {
   background-color: #292f3d;
 }
 
+html.dark-theme .table-actions {
+  background-color: #16181a;
+}
+
 html.light-theme .weather-icon {
   filter: invert();
 }
 
 html.light-theme .sidebar-children-link:not(:hover) {
   color: #333;
+}
+
+html.light-theme .color-onhover:hover svg:not(:hover) {
+  color: #494848;
+}
+
+html.dark-theme .color-onhover:hover svg:not(:hover) {
+  color: #fff;
+}
+
+html.dark-theme .table-actions {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+html.dark-theme .table-actions:hover {
+  border-color: #fff;
+}
+
+.nextui-table-cell {
+  padding-right: 0 !important;
 }
 
 @media screen and (max-width: 1068px) {

@@ -10,7 +10,12 @@ const ContentLayout = ({ title, children, endContent = null }) => {
           justifyContent: endContent !== null ? 'space-between' : 'flex-start'
         }}
       >
-        <Text h2 css={{ mb: 0 }}>
+        <Text
+          h2
+          css={{
+            mb: 0
+          }}
+        >
           {title}
         </Text>
         {endContent}

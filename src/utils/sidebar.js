@@ -1,6 +1,5 @@
 import { RxGlobe, RxHome, RxCube } from 'react-icons/rx'
 import { MdOutlineAdminPanelSettings } from 'react-icons/md'
-import { BiSupport } from 'react-icons/bi'
 import {
   RiSuitcaseLine,
   RiUserSettingsLine,
@@ -91,20 +90,25 @@ export const sidebarItems = [
     links: [
       {
         name: 'Üyeye Yönelik Değişkenler',
-        to: '/management',
+        to: '/site-yonetimi',
         children: [
           {
             id: 1,
             name: 'Kişisel Özellikler Soru Girişi',
-            to: '/site-yonetimi/kisisel-ozellikler-soru-girisi'
+            to: '/kisisel-ozellikler-soru-girisi'
           },
           {
             id: 2,
+            name: 'İlgi Alanları Soru Girişi',
+            to: '/ilgi-alanlari-soru-girisi'
+          },
+          {
+            id: 3,
             name: 'Tüketici Profili',
             to: '/examples'
           },
           {
-            id: 3,
+            id: 4,
             name: 'Zaman Kullanımı',
             to: '/examples'
           }

@@ -7,7 +7,7 @@ const Layout = ({ children }) => (
     <main className="relative w-full h-full overflow-hidden">
       <Header />
       <div
-        className="mt-[75px] overflow-y-auto"
+        className="mt-[75px] overflow-y-auto overflow-x-hidden"
         style={{ height: 'calc(100% - 75px)' }}
       >
         {children}

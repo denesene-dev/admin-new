@@ -85,3 +85,12 @@ export const findAuthToken = (newVal = null) => {
 
   return [operations.get(), operations.set, operations.remove]
 }
+
+/**
+ * @param {string} page
+ * @returns {string}
+ */
+export const title = (page = null) => {
+  const prefix = 'Admin Paneli'
+  return !page ? prefix : `${page} | ${prefix}`
+}
