@@ -2,7 +2,7 @@
 const nextConfig = {
   reactStrictMode: false,
   images: {
-    domains: ['openweathermap.org']
+    domains: ['openweathermap.org', 'api.dene-sene.xyz']
   }
 }
 

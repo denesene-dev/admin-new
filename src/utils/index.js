@@ -94,3 +94,15 @@ export const title = (page = null) => {
   const prefix = 'Admin Paneli'
   return !page ? prefix : `${page} | ${prefix}`
 }
+
+/**
+ * @param {string || null} slug
+ * @param {array} prefixes
+ * @returns {string}
+ */
+export const redirectUrl = (slug = null, prefixes = []) => {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL
+  if (!slug) return baseUrl
+  const prefix = prefixes.join('/')
+  return `${baseUrl}/${prefix}/${slug}`
+}

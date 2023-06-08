@@ -3,13 +3,19 @@ import { FiEdit2, FiCopy } from 'react-icons/fi'
 import { MdOutlineLibraryAdd, MdOutlineDelete } from 'react-icons/md'
 import s from '@/styles/table.module.css'
 
-export default function CustomTable({ data = [], itemId = null }) {
+export default function CustomTable({
+  data = [],
+  itemId = null,
+  filter = true,
+  hideCol
+}) {
   if (!data || !itemId) {
     throw new Error('missing props')
   }
 
-  const filterData = data.filter((item) => item.ItemItemId === itemId)
-  console.log(filterData)
+  const filterData = filter
+    ? data.filter((item) => item.ItemItemId === itemId)
+    : data
 
   return (
     <Table
@@ -21,7 +27,12 @@ export default function CustomTable({ data = [], itemId = null }) {
       color="secondary"
     >
       <Table.Header>
-        <Table.Column align="center">Sıra Numarası</Table.Column>
+        <Table.Column
+          align="center"
+          css={{ d: hideCol === 'order_no' ? 'none' : '' }}
+        >
+          Sıra Numarası
+        </Table.Column>
         <Table.Column align="center">Soru</Table.Column>
         <Table.Column align="center">Soru Tipi</Table.Column>
         <Table.Column align="center">Gereklilik</Table.Column>
@@ -33,7 +44,7 @@ export default function CustomTable({ data = [], itemId = null }) {
         {filterData.length > 0 &&
           filterData.map((item) => (
             <Table.Row key={item.ItemId}>
-              <Table.Cell>
+              <Table.Cell css={{ d: hideCol === 'order_no' ? 'none' : '' }}>
                 <div className="text-center font-semibold">{item.OrderNo}</div>
               </Table.Cell>
               <Table.Cell css={{ mw: '300px' }}>{item.ItemName}</Table.Cell>
