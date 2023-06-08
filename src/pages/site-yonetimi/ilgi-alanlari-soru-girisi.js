@@ -45,7 +45,7 @@ const InterestsPage = ({ data }) => {
           className="max-w-6xl mx-auto py-6"
         >
           {data.map((item) => (
-            <Grid xs={6} md={3}>
+            <Grid xs={6} md={3} key={item.ItemId}>
               <MockItem text={item.ItemName} />
             </Grid>
           ))}

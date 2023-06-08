@@ -43,7 +43,7 @@ const WeatherService = () => {
         className="weather-icon"
       />
       <div className="flex flex-col px-1">
-        <Text size="$xs">Bursa</Text>
+        <Text size="$xs">{data.city}</Text>
         <Text b size="$lg" css={{ letterSpacing: '-.035em', mt: '-8px' }}>
           {data.temperature + data.unit}
         </Text>
