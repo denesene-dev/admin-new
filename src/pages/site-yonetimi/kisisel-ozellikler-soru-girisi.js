@@ -125,7 +125,7 @@ const PersonalPreferences = ({ data }) => {
                   <MenuItem value={9}>
                     Akordiyon içinde Tablolu Sıralama
                   </MenuItem>
-                  <MenuItem value={10}>Pop-up'lı soru</MenuItem>
+                  <MenuItem value={10}>Pop-up&apos;lı soru</MenuItem>
                   <MenuItem value={11}>Tabloda İç İçe Soru</MenuItem>
                 </Select>
               </FormControl>
