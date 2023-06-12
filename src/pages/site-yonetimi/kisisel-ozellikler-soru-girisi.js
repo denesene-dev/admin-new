@@ -2,7 +2,8 @@ import Head from 'next/head'
 import Container from '@/components/layout/content'
 import { Button } from '@nextui-org/react'
 import CustomTable from '@/components/custom/table'
-import { RiCloseFill } from 'react-icons/ri'
+import { RiCloseFill, RiAddFill } from 'react-icons/ri'
+import { VscClose } from 'react-icons/vsc'
 import { getServerSideData } from '@/utils/serverSideData'
 import { title } from '@/utils'
 import { HiOutlineViewGridAdd } from 'react-icons/hi'
@@ -90,10 +91,13 @@ const PersonalPreferences = ({ data }) => {
               Yeni Soru Ekleme
             </h1>
             <span
-              className="cursor-pointer w-[30px] h-[30px] -mt-.5 bg-red-700 text-white rounded-full inline-flex items-center justify-center"
+              className="cursor-pointer"
               onClick={() => setModalVisibility(false)}
             >
-              <RiCloseFill size={20} />
+              <VscClose
+                className="hover:text-red-600 transition-all"
+                size={30}
+              />
             </span>
           </div>
           <form>
@@ -189,6 +193,104 @@ const PersonalPreferences = ({ data }) => {
                 </div>
               </div>
             </div>
+            <div className="grid grid-cols-3 gap-3 mt-3">
+              <div className="flex justify-between items-center ml-3">
+                <div>
+                  <span className="text-xs block -mt-1">Cinsiyet</span>
+                  <RadioGroup name="use-radio-group" className="-mt-1" row>
+                    <MyFormControlLabel
+                      value="first"
+                      label="Erkek"
+                      control={<Radio size="small" />}
+                    />
+                    <MyFormControlLabel
+                      value="second"
+                      label="Kadın"
+                      control={<Radio size="small" />}
+                    />
+                  </RadioGroup>
+                </div>
+              </div>
+              <TextField
+                className="w-full"
+                id="outlined-basic"
+                label="Sıra"
+                variant="outlined"
+                size="small"
+              />
+              <TextField
+                className="w-full"
+                id="outlined-basic"
+                label="Puan"
+                variant="outlined"
+                size="small"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3 mt-3">
+              <FormControl fullWidth size="small">
+                <InputLabel id="demo-simple-select-label-2">Marka</InputLabel>
+                <Select
+                  labelId="demo-simple-select-label-2"
+                  id="demo-simple-select-2"
+                  value={questionDirection}
+                  label="Marka"
+                  onChange={(e) => setQuestionDirection(e.target.value)}
+                >
+                  <MenuItem value="">
+                    <em>None</em>
+                  </MenuItem>
+                  <MenuItem value={1}>Xiaomi</MenuItem>
+                  <MenuItem value={2}>Apple</MenuItem>
+                  <MenuItem value={3}>Samsung</MenuItem>
+                </Select>
+              </FormControl>
+              <div className="flex justify-between items-center ml-3">
+                <div>
+                  <span className="text-xs block -mt-1">Soru Durumu</span>
+                  <RadioGroup name="use-radio-group" className="-mt-1" row>
+                    <MyFormControlLabel
+                      value="first"
+                      label="Aktif"
+                      control={<Radio size="small" />}
+                    />
+                    <MyFormControlLabel
+                      value="second"
+                      label="Pasif"
+                      control={<Radio size="small" />}
+                    />
+                  </RadioGroup>
+                </div>
+              </div>
+              <TextField
+                className="w-full"
+                id="outlined-basic"
+                label="Bonus Soru"
+                variant="outlined"
+                size="small"
+                disabled
+              />
+              <div className="flex justify-between items-center ml-3">
+                <div>
+                  <span className="text-xs block -mt-1">Bonus Soru Durumu</span>
+                  <RadioGroup name="use-radio-group" className="-mt-1" row>
+                    <MyFormControlLabel
+                      value="first"
+                      label="Var"
+                      control={<Radio size="small" />}
+                    />
+                    <MyFormControlLabel
+                      value="second"
+                      label="Yok"
+                      control={<Radio size="small" />}
+                    />
+                  </RadioGroup>
+                </div>
+              </div>
+            </div>
+            <Button color="secondary" flat className="mt-3 w-full">
+              <RiAddFill className="-ml-1 mr-2" size={24} fill="currentColor" />
+              Soruyu Ekle
+            </Button>
           </form>
         </Box>
       </Modal>
