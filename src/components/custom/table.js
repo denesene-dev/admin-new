@@ -2,20 +2,36 @@ import { Table, Tooltip, Badge } from '@nextui-org/react'
 import { FiEdit2, FiCopy } from 'react-icons/fi'
 import { MdOutlineLibraryAdd, MdOutlineDelete } from 'react-icons/md'
 import s from '@/styles/table.module.css'
+import axios from 'axios'
+import { useState } from 'react'
+
+const alertRowInfo = (i) => alert(JSON.stringify(i))
 
 export default function CustomTable({
   data = [],
   itemId = null,
   filter = true,
+  deleteAction = alertRowInfo,
+  editAction = alertRowInfo,
+  addOptionAction = alertRowInfo,
   hideCol
 }) {
   if (!data || !itemId) {
     throw new Error('missing props')
   }
 
-  const filterData = filter
-    ? data.filter((item) => item.ItemItemId === itemId)
-    : data
+  const filterIt = (d) => d.filter((item) => item.ItemItemId === itemId)
+
+  const [filteredData, setFilteredData] = useState(
+    filter ? filterIt(data) : data
+  )
+
+  const updateTable = async () => {
+    const { data: fetchedData } = await axios.get(
+      process.env.NEXT_PUBLIC_API_URL + '/InterestQuestion/GetQuestionTree/true'
+    )
+    setFilteredData(filter ? filterIt(fetchedData) : fetchedData)
+  }
 
   return (
     <Table
@@ -41,8 +57,8 @@ export default function CustomTable({
         <Table.Column hideHeader>Actions</Table.Column>
       </Table.Header>
       <Table.Body>
-        {filterData.length > 0 &&
-          filterData.map((item) => (
+        {filteredData.length > 0 &&
+          filteredData.map((item) => (
             <Table.Row key={item.ItemId}>
               <Table.Cell css={{ d: hideCol === 'order_no' ? 'none' : '' }}>
                 <div className="text-center font-semibold">{item.OrderNo}</div>
@@ -82,17 +98,29 @@ export default function CustomTable({
                   <Tooltip content="Düzenle" color="primary">
                     <FiEdit2
                       className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                      onClick={() => {
+                        return editAction(item)
+                      }}
                     />
                   </Tooltip>
                   <Tooltip content="Seçenek Ekle" color="secondary">
                     <MdOutlineLibraryAdd
                       className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-[#7408a6] hover:scale-125 ${s['scale-onhover']}`}
+                      onClick={() => {
+                        return addOptionAction(item)
+                      }}
                     />
                   </Tooltip>
 
                   <Tooltip content="Sil" color="error">
                     <MdOutlineDelete
                       className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                      onClick={async () => {
+                        let response = await deleteAction(item)
+                        if (typeof response !== 'undefined') {
+                          updateTable()
+                        }
+                      }}
                     />
                   </Tooltip>
 

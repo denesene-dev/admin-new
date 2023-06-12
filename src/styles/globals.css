@@ -149,6 +149,9 @@ html.light-theme .weather-icon {
 html.light-theme .sidebar-children-link:not(:hover) {
   color: #333;
 }
+html.dark-theme .sidebar-children-link:not(:hover) {
+  color: #fff;
+}
 
 html.light-theme .color-onhover:hover svg:not(:hover) {
   color: #494848;
