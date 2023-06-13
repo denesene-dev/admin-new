@@ -7,7 +7,6 @@ import { title } from '@/utils'
 import { HiOutlineViewGridAdd } from 'react-icons/hi'
 import { KisiselOzelliklerSoru } from '@/components/modals/kisisel-ozellikler-soru'
 import { useState } from 'react'
-import { useCookies } from 'react-cookie'
 import NewOptionModal from '@/components/modals/kisisel-ozellikler-secenek'
 
 const PersonalPreferences = ({ data }) => {
@@ -16,33 +15,11 @@ const PersonalPreferences = ({ data }) => {
 
   const [modalVisibility, setModalVisibility] = useState(false)
   const [newOptModal, setNewOptModal] = useState(false)
-
-  const [cookies] = useCookies(['user'])
-  const { adminUser } = cookies
   const [modalType, setModalType] = useState('newQuestion')
 
   const editRow = () => {
     setModalType('editQuestion')
     setModalVisibility(true)
-  }
-
-  const deleteRow = async ({ InterestQuestionId: itemId }) => {
-    if (confirm('Silmek istediğinize emin misiniz?')) {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/InterestQuestion/${itemId}`,
-        {
-          method: 'delete',
-          headers: {
-            Authorization: 'Bearer ' + adminUser
-          }
-        }
-      )
-
-      if (response.status === 200) {
-        return true
-      }
-      return undefined
-    }
   }
 
   const addOption = () => {
@@ -78,7 +55,6 @@ const PersonalPreferences = ({ data }) => {
           data={data}
           itemId={100002}
           editAction={editRow}
-          deleteAction={deleteRow}
           addOptionAction={addOption}
         />
       </Container>

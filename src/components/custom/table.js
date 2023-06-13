@@ -4,34 +4,41 @@ import { MdOutlineLibraryAdd, MdOutlineDelete } from 'react-icons/md'
 import s from '@/styles/table.module.css'
 import axios from 'axios'
 import { useState } from 'react'
-
-const alertRowInfo = (i) => alert(JSON.stringify(i))
+import { useCookies } from 'react-cookie'
+import TableActions from '@/classes/tableaction'
 
 export default function CustomTable({
   data = [],
   itemId = null,
   filter = true,
-  deleteAction = alertRowInfo,
-  editAction = alertRowInfo,
-  addOptionAction = alertRowInfo,
+  editAction = null,
+  deleteAction = null,
+  addOptionAction = null,
   hideCol
 }) {
+  const [cookies] = useCookies(['adminUser'])
+  const { adminUser: access_token } = cookies
+
   if (!data || !itemId) {
     throw new Error('missing props')
   }
 
   const filterIt = (d) => d.filter((item) => item.ItemItemId === itemId)
+  const filteredData = filter ? filterIt(data) : data
 
-  const [filteredData, setFilteredData] = useState(
-    filter ? filterIt(data) : data
-  )
+  // define actions
+  const onDelete = (_item) =>
+    !deleteAction
+      ? TableActions.delete(_item, access_token)
+      : deleteAction(_item, access_token)
 
-  const updateTable = async () => {
-    const { data: fetchedData } = await axios.get(
-      process.env.NEXT_PUBLIC_API_URL + '/InterestQuestion/GetQuestionTree/true'
-    )
-    setFilteredData(filter ? filterIt(fetchedData) : fetchedData)
-  }
+  const onEdit = (_item) =>
+    !editAction ? TableActions.$test(_item) : editAction(_item, access_token)
+
+  const onAddOption = (_item) =>
+    !addOptionAction
+      ? TableActions.$test(_item)
+      : addOptionAction(_item, access_token)
 
   return (
     <Table
@@ -98,29 +105,20 @@ export default function CustomTable({
                   <Tooltip content="Düzenle" color="primary">
                     <FiEdit2
                       className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                      onClick={() => {
-                        return editAction(item)
-                      }}
+                      onClick={() => onEdit(item)}
                     />
                   </Tooltip>
                   <Tooltip content="Seçenek Ekle" color="secondary">
                     <MdOutlineLibraryAdd
                       className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-[#7408a6] hover:scale-125 ${s['scale-onhover']}`}
-                      onClick={() => {
-                        return addOptionAction(item)
-                      }}
+                      onClick={() => onAddOption(item)}
                     />
                   </Tooltip>
 
                   <Tooltip content="Sil" color="error">
                     <MdOutlineDelete
                       className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
-                      onClick={async () => {
-                        let response = await deleteAction(item)
-                        if (typeof response !== 'undefined') {
-                          updateTable()
-                        }
-                      }}
+                      onClick={() => onDelete(item)}
                     />
                   </Tooltip>
 
