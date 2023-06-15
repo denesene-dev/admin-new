@@ -71,8 +71,6 @@ export default function ItemDetail({ data, itemId }) {
           itemId={itemId}
           filter={false}
           hideCol="order_no"
-          editAction={editRow}
-          addOptionAction={addOption}
         />
       </Container>
     </>
