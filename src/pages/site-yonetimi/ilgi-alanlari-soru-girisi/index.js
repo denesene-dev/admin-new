@@ -7,50 +7,31 @@ import { Button } from '@nextui-org/react'
 import { $fetch, redirectUrl, title } from '@/utils'
 import { Grid, Card, Text } from '@nextui-org/react'
 import Container from '@/components/layout/content'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Image from 'next/image'
 import s from '@/styles/table.module.css'
 import { Tooltip } from '@nextui-org/react'
 import { useRouter } from 'next/router'
-import { EditModal, DeleteModal } from '@/components/modals'
+import { EditModal, DeleteModal, AddModal } from '@/components/modals'
 
 const InterestsPage = ({ data }) => {
   const t = 'İlgi Alanları Soru Girişi'
   const pageTitle = title(t)
   const router = useRouter()
 
-  const [images, setImages] = useState([])
   const [modalState, setModalState] = useState(false)
   const [modalType, setModalType] = useState(null)
+  const [selectedInterest, setSelectedInterest] = useState(null)
 
-  useEffect(() => {
-    $fetch('GetInterests').then((res) => setImages(res))
-  }, [])
-
-  const handleDelete = () => {
+  const handleDelete = (i) => {
     setModalState(true)
     setModalType('delete')
+    setSelectedInterest(i.InterestId)
   }
 
   const handleEdit = () => {
     setModalState(true)
     setModalType('edit')
-  }
-
-  /**
-   * @param {object} data_item
-   * @returns {string}
-   */
-  const getImageUrl = (data_item) => {
-    const { ItemName } = data_item
-
-    if (typeof ItemName === 'undefined')
-      throw new Error('item name is required')
-    let find = images.filter((i) => i.Name === ItemName)
-
-    if (!find.length) return false
-
-    return find[0]?.InterestImageUrl
   }
 
   const MockItem = ({ text, imageUrl }) => {
@@ -79,13 +60,38 @@ const InterestsPage = ({ data }) => {
     )
   }
 
+  const $new = () => {
+    setModalState(true)
+    setModalType('new')
+  }
+
   return (
     <>
       {modalState === true ? (
         modalType === 'edit' ? (
-          <EditModal type="ilgi_alanlari" />
+          <EditModal
+            state={modalState}
+            setState={setModalState}
+            type="ilgi_alanlari"
+            title="İlgi Alanını Düzenle"
+          />
         ) : modalType === 'delete' ? (
-          <DeleteModal type="ilgi_alanlari" />
+          <DeleteModal
+            state={modalState}
+            setState={setModalState}
+            params={{
+              selectedInterestId: selectedInterest
+            }}
+            type="ilgi_alanlari"
+            title="Silmek istediğine emin misin?"
+          />
+        ) : modalType === 'new' ? (
+          <AddModal
+            state={modalState}
+            setState={setModalState}
+            type="ilgi_alanlari"
+            title="Yeni İlgi Alanı Oluştur"
+          />
         ) : null
       ) : null}
 
@@ -99,6 +105,7 @@ const InterestsPage = ({ data }) => {
             icon={<HiOutlineViewGridAdd size={24} fill="currentColor" />}
             color="secondary"
             flat
+            onClick={$new}
           >
             İlgi Alanı Ekle
           </Button>
@@ -126,7 +133,7 @@ const InterestsPage = ({ data }) => {
                 }
               }}
             >
-              <div className="relative w-full h-full ">
+              <div className="relative w-full h-full">
                 <button
                   className="absolute top-2 right-8 border-0 inline-flex items-center justify-center cursor-pointer z-10 bg-transparent text-white rounded-full h-[25px] w-[25px]"
                   onClick={handleEdit}
@@ -140,7 +147,7 @@ const InterestsPage = ({ data }) => {
                 </button>
                 <button
                   className="absolute top-2 right-2 border-0 inline-flex items-center justify-center cursor-pointer z-10 bg-transparent text-white rounded-full h-[25px] w-[25px]"
-                  onClick={handleDelete}
+                  onClick={() => handleDelete(item)}
                 >
                   <Tooltip content="Sil" color="error">
                     <MdOutlineDeleteOutline
@@ -150,7 +157,7 @@ const InterestsPage = ({ data }) => {
                   </Tooltip>
                 </button>
 
-                <MockItem text={item.ItemName} imageUrl={getImageUrl(item)} />
+                <MockItem text={item.ItemName} imageUrl={item.imageUrl} />
               </div>
             </Grid>
           ))}
@@ -161,22 +168,29 @@ const InterestsPage = ({ data }) => {
 }
 
 export const getServerSideProps = async () => {
-  let idS = []
+  const data = await getServerSideData('InterestQuestion/GetQuestionTree/false')
 
-  for (let i = 1; i <= 17; i++) {
-    if (i === 2) continue
+  const filteredData = data.props.data
 
-    if (i < 10) {
-      idS.push(parseInt(`10000${i}`))
-    } else {
-      idS.push(parseInt(`1000${i}`))
+  const interests = await $fetch('GetInterests')
+  const response = []
+
+  filteredData.forEach((_) => {
+    let find = interests.filter((i) => i.Name === _.ItemName)[0] ?? false
+
+    if (find !== false) {
+      response.push({
+        ..._,
+        imageUrl: find.InterestImageUrl
+      })
+    }
+  })
+
+  return {
+    props: {
+      data: response
     }
   }
-
-  return await getServerSideData(
-    'InterestQuestion/GetQuestionTree/false',
-    (item) => idS.includes(item?.ItemId)
-  )
 }
 
 export default InterestsPage

@@ -9,7 +9,6 @@ import Layout from '@/components/layout'
 
 import ProgressBar from 'nextjs-progressbar'
 import { useRouter } from 'next/router'
-//import { useEffect } from 'react'
 import useDarkMode from '@/hooks/useDarkMode'
 
 import {
@@ -56,19 +55,6 @@ export default function App({ Component, pageProps }) {
       </BaseAppLayout>
     )
   }
-
-  /* useEffect(() => {
-    let interval = setInterval(() => {
-      let sidebar = document.getElementById('sidebar')
-      sidebar.classList[
-        document.documentElement.classList.contains('dark-theme')
-          ? 'add'
-          : 'remove'
-      ]('dark-sidebar')
-    }, 1000)
-
-    return () => clearInterval(interval)
-  }) */
 
   return (
     <BaseAppLayout>
