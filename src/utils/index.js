@@ -14,7 +14,8 @@ export const apiUrl = (controller) => API_URL + '/' + controller
 
 export const ERROR_MESSAGES = {
   default: 'Bir hata oluştu!',
-  login: 'Kullanıcı kodu veya şifre yanlış girilmiştir!'
+  login: 'Kullanıcı kodu veya şifre yanlış girilmiştir!',
+  edit: 'Güncelleme başarısız!'
 }
 
 /**

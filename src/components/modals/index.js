@@ -35,27 +35,91 @@ const Provider = ({ type, state, setState, title, children }) => {
   )
 }
 
-export const EditModal = ({ ...props }) => (
-  <Provider {...props}>
-    {props.type === 'ilgi_alanlari' && (
-      <form className="flex flex-col gap-4">
-        <Input
-          labelLeft="İlgi&nbsp;Alanı&nbsp;Adı"
-          placeholder="Örnek İlgi Alanı"
-        />
-        <Input
-          labelLeft="İ.A.&nbsp;Başlık&nbsp;Adı"
-          placeholder="Örnek Başlık"
-        />
-        <Input labelLeft="Toplam&nbsp;Puan" placeholder="100" />
-        <input type="file" />
-        <Button icon={<FiSave size={24} />} flat color="secondary" auto>
-          KAYDET
-        </Button>
-      </form>
-    )}
-  </Provider>
-)
+const $setInputParam = (event, which, props) => {
+  const [, get] = props.params.inputValues[which]
+  return get(event.target.value)
+}
+
+const $getInputValue = (which, props) => {
+  return props.params.inputValues[which][0]
+}
+
+/* const setInitialValues = ($props, stateKey, res, resKey) =>
+  $props.params.inputValues[stateKey][1](res[resKey]) */
+
+export const EditModal = ({ ...props }) => {
+  const result =
+    props.type === 'ilgi_alanlari' &&
+    typeof props.params.interests !== 'undefined'
+      ? props.params.interests.filter(
+          (i) => i.Name === props.params.selectedInterest.ItemName
+        )[0] ?? null
+      : null
+
+  useEffect(() => {
+    if (props.type === 'ilgi_alanlari' && result) {
+      props.params.inputValues.name[1](result.Name)
+      props.params.inputValues.header[1](result.HeaderName)
+      props.params.inputValues.totalScore[1](result.TotalScore)
+    }
+  }, [])
+
+  return (
+    <Provider {...props}>
+      {props.type === 'ilgi_alanlari' && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            const values = {}
+            for (const [key, val] of Object.entries(props.params.inputValues)) {
+              values[key] = val[0]
+            }
+            return props.handleSubmit({
+              ...values,
+              _item: props.params?.selectedInterest
+            })
+          }}
+          className="flex flex-col gap-4"
+        >
+          <Input
+            labelLeft="İlgi&nbsp;Alanı&nbsp;Adı"
+            placeholder="Örnek İlgi Alanı"
+            value={$getInputValue('name', props)}
+            onChange={(e) => {
+              $setInputParam(e, 'name', props)
+            }}
+          />
+          <Input
+            labelLeft="İ.A.&nbsp;Başlık&nbsp;Adı"
+            placeholder="Örnek Başlık"
+            value={$getInputValue('header', props)}
+            onChange={(e) => {
+              $setInputParam(e, 'header', props)
+            }}
+          />
+          <Input
+            labelLeft="Toplam&nbsp;Puan"
+            placeholder="100"
+            value={$getInputValue('totalScore', props)}
+            onChange={(e) => {
+              $setInputParam(e, 'totalScore', props)
+            }}
+          />
+          <input type="file" />
+          <Button
+            icon={<FiSave size={24} />}
+            flat
+            color="secondary"
+            auto
+            type="submit"
+          >
+            KAYDET
+          </Button>
+        </form>
+      )}
+    </Provider>
+  )
+}
 
 export const DeleteModal = ({ ...props }) => {
   const [token] = findAuthToken()

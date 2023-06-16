@@ -13,8 +13,11 @@ import s from '@/styles/table.module.css'
 import { Tooltip } from '@nextui-org/react'
 import { useRouter } from 'next/router'
 import { EditModal, DeleteModal, AddModal } from '@/components/modals'
+import { findAuthToken } from '@/utils'
+import { toast } from 'react-toastify'
 
-const InterestsPage = ({ data }) => {
+const InterestsPage = ({ data, interests }) => {
+  const [token] = findAuthToken()
   const t = 'İlgi Alanları Soru Girişi'
   const pageTitle = title(t)
   const router = useRouter()
@@ -23,15 +26,62 @@ const InterestsPage = ({ data }) => {
   const [modalType, setModalType] = useState(null)
   const [selectedInterest, setSelectedInterest] = useState(null)
 
+  // EDIT MODAL STATEMENTS
+  const [interestName, setInterestName] = useState('')
+  const [interestHeader, setInterestHeader] = useState('')
+  const [interestTotalScore, setInterestTotalScore] = useState('')
+
+  const inputValues = {
+    name: [interestName, setInterestName],
+    header: [interestHeader, setInterestHeader],
+    totalScore: [interestTotalScore, setInterestTotalScore]
+  }
+
   const handleDelete = (i) => {
     setModalState(true)
     setModalType('delete')
     setSelectedInterest(i.InterestId)
   }
 
-  const handleEdit = () => {
+  const handleEdit = (item) => {
     setModalState(true)
     setModalType('edit')
+    setSelectedInterest(item)
+  }
+
+  const submitForm = async (values) => {
+    const Id = values?._item?.InterestId
+
+    const payload = {
+      Id,
+      HeaderName: values.header,
+      InterestTypeId: 2,
+      IsPersonalInfo: 0,
+      Name: values.name,
+      TotalScore: values.totalScore
+    }
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/Interest/${Id}`,
+        {
+          method: 'PUT',
+          headers: {
+            Authorization: 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        }
+      )
+
+      if (response.status !== 204) {
+        throw new Error()
+      }
+      return window.location.reload()
+    } catch (e) {
+      toast.error('Başarısız!')
+      console.error('Fetch error: ', e)
+    }
   }
 
   const MockItem = ({ text, imageUrl }) => {
@@ -72,6 +122,12 @@ const InterestsPage = ({ data }) => {
           <EditModal
             state={modalState}
             setState={setModalState}
+            params={{
+              selectedInterest,
+              inputValues,
+              interests
+            }}
+            handleSubmit={submitForm}
             type="ilgi_alanlari"
             title="İlgi Alanını Düzenle"
           />
@@ -136,7 +192,7 @@ const InterestsPage = ({ data }) => {
               <div className="relative w-full h-full">
                 <button
                   className="absolute top-2 right-8 border-0 inline-flex items-center justify-center cursor-pointer z-10 bg-transparent text-white rounded-full h-[25px] w-[25px]"
-                  onClick={handleEdit}
+                  onClick={() => handleEdit(item)}
                 >
                   <Tooltip content="Düzenle" color="primary">
                     <FiEdit3
@@ -188,7 +244,8 @@ export const getServerSideProps = async () => {
 
   return {
     props: {
-      data: response
+      data: response,
+      interests
     }
   }
 }
