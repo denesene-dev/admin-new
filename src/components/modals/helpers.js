@@ -9,7 +9,9 @@ export const modalStyle = {
   width: 800,
   bgcolor: 'background.paper',
   boxShadow: 24,
-  p: 4
+  p: 4,
+  maxHeight: '100vh',
+  overflowY: 'auto'
 }
 
 export const hideSidebar = (s) => {

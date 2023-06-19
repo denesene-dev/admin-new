@@ -1,9 +1,8 @@
 import { Table, Tooltip, Badge } from '@nextui-org/react'
-import { FiEdit2, FiCopy } from 'react-icons/fi'
+import { FiEdit2 } from 'react-icons/fi'
+import { CgOptions } from 'react-icons/cg'
 import { MdOutlineLibraryAdd, MdOutlineDelete } from 'react-icons/md'
 import s from '@/styles/table.module.css'
-import axios from 'axios'
-import { useState } from 'react'
 import { useCookies } from 'react-cookie'
 import TableActions from '@/classes/tableaction'
 
@@ -12,6 +11,7 @@ export default function CustomTable({
   itemId = null,
   filter = true,
   editAction = null,
+  optionsAction = null,
   deleteAction = null,
   addOptionAction = null,
   hideCol
@@ -34,6 +34,11 @@ export default function CustomTable({
 
   const onEdit = (_item) =>
     !editAction ? TableActions.$test(_item) : editAction(_item, access_token)
+
+  const onOptions = (_item) =>
+    !optionsAction
+      ? TableActions.$test(_item)
+      : optionsAction(_item, access_token)
 
   const onAddOption = (_item) =>
     !addOptionAction
@@ -122,9 +127,10 @@ export default function CustomTable({
                     />
                   </Tooltip>
 
-                  <Tooltip content="Kopyala" color="success">
-                    <FiCopy
+                  <Tooltip content="Seçenekler" color="success">
+                    <CgOptions
                       className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-green-500 hover:scale-125 ${s['scale-onhover']}`}
+                      onClick={() => onOptions(item)}
                     />
                   </Tooltip>
                 </div>

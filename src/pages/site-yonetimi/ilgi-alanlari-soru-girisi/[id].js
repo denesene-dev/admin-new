@@ -30,15 +30,11 @@ export default function ItemDetail({ data, itemId }) {
 
   const [modalVisibility, setModalVisibility] = useState(false)
   const [newOptModal, setNewOptModal] = useState(false)
-  const [modalType, setModalType] = useState('newQuestion')
+  const [modalType, setModalType] = useState('')
 
   const editRow = () => {
     setModalType('editQuestion')
     setModalVisibility(true)
-  }
-
-  const addOption = () => {
-    setNewOptModal(true)
   }
 
   return (
@@ -60,7 +56,10 @@ export default function ItemDetail({ data, itemId }) {
             icon={<HiOutlineViewGridAdd size={24} fill="currentColor" />}
             color="secondary"
             flat
-            onClick={() => setModalVisibility(true)}
+            onClick={() => {
+              setModalType('newQuestion')
+              setModalVisibility(true)
+            }}
           >
             Soru Ekle
           </Button>
@@ -69,6 +68,7 @@ export default function ItemDetail({ data, itemId }) {
         <CustomTable
           data={data}
           itemId={itemId}
+          editAction={editRow}
           filter={false}
           hideCol="order_no"
         />

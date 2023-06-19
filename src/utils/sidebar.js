@@ -132,7 +132,7 @@ export const sidebarItems = [
     links: [
       {
         name: 'Kutu Tanımları',
-        to: '/kututanim'
+        to: '/kutu/kutu-tanim'
       },
       {
         name: 'Kutu Üretimi',

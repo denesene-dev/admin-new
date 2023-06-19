@@ -16,6 +16,7 @@ const PersonalPreferences = ({ data }) => {
   const [modalVisibility, setModalVisibility] = useState(false)
   const [newOptModal, setNewOptModal] = useState(false)
   const [modalType, setModalType] = useState('newQuestion')
+  const [selectedItem, setSelectedItem] = useState(null)
 
   const editRow = () => {
     setModalType('editQuestion')
@@ -24,6 +25,12 @@ const PersonalPreferences = ({ data }) => {
 
   const addOption = () => {
     setNewOptModal(true)
+  }
+
+  const optionsAction = (item, token) => {
+    setModalType('options')
+    setModalVisibility(true)
+    setSelectedItem([item, data])
   }
 
   return (
@@ -36,6 +43,7 @@ const PersonalPreferences = ({ data }) => {
         setState={setModalVisibility}
         type={modalType}
         setType={setModalType}
+        selectedItem={selectedItem}
       />
       <NewOptionModal state={newOptModal} setState={setNewOptModal} />
       <Container
@@ -45,7 +53,10 @@ const PersonalPreferences = ({ data }) => {
             icon={<HiOutlineViewGridAdd size={24} fill="currentColor" />}
             color="secondary"
             flat
-            onClick={() => setModalVisibility(true)}
+            onClick={() => {
+              setModalType('newQuestion')
+              setModalVisibility(true)
+            }}
           >
             Soru Ekle
           </Button>
@@ -56,6 +67,7 @@ const PersonalPreferences = ({ data }) => {
           itemId={100002}
           editAction={editRow}
           addOptionAction={addOption}
+          optionsAction={optionsAction}
         />
       </Container>
     </>
