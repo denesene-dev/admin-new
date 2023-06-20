@@ -25,6 +25,47 @@ const items = [
       ["Pop-up'lı soru", 'radio-popup'],
       ['Tabloda İç İçe Soru', 'table']
     ]
+  },
+  {
+    identifier: 'Cinsiyet',
+    opts: [
+      ['Erkek', 'E'],
+      ['Kadın', 'K']
+    ]
+  },
+  {
+    identifier: 'Ana Başlık',
+    opts: '___dynamic.GetInterests'
+  },
+  {
+    identifier: 'Seçenek Yönü',
+    opts: [
+      ['Yan yana, yazı yanda', 'leftAndRight-direction'],
+      ['Yan yana, yazı aşağıda', 'leftAndDown-direction'],
+      ['Alt alta, yazı yanda', 'down-direction']
+    ]
+  },
+  {
+    identifier: 'Cevap Seçimi',
+    opts: [
+      ['Tekli', 'single'],
+      ['Çoklu', 'multiple']
+    ]
+  },
+  {
+    identifier: 'Cevap Tipi',
+    opts: [
+      ['Yazı', 'text'],
+      ['Sayı', 'number']
+    ]
+  },
+  {
+    identifier: 'Fotoğraf Boyutu',
+    opts: [['170px X 170px', 'size120']]
+  },
+  {
+    identifier: 'Marka',
+    opts: '___dynamic.Brand'
   }
 ]
 

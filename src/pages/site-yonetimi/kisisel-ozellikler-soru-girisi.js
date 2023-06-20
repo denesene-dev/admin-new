@@ -18,16 +18,17 @@ const PersonalPreferences = ({ data }) => {
   const [modalType, setModalType] = useState('newQuestion')
   const [selectedItem, setSelectedItem] = useState(null)
 
-  const editRow = () => {
+  const editRow = (item) => {
     setModalType('editQuestion')
     setModalVisibility(true)
+    setSelectedItem(item)
   }
 
   const addOption = () => {
     setNewOptModal(true)
   }
 
-  const optionsAction = (item, token) => {
+  const optionsAction = (item) => {
     setModalType('options')
     setModalVisibility(true)
     setSelectedItem([item, data])
@@ -44,6 +45,7 @@ const PersonalPreferences = ({ data }) => {
         type={modalType}
         setType={setModalType}
         selectedItem={selectedItem}
+        dataTree={data}
       />
       <NewOptionModal state={newOptModal} setState={setNewOptModal} />
       <Container

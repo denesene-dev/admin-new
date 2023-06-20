@@ -7,6 +7,7 @@ import { useMemo } from 'react'
 import ListOptions from '../custom/list'
 import { toast } from 'react-toastify'
 import PCForm from '../custom/personalCharsForm'
+import { useCookies } from 'react-cookie'
 
 export const KisiselOzelliklerSoru = ({
   state,
@@ -17,18 +18,27 @@ export const KisiselOzelliklerSoru = ({
 }) => {
   ///// For type : `option`:
   const [opts, setOpts] = useState([])
+  const [cookies] = useCookies(['adminUser'])
+  const { adminUser: token } = cookies
 
   useMemo(() => {
-    if (type === 'options' && selectedItem !== null) {
-      const [item, data] = selectedItem
+    if (selectedItem !== null) {
+      switch (type) {
+        case 'options':
+          const [item, data] = selectedItem
 
-      const filteredOpts = data?.filter(
-        (i) =>
-          i.InterestQuestionId === item.InterestQuestionId &&
-          i.ItemName !== item.ItemName
-      )
+          const filteredOpts = data?.filter(
+            (i) =>
+              i.InterestQuestionId === item.InterestQuestionId &&
+              i.ItemName !== item.ItemName
+          )
 
-      setOpts(filteredOpts)
+          setOpts(filteredOpts)
+          break
+
+        default:
+          break
+      }
     }
   }, [selectedItem])
 
@@ -48,25 +58,6 @@ export const KisiselOzelliklerSoru = ({
     }
   }
 
-  const getModalTitle = () => {
-    let result
-
-    switch (type) {
-      case 'newQuestion':
-        result = 'Yeni Soru Ekleme'
-        break
-      case 'editQuestion':
-        result = 'Soruyu Düzenle'
-      case 'options':
-        result = 'Seçenekler'
-      default:
-        result = 'Başlık!'
-        break
-    }
-
-    return result
-  }
-
   useEffect(() => hideSidebar(state), [state])
 
   return (
@@ -79,7 +70,9 @@ export const KisiselOzelliklerSoru = ({
       <Box sx={modalStyle}>
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-xl" style={{ marginBottom: 0 }}>
-            {getModalTitle()}
+            {type === 'newQuestion' && 'Yeni Soru Ekleme'}
+            {type === 'editQuestion' && 'Soruyu Düzenle'}
+            {type === 'options' && 'Seçenekler'}
           </h1>
           <span className="cursor-pointer" onClick={() => setState(false)}>
             <CloseIcon
@@ -89,7 +82,7 @@ export const KisiselOzelliklerSoru = ({
           </span>
         </div>
         {type !== 'options' ? (
-          <PCForm type={type} />
+          <PCForm type={type} token={token} defaultValues={selectedItem} />
         ) : (
           <>
             <ListOptions data={opts} />
