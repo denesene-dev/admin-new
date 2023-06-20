@@ -21,7 +21,7 @@ const defInputProps = {
   size: 'small'
 }
 
-const PersonalCharacteristics = ({ type, token, defaultValues }) => {
+const PersonalCharacteristics = ({ type, token, itemId }) => {
   const [state, setState] = useState({
     AnswerType: null,
     BackgroundImageSize: null,
@@ -40,6 +40,42 @@ const PersonalCharacteristics = ({ type, token, defaultValues }) => {
     ValueType: null,
     isLive: null
   })
+
+  const [$$prepareToUpdateValue, $$setPrepareToUpdateValue] = useState([])
+
+  useEffect(() => {
+    if (type === 'editQuestion' && itemId !== null) {
+      $fetch(`InterestQuestion/${itemId}`).then((r) =>
+        $$setPrepareToUpdateValue(r)
+      )
+    }
+  }, [])
+
+  useMemo(() => {
+    if (Object.entries($$prepareToUpdateValue).length > 0) {
+      const REMOVE_UNNECESSARY_KEYS_CAME_WITH_REQ = [
+        'Name',
+        'IsRequired',
+        'IsDeleted',
+        'Brand',
+        'Interest',
+        'InterestQuestionOptions',
+        'InterestQuestionOptionValues'
+      ]
+
+      const getState = Object.entries($$prepareToUpdateValue).reduce(
+        (acc, [_k, _v]) => {
+          if (!REMOVE_UNNECESSARY_KEYS_CAME_WITH_REQ.includes(_k)) {
+            acc[_k] = _v
+          }
+          return acc
+        },
+        {}
+      )
+
+      setState(getState)
+    }
+  }, [$$prepareToUpdateValue])
 
   const $SET = (event, key, type = 'auto') => {
     // this function gets the new state value from the event
@@ -96,8 +132,6 @@ const PersonalCharacteristics = ({ type, token, defaultValues }) => {
       if (typeof menuItems === 'string') {
         $fetch(menuItems.split('.')[1]).then((r) => $$setItems(r))
       }
-
-      console.log(defaultValues)
     }, [])
 
     return (
@@ -238,6 +272,7 @@ const PersonalCharacteristics = ({ type, token, defaultValues }) => {
             <FormControlLabel
               control={
                 <Checkbox
+                  checked={state['IsBonus']}
                   onChange={(e) => handleCheckboxChange(e, 'IsBonus')}
                 />
               }
@@ -245,7 +280,10 @@ const PersonalCharacteristics = ({ type, token, defaultValues }) => {
             />
             <FormControlLabel
               control={
-                <Checkbox onChange={(e) => handleCheckboxChange(e, 'isLive')} />
+                <Checkbox
+                  checked={state['isLive']}
+                  onChange={(e) => handleCheckboxChange(e, 'isLive')}
+                />
               }
               label="Canlı"
             />

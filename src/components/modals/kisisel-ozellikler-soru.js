@@ -82,7 +82,7 @@ export const KisiselOzelliklerSoru = ({
           </span>
         </div>
         {type !== 'options' ? (
-          <PCForm type={type} token={token} defaultValues={selectedItem} />
+          <PCForm type={type} token={token} itemId={selectedItem} />
         ) : (
           <>
             <ListOptions data={opts} />

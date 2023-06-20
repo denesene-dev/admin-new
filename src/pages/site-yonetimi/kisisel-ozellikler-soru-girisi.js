@@ -21,7 +21,7 @@ const PersonalPreferences = ({ data }) => {
   const editRow = (item) => {
     setModalType('editQuestion')
     setModalVisibility(true)
-    setSelectedItem(item)
+    setSelectedItem(item.InterestQuestionId)
   }
 
   const addOption = () => {
@@ -45,7 +45,7 @@ const PersonalPreferences = ({ data }) => {
         type={modalType}
         setType={setModalType}
         selectedItem={selectedItem}
-        dataTree={data}
+        itemId={selectedItem}
       />
       <NewOptionModal state={newOptModal} setState={setNewOptModal} />
       <Container
