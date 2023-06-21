@@ -50,6 +50,7 @@ export default function ItemDetail({ data, itemId, interests }) {
   const [modalVisibility, setModalVisibility] = useState(false)
   const [newOptModal, setNewOptModal] = useState(false)
   const [modalType, setModalType] = useState('')
+  const [selectedItem, setSelectedItem] = useState(null)
 
   const editRow = () => {
     setModalType('editQuestion')
@@ -66,6 +67,7 @@ export default function ItemDetail({ data, itemId, interests }) {
         setState={setModalVisibility}
         type={modalType}
         setType={setModalType}
+        selectedItem={selectedItem}
       />
       <NewOptionModal state={newOptModal} setState={setNewOptModal} />
       <Container
@@ -77,6 +79,7 @@ export default function ItemDetail({ data, itemId, interests }) {
             flat
             onClick={() => {
               setModalType('newQuestion')
+              setSelectedItem(parseInt(itemId) - 100000)
               setModalVisibility(true)
             }}
           >

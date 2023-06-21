@@ -8,14 +8,19 @@ import {
   Checkbox,
   FormControlLabel,
   FormGroup,
-  Button
+  Radio,
+  RadioGroup,
+  FormLabel,
+  useRadioGroup,
+  styled
 } from '@mui/material'
 import { nanoid } from 'nanoid'
 import items from '@/data/personalChars'
 import { $fetch, apiUrl } from '@/utils'
 import axios from 'axios'
 import { toast } from 'react-toastify'
-
+import { FiSave } from 'react-icons/fi'
+import { Button } from '@nextui-org/react'
 const defInputProps = {
   className: 'w-full',
   size: 'small'
@@ -24,10 +29,10 @@ const defInputProps = {
 const PersonalCharacteristics = ({ type, token, itemId }) => {
   const [state, setState] = useState({
     AnswerType: null,
-    BackgroundImageSize: null,
+    BackgroundImageSize: 'size120',
     BonusScore: null,
     BrandId: null,
-    InterestId: 2, // new question default value for 'kişisel özellikler'
+    InterestId: itemId, // new question default value for 'kişisel özellikler'
     InterestQuestionId: null,
     IsBonus: null,
     NumberOfOptions: null,
@@ -41,7 +46,7 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
     isLive: null
   })
 
-  const [$$prepareToUpdateValue, $$setPrepareToUpdateValue] = useState([])
+  const [$$prepareToUpdateValue, $$setPrepareToUpdateValue] = useState({})
 
   useEffect(() => {
     if (type === 'editQuestion' && itemId !== null) {
@@ -50,6 +55,10 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
       )
     }
   }, [])
+
+  useEffect(() => {
+    console.log(state)
+  }, [state])
 
   useMemo(() => {
     if (Object.entries($$prepareToUpdateValue).length > 0) {
@@ -238,37 +247,34 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
     }
   }
 
+  function MyFormControlLabel(props) {
+    const radioGroup = useRadioGroup()
+
+    let checked = false
+
+    if (radioGroup) {
+      checked = radioGroup.value === props.value
+    }
+
+    return <StyledFormControlLabel checked={checked} {...props} />
+  }
+  const StyledFormControlLabel = styled((props) => (
+    <FormControlLabel {...props} />
+  ))(({ theme, checked }) => ({
+    '.MuiFormControlLabel-label': checked && {
+      color: theme.palette.secondary.main
+    }
+  }))
+
   return (
     <>
       <p className="text-xs">
         Formu göndermek için şu alanları lütfen <u>eksiksiz</u> doldurun: Soru
         Tipi, Soru, Seçenek Yönü, Cevap Seçimi, Cevap Tipi
       </p>
-      <form onSubmit={makeAsyncCall} className="flex flex-col gap-6 mt-6">
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="grid sm:grid-cols-3 gap-6">
-            <Input
-              {...defInputProps}
-              value={state['OrderNo']}
-              onChange={(e) => $SET(e, 'OrderNo')}
-              placeholder="Sıra"
-            />
-            <Input
-              {...defInputProps}
-              value={state['Score']}
-              onChange={(e) => $SET(e, 'Score')}
-              placeholder="Puan"
-            />
-            <Selecter label="Cinsiyet" stateKey="Sex" />
-          </div>
+      <form onSubmit={makeAsyncCall} className="flex flex-col gap-2 mt-4">
+        <div className="grid md:grid-cols-2 gap-4">
           <Selecter label="Soru Tipi" stateKey="OptionComponentType" />
-        </div>
-        <div className="grid md:grid-cols-2 gap-6">
-          <Selecter
-            label="Ana Başlık"
-            stateKey="InterestQuestionId"
-            cursor={['Name', 'Id']}
-          />
           <Input
             {...defInputProps}
             value={state['Question']}
@@ -276,51 +282,158 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
             placeholder="Soru"
           />
         </div>
-        <div className="grid sm:grid-cols-2 gap-6">
+        <div className="grid md:grid-cols-2 gap-4 items-center justify-center">
           <Selecter label="Seçenek Yönü" stateKey="OptionDirection" />
+          <div className="grid md:grid-cols-2 gap-4 items-center justify-center">
+            <div>
+              <span className="text-xs block -mt-1">Cevap Seçimi</span>
+              <RadioGroup
+                onChange={(e) => $SET(e, 'AnswerType')}
+                name="use-radio-group"
+                className="-mt-1"
+                row
+              >
+                <MyFormControlLabel
+                  value="single"
+                  label="Tekli"
+                  control={<Radio color="secondary" size="small" />}
+                />
+                <MyFormControlLabel
+                  value="multiple"
+                  label="Çoklu"
+                  control={<Radio color="secondary" size="small" />}
+                />
+              </RadioGroup>
+            </div>
+            <div>
+              <span className="text-xs block -mt-1">Cevap Tipi</span>
+              <RadioGroup
+                onChange={(e) => $SET(e, 'ValueType')}
+                name="use-radio-group"
+                className="-mt-1"
+                row
+              >
+                <MyFormControlLabel
+                  value="text"
+                  label="Metin"
+                  control={<Radio color="secondary" size="small" />}
+                />
+                <MyFormControlLabel
+                  value="number"
+                  label="Sayı"
+                  control={<Radio color="secondary" size="small" />}
+                />
+              </RadioGroup>
+            </div>
+          </div>
+        </div>
+        <div className="grid md:grid-cols-3 gap-6">
+          <div>
+            <span className="text-xs block -mt-1">Cinsiyet</span>
+            <RadioGroup
+              onChange={(e) => $SET(e, 'Sex')}
+              name="use-radio-group"
+              className="-mt-1"
+              row
+            >
+              <MyFormControlLabel
+                value="E"
+                label="Erkek"
+                control={<Radio color="secondary" size="small" />}
+              />
+              <MyFormControlLabel
+                value="K"
+                label="Kadın"
+                control={<Radio color="secondary" size="small" />}
+              />
+            </RadioGroup>
+          </div>
           <Input
             {...defInputProps}
-            value={state['NumberOfOptions']}
-            onChange={(e) => $SET(e, 'NumberOfOptions')}
-            placeholder="Seçenek Sayısı"
+            value={state['OrderNo']}
+            onChange={(e) => $SET(e, 'OrderNo')}
+            placeholder="Sıra"
+          />
+          <Input
+            {...defInputProps}
+            value={state['Score']}
+            onChange={(e) => $SET(e, 'Score')}
+            placeholder="Puan"
           />
         </div>
         <div className="grid md:grid-cols-2 gap-6">
-          <Selecter label="Cevap Seçimi" stateKey="AnswerType" />
-          <Selecter label="Cevap Tipi" stateKey="ValueType" />
-        </div>
-        <div className="grid md:grid-cols-4 gap-6 items-center">
-          <FormGroup>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={state['IsBonus']}
-                  onChange={(e) => handleCheckboxChange(e, 'IsBonus')}
+          <div className="grid md:grid-cols-2 gap-4 items-center justify-center">
+            <div>
+              <span className="text-xs block -mt-1">Soru Durumu</span>
+              <RadioGroup
+                onChange={(e) => {
+                  const val = e.target.value
+                  if (val === '1') {
+                    setDynamicFormState(['isLive', true])
+                  } else {
+                    setDynamicFormState(['isLive', false])
+                  }
+                }}
+                name="use-radio-group"
+                className="-mt-1"
+                row
+              >
+                <MyFormControlLabel
+                  value="1"
+                  label="Aktif"
+                  control={<Radio color="secondary" size="small" />}
                 />
-              }
-              label="Bonus Soru"
-            />
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={state['isLive']}
-                  onChange={(e) => handleCheckboxChange(e, 'isLive')}
+                <MyFormControlLabel
+                  value="2"
+                  label="Pasif"
+                  control={<Radio color="secondary" size="small" />}
                 />
-              }
-              label="Canlı"
-            />
-          </FormGroup>
+              </RadioGroup>
+            </div>
+            <div>
+              <span className="text-xs block -mt-1">Bonus Soru</span>
+              <RadioGroup
+                onChange={(e) => {
+                  const val = e.target.value
+                  if (val === '1') {
+                    setDynamicFormState(['IsBonus', true])
+                  } else {
+                    setDynamicFormState(['IsBonus', false])
+                  }
+                }}
+                name="use-radio-group"
+                className="-mt-1"
+                row
+              >
+                <MyFormControlLabel
+                  value="1"
+                  label="Var"
+                  control={<Radio color="secondary" size="small" />}
+                />
+                <MyFormControlLabel
+                  value="0"
+                  label="Yok"
+                  control={<Radio color="secondary" size="small" />}
+                />
+              </RadioGroup>
+            </div>
+          </div>
           <Input
             {...defInputProps}
             value={state['BonusScore']}
             onChange={(e) => $SET(e, 'BonusScore')}
-            placeholder="Bonus Soru Puanı"
+            placeholder="Bonus Soru Puan"
+            disabled={state['IsBonus'] === false}
           />
-          <Selecter label="Fotoğraf Boyutu" stateKey="BackgroundImageSize" />
-          <Selecter label="Marka" stateKey="BrandId" cursor={['Name', 'Id']} />
         </div>
-        <Button type="submit" variant="contained">
-          Kaydet
+        <Button
+          type="submit"
+          icon={<FiSave size={24} />}
+          flat
+          color="secondary"
+          auto
+        >
+          Soruyu Ekle
         </Button>
       </form>
     </>

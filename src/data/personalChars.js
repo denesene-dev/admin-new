@@ -45,13 +45,13 @@ const items = [
       ['Alt alta, yazı yanda', 'down-direction']
     ]
   },
-  {
+  /*  {
     identifier: 'Cevap Seçimi',
     opts: [
       ['Tekli', 'single'],
       ['Çoklu', 'multiple']
     ]
-  },
+  }, */
   {
     identifier: 'Cevap Tipi',
     opts: [
@@ -59,10 +59,10 @@ const items = [
       ['Sayı', 'number']
     ]
   },
-  {
+  /* {
     identifier: 'Fotoğraf Boyutu',
     opts: [['170px X 170px', 'size120']]
-  },
+  }, */
   {
     identifier: 'Marka',
     opts: '___dynamic.Brand'

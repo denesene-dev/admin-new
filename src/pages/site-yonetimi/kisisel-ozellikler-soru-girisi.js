@@ -45,7 +45,6 @@ const PersonalPreferences = ({ data }) => {
         type={modalType}
         setType={setModalType}
         selectedItem={selectedItem}
-        itemId={selectedItem}
       />
       <NewOptionModal state={newOptModal} setState={setNewOptModal} />
       <Container
@@ -58,6 +57,7 @@ const PersonalPreferences = ({ data }) => {
             onClick={() => {
               setModalType('newQuestion')
               setModalVisibility(true)
+              setSelectedItem(2)
             }}
           >
             Soru Ekle
