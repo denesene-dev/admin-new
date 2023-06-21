@@ -144,13 +144,13 @@ export const DeleteModal = ({ ...props }) => {
       <div className="grid grid-cols-2 h-10 gap-4 mb-4">
         <button
           onClick={dismiss}
-          className="border-0 rounded-lg cursor-pointer bg-gray-600"
+          className="border-0 rounded-lg cursor-pointer bg-gray-600 text-white"
         >
           Vazgeç
         </button>
         <button
           onClick={$delete}
-          className="bg-red-700 border-0 rounded-lg cursor-pointer"
+          className="bg-red-700 border-0 rounded-lg cursor-pointer text-white"
         >
           Onayla
         </button>
@@ -205,6 +205,9 @@ export const AddModal = ({ ...props }) => {
       )
 
       toast.success('Yeni ilgi alanı başarıyla eklendi!')
+      setTimeout(() => {
+        window.location.reload()
+      }, 2000)
     }
   }
 

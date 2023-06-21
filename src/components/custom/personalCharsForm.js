@@ -188,9 +188,9 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
         $new()
         break
 
-      //case 'edit':
-      //$edit()
-      //break
+      case 'editQuestion':
+        $edit()
+        break
 
       default:
         alert(type)
@@ -207,6 +207,28 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
       })
 
       if (status !== 201) {
+        throw new Error('Bir hata oluştu, lütfen daha sonra tekrar deneyin!')
+      }
+
+      window.location.reload()
+    } catch (e) {
+      toast.error(e.message)
+    }
+  }
+
+  const $edit = async () => {
+    try {
+      const { status } = await axios.put(
+        apiUrl(`InterestQuestion/${itemId}`),
+        state,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      )
+
+      if (status !== 204) {
         throw new Error('Bir hata oluştu, lütfen daha sonra tekrar deneyin!')
       }
 
