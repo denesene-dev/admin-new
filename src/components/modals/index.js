@@ -1,10 +1,12 @@
 import { Modal, Box } from '@mui/material'
 import { modalStyle, CloseIcon, hideSidebar } from './helpers'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { FiSave } from 'react-icons/fi'
 import { VscGitPullRequestCreate } from 'react-icons/vsc'
 import { apiUrl, findAuthToken } from '@/utils'
 import { Input, Button } from '@nextui-org/react'
+import axios from 'axios'
+import { toast } from 'react-toastify'
 
 const Provider = ({ type, state, setState, title, children }) => {
   if (!type) throw new Error('Modal type is not defined')
@@ -43,9 +45,6 @@ const $setInputParam = (event, which, props) => {
 const $getInputValue = (which, props) => {
   return props.params.inputValues[which][0]
 }
-
-/* const setInitialValues = ($props, stateKey, res, resKey) =>
-  $props.params.inputValues[stateKey][1](res[resKey]) */
 
 export const EditModal = ({ ...props }) => {
   const result =
@@ -135,7 +134,7 @@ export const DeleteModal = ({ ...props }) => {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       }
-      const res = await fetch(apiUrl(`/Interest/${id}`), config)
+      await fetch(apiUrl(`/Interest/${id}`), config)
       window.location.reload()
     }
   }
@@ -160,29 +159,108 @@ export const DeleteModal = ({ ...props }) => {
   )
 }
 
-export const AddModal = ({ ...props }) => (
-  <Provider {...props}>
-    {props.type === 'ilgi_alanlari' && (
-      <form className="flex flex-col gap-4">
-        <Input
-          labelLeft="İlgi&nbsp;Alanı&nbsp;Adı"
-          placeholder="Örnek İlgi Alanı"
-        />
-        <Input
-          labelLeft="İ.A.&nbsp;Başlık&nbsp;Adı"
-          placeholder="Örnek Başlık"
-        />
-        <Input labelLeft="Toplam&nbsp;Puan" placeholder="100" />
-        <input type="file" />
-        <Button
-          icon={<VscGitPullRequestCreate size={22} />}
-          flat
-          color="secondary"
-          auto
-        >
-          İlgi Alanı Oluştur
-        </Button>
-      </form>
-    )}
-  </Provider>
-)
+export const AddModal = ({ ...props }) => {
+  const [token] = findAuthToken()
+  const [binaryData, setBinaryData] = useState(null)
+
+  const handleFileChange = (event) => {
+    const file = event.target.files[0]
+    const formData = new FormData()
+    formData.append('image', file)
+    setBinaryData(formData)
+  }
+  const [name, setName] = useState('')
+  const [headerName, setHeaderName] = useState('')
+  const [score, setScore] = useState('')
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+
+    if (props?.type === 'ilgi_alanlari') {
+      const { data } = await axios.post(
+        process.env.NEXT_PUBLIC_API_URL + '/Interest',
+        {
+          HeaderName: headerName,
+          Id: null,
+          InterestTypeId: 2,
+          IsPersonalInfo: 0,
+          Name: name,
+          TotalScore: score
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      )
+
+      await axios.post(
+        process.env.NEXT_PUBLIC_API_URL + '/PostInterestImage/' + data.Id,
+        binaryData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      )
+
+      toast.success('Yeni ilgi alanı başarıyla eklendi!')
+    }
+  }
+
+  return (
+    <Provider {...props}>
+      {props.type === 'ilgi_alanlari' && (
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+          <Input
+            labelLeft="İlgi&nbsp;Alanı&nbsp;Adı"
+            placeholder="Örnek İlgi Alanı"
+            onChange={(e) => setName(e.target.value)}
+            value={name}
+          />
+          <Input
+            labelLeft="İ.A.&nbsp;Başlık&nbsp;Adı"
+            placeholder="Örnek Başlık"
+            onChange={(e) => setHeaderName(e.target.value)}
+            value={headerName}
+          />
+          <Input
+            labelLeft="Toplam&nbsp;Puan"
+            placeholder="100"
+            onChange={(e) => setScore(e.target.value)}
+            value={score}
+          />
+          <div
+            className="flex justify-between w-full"
+            style={{
+              padding: binaryData !== null ? '0 1em' : '0',
+              height: binaryData !== null ? '160px' : 'auto',
+              alignItems: binaryData !== null ? 'center' : 'flex-start'
+            }}
+          >
+            <input type="file" onChange={handleFileChange} />
+            {binaryData && (
+              <div className="w-[160px] h-full overflow-hidden rounded-2xl">
+                <img
+                  src={`data:image/jpeg;base64,${btoa(binaryData)}`}
+                  alt="Uploaded"
+                  className="object-fit w-full h-full"
+                />
+              </div>
+            )}
+          </div>
+          <Button
+            icon={<VscGitPullRequestCreate size={22} />}
+            flat
+            type="submit"
+            color="secondary"
+            auto
+            disabled={!binaryData || !name || !headerName || !score}
+          >
+            İlgi Alanı Oluştur
+          </Button>
+        </form>
+      )}
+    </Provider>
+  )
+}

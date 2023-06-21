@@ -2,7 +2,7 @@ import CustomTable from '@/components/custom/table'
 import { getServerSideData } from '@/utils/serverSideData'
 import Head from 'next/head'
 import Container from '@/components/layout/content'
-import { $fetch, title } from '@/utils'
+import { $fetch } from '@/utils'
 import { Button } from '@nextui-org/react'
 import { HiOutlineViewGridAdd } from 'react-icons/hi'
 import { useState } from 'react'
@@ -34,14 +34,13 @@ export async function getServerSideProps(ctx) {
   }
 }
 
-export default function ItemDetail({ data, itemId, _title, interests }) {
-  /* const t = `İlgi Alanları Soru Girişi Tablosu${
-    _title !== null ? ` (${_title})` : ''
-  }` */
-
-  const [t, tt] = useState(
-    Array.isArray(data) && interests.length > 0
-      ? interests.filter((_) => _.Id === data[0].InterestId)[0]?.Name
+export default function ItemDetail({ data, itemId, interests }) {
+  const [t] = useState(
+    Array.isArray(data) &&
+      interests.length > 0 &&
+      typeof interests.filter((_) => _.Id === data[0]?.InterestId)[0]?.Name !==
+        'undefined'
+      ? interests.filter((_) => _.Id === data[0]?.InterestId)[0]?.Name
       : ''
   )
   const title = `İlgi Alanları Soru Girişi Tablosu${
