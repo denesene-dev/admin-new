@@ -21,6 +21,7 @@ export const KisiselOzelliklerSoru = ({
   const [cookies] = useCookies(['adminUser'])
   const { adminUser: token } = cookies
   const [newOptModal, setNewOptModal] = useState(false)
+  const [item, setItem] = useState(null)
 
   useMemo(() => {
     if (selectedItem !== null) {
@@ -66,7 +67,7 @@ export const KisiselOzelliklerSoru = ({
       <EditModal
         state={newOptModal}
         setState={setNewOptModal}
-        item={selectedItem}
+        item={item}
         modalType="edit"
       />
       <Modal
@@ -93,7 +94,11 @@ export const KisiselOzelliklerSoru = ({
             <PCForm type={type} token={token} itemId={selectedItem} />
           ) : (
             <>
-              <ListOptions data={opts} setNewOptModal={setNewOptModal} />
+              <ListOptions
+                data={opts}
+                setNewOptModal={setNewOptModal}
+                setItem={setItem}
+              />
               <div className="flex w-full justify-end">
                 <Button color="secondary" flat onClick={copyOptions}>
                   <FiCopy size={18} className="mr-2 ml-1" />

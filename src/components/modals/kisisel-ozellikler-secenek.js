@@ -17,27 +17,28 @@ import { findAuthToken } from '@/utils'
 
 const modal = ({ state, setState, item, modalType = 'add' }) => {
   useEffect(() => hideSidebar(state), [state])
+  console.log(item)
 
   const [orderNo, setOrderNo] = useState(
-    modalType === 'edit' && item ? item[0]?.OrderNo : ''
+    modalType === 'edit' && item ? item?.OrderNo : ''
   )
   const [optionValue, setOptionValue] = useState(
-    modalType === 'edit' && item ? item[0]?.Value : ''
+    modalType === 'edit' && item ? item?.Value : ''
   )
   const [optionText, setOptionText] = useState(
-    modalType === 'edit' && item ? item[0]?.OptionText : ''
+    modalType === 'edit' && item ? item?.OptionText : ''
   )
   const [optionPopUpText, setOptionPopUpText] = useState(
-    modalType === 'edit' && item ? item[0]?.PopupSentence : ''
+    modalType === 'edit' && item ? item?.PopupSentence : ''
   )
   const [subOptionType, setSubOptionType] = useState(
-    modalType === 'edit' && item ? item[0]?.ComponentType : ''
+    modalType === 'edit' && item ? item?.ComponentType : ''
   )
   const [subOptionDirection, setSubOptionDirection] = useState(
-    modalType === 'edit' && item ? item[0]?.OptionDirection : ''
+    modalType === 'edit' && item ? item?.OptionDirection : ''
   )
   const [answerSelection, setAnswerSelection] = useState(
-    modalType === 'edit' && item ? item[0]?.AnswerType : ''
+    modalType === 'edit' && item ? item?.AnswerType : ''
   )
   const [image, setImage] = useState('')
   const [imagePreview, setImagePreview] = useState('')
@@ -66,29 +67,36 @@ const modal = ({ state, setState, item, modalType = 'add' }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    const [_item_] = item
 
-    console.log(_item_)
+    let submitItem
+
+    if (modalType === 'add') {
+      const [_item_] = item
+      submitItem = _item_
+    } else if (modalType === 'edit') {
+      submitItem = item
+    }
 
     try {
       const { status, data } = await axios[
         modalType === 'add' ? 'post' : modalType === 'edit' ? 'put' : 'get'
       ](
         `${process.env.NEXT_PUBLIC_API_URL}/InterestQuestionOption${
-          modalType === 'edit' ? `/${_item_?.InterestQuestionOptionId}` : ''
+          modalType === 'edit' ? `/${submitItem?.InterestQuestionOptionId}` : ''
         }`,
         {
           AnswerType: answerSelection,
           BackgroundImageUrl:
-            modalType === 'edit' && item[0].BackgroundImageUrl !== null
-              ? item[0].BackgroundImageUrl
+            modalType === 'edit' && item.BackgroundImageUrl !== null
+              ? item?.BackgroundImageUrl
               : null,
           ComponentType: subOptionType,
-          InterestQuestionId: _item_.InterestQuestionId,
-          InterestQuestionOptionId: _item_.InterestQuestionOptionId,
+          InterestQuestionId: submitItem.InterestQuestionId,
+          InterestQuestionOptionId: submitItem.InterestQuestionOptionId,
           InterestQuestionOptionValues: [],
           InterestedQuestionOptionId: null,
-          IsActive: _item_?.IsLive === 'Aktif' ? 1 : 0,
+          IsActive:
+            modalType === 'edit' ? 1 : submitItem?.IsLive === 'Aktif' ? 1 : 0,
           IsDetail: 0,
           OptionDirection: subOptionDirection,
           OptionText: optionText,
@@ -100,8 +108,24 @@ const modal = ({ state, setState, item, modalType = 'add' }) => {
         { headers: { Authorization: 'Bearer ' + token } }
       )
 
-      if (status !== 201) {
+      if (modalType === 'add' && status !== 201) {
         throw new Error('Bir hata oluştu!')
+      }
+
+      if (modalType === 'edit' && status !== 204) {
+        throw new Error('Bir hata oluştu!')
+      }
+
+      if (modalType === 'edit' && image) {
+        await axios.post(
+          `${process.env.NEXT_PUBLIC_API_URL}/InterestImageUrl/${submitItem?.InterestQuestionOptionId}`,
+          image,
+          {
+            headers: {
+              Authorization: 'Bearer ' + token
+            }
+          }
+        )
       }
 
       const idForImage = data?.InterestQuestionOptionId ?? false

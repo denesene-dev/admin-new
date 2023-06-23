@@ -13,11 +13,12 @@ import axios from 'axios'
 import { findAuthToken } from '@/utils'
 import { toast } from 'react-toastify'
 
-const List = ({ data = [], setNewOptModal }) => {
+const List = ({ data = [], setNewOptModal, setItem }) => {
   const [token] = findAuthToken()
 
   const editRow = (__) => {
     setNewOptModal(true)
+    setItem(__)
   }
 
   const deleteRow = async (__) => {
