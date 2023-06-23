@@ -1,6 +1,5 @@
 import {
   Box,
-  Button,
   FormControl,
   InputLabel,
   MenuItem,
@@ -9,13 +8,102 @@ import {
   TextField
 } from '@mui/material'
 import { modalStyle, hideSidebar, CloseIcon } from './helpers'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { AiOutlineAppstoreAdd } from 'react-icons/ai'
+import { Button } from '@nextui-org/react'
+import axios from 'axios'
+import { toast } from 'react-toastify'
 
-const modal = ({ state, setState }) => {
+const modal = ({ state, setState, item }) => {
   useEffect(() => hideSidebar(state), [state])
+
+  const [orderNo, setOrderNo] = useState('')
+  const [optionValue, setOptionValue] = useState('')
+  const [optionText, setOptionText] = useState('')
+  const [optionPopUpText, setOptionPopUpText] = useState('')
+  const [subOptionType, setSubOptionType] = useState('')
+  const [subOptionDirection, setSubOptionDirection] = useState('')
+  const [answerSelection, setAnswerSelection] = useState('')
+  const [image, setImage] = useState('')
+  const [imagePreview, setImagePreview] = useState('')
 
   function handleClose() {
     setState(false)
+  }
+
+  const handleFileChange = (event) => {
+    const file = event.target.files[0]
+    const formData = new FormData()
+    const fileReader = new FileReader()
+
+    fileReader.onload = (event) => {
+      const result = event.target.result
+      setImagePreview(result)
+    }
+
+    fileReader.readAsBinaryString(file)
+
+    formData.append('image', file)
+    setImage(formData)
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+
+    const [_item_, token] = item
+
+    try {
+      const { status, data } = await axios.post(
+        `${process.env.NEXT_PUBLIC_API_URL}/InterestQuestionOption`,
+        {
+          AnswerType: answerSelection,
+          BackgroundImageUrl: null,
+          ComponentType: subOptionType,
+          InterestQuestionId: _item_.InterestQuestionId,
+          InterestQuestionOptionId: _item_.InterestQuestionOptionId,
+          InterestQuestionOptionValues: [],
+          InterestedQuestionOptionId: null,
+          IsActive: _item_?.IsLive === 'Aktif' ? 1 : 0,
+          IsDetail: 0,
+          OptionDirection: subOptionDirection,
+          OptionText: optionText,
+          OptionTextPosition: null,
+          OrderNo: parseInt(orderNo),
+          PopupSentence: optionPopUpText,
+          Value: optionValue
+        },
+        { headers: { Authorization: 'Bearer ' + token } }
+      )
+
+      if (status !== 201) {
+        throw new Error('Bir hata oluştu!')
+      }
+
+      const idForImage = data?.InterestQuestionOptionId
+
+      const { status: statusForImage, data: dataForImage } = await axios.post(
+        `${process.env.NEXT_PUBLIC_API_URL}/InterestImageUrl/${idForImage}`,
+        image,
+        {
+          headers: {
+            Authorization: 'Bearer ' + token
+          }
+        }
+      )
+
+      if (statusForImage !== 201) {
+        throw new Error(
+          dataForImage?.HataMesaji
+            ? dataForImage.HataMesaji
+            : 'Resim yüklenemedi'
+        )
+      }
+
+      window.location.reload()
+    } catch (e) {
+      console.error(e)
+      toast.error(e.message)
+    }
   }
 
   return (
@@ -27,7 +115,7 @@ const modal = ({ state, setState }) => {
     >
       <Box sx={modalStyle}>
         <div className="flex items-center justify-between mb-4">
-          <h1 className="text-xl" style={{ marginBottom: 0 }}>
+          <h1 className="text-xl text-[#7408a6]" style={{ marginBottom: 0 }}>
             Yeni Seçenek Ekle
           </h1>
           <span className="cursor-pointer" onClick={() => setState(false)}>
@@ -37,31 +125,39 @@ const modal = ({ state, setState }) => {
             />
           </span>
         </div>
-        <form>
+        <form onSubmit={handleSubmit}>
           <div className="grid grid-cols-2 gap-6 pb-6">
             <TextField
               label="Sıra No"
               variant="standard"
               id="order-no"
               size="small"
+              value={orderNo}
+              onChange={(e) => setOrderNo(e.target.value)}
             />
             <TextField
               label="Değer"
               variant="standard"
               id="option-value"
               size="small"
+              value={optionValue}
+              onChange={(e) => setOptionValue(e.target.value)}
             />
             <TextField
               label="Seçenek Yazısı"
               variant="standard"
               id="option-text"
               size="small"
+              value={optionText}
+              onChange={(e) => setOptionText(e.target.value)}
             />
             <TextField
               label="Pop-up Yazısı"
               variant="standard"
               id="popup-text"
               size="small"
+              value={optionPopUpText}
+              onChange={(e) => setOptionPopUpText(e.target.value)}
             />
           </div>
           <h4 className="py-2 text-[#7408a6] text-semibold text-lg">
@@ -74,17 +170,19 @@ const modal = ({ state, setState }) => {
                 labelId="sub-que-type-label"
                 id="sub-que-type"
                 label="Alt Soru Tipi"
+                value={subOptionType}
+                onChange={(e) => setSubOptionType(e.target.value)}
               >
                 <MenuItem value="">
                   <em>None</em>
                 </MenuItem>
-                <MenuItem value={1}>
+                <MenuItem value="checkbox">
                   Birden fazla cevabı olan soru tipi
                 </MenuItem>
-                <MenuItem value={2}>
+                <MenuItem value="radio">
                   Sadece bir tane cevabı olan soru tipi
                 </MenuItem>
-                <MenuItem value={3}>Tablolu Sıralama</MenuItem>
+                <MenuItem value="table-order">Tablolu Sıralama</MenuItem>
               </Select>
             </FormControl>
             <div className="grid grid-cols-2 gap-6">
@@ -94,13 +192,21 @@ const modal = ({ state, setState }) => {
                   labelId="sub-que-que-pos-label"
                   id="sub-que-que-pos"
                   label="Seçenek Yönü"
+                  value={subOptionDirection}
+                  onChange={(e) => setSubOptionDirection(e.target.value)}
                 >
                   <MenuItem value="">
                     <em>None</em>
                   </MenuItem>
-                  <MenuItem value={1}>Yan Yana, Yazı Yanda</MenuItem>
-                  <MenuItem value={2}>Yan Yana, Yazı Aşağıda</MenuItem>
-                  <MenuItem value={2}>Alt Alta, Yazı Yanda</MenuItem>
+                  <MenuItem value="leftAndRight-direction">
+                    Yan Yana, Yazı Yanda
+                  </MenuItem>
+                  <MenuItem value="leftAndDown-direction">
+                    Yan Yana, Yazı Aşağıda
+                  </MenuItem>
+                  <MenuItem value="down-direction">
+                    Alt Alta, Yazı Yanda
+                  </MenuItem>
                 </Select>
               </FormControl>
               <FormControl fullWidth size="small">
@@ -111,21 +217,47 @@ const modal = ({ state, setState }) => {
                   labelId="sub-que-answer-choice-label"
                   id="sub-que-answer-choice"
                   label="Cevap Seçimi"
+                  value={answerSelection}
+                  onChange={(e) => setAnswerSelection(e.target.value)}
                 >
                   <MenuItem value="">
                     <em>None</em>
                   </MenuItem>
-                  <MenuItem value={1}>Tekli</MenuItem>
-                  <MenuItem value={2}>Çoklu</MenuItem>
+                  <MenuItem value="single">Tekli</MenuItem>
+                  <MenuItem value="multiple">Çoklu</MenuItem>
                 </Select>
               </FormControl>
             </div>
           </div>
-          <div className="mt-2 pb-6">
-            <input type="file" />
+          <div
+            className="flex justify-between w-full mt-2 pb-6"
+            style={{
+              padding: image ? '0 1em' : '0',
+              height: image ? '150px' : 'auto',
+              alignItems: image ? 'center' : 'flex-start'
+            }}
+          >
+            <input type="file" onChange={handleFileChange} />
+            {imagePreview && (
+              <div className="w-[250px] h-full overflow-hidden rounded-2xl">
+                <img
+                  src={`data:image/jpeg;base64,${btoa(imagePreview)}`}
+                  alt="Uploaded"
+                  className="object-fit w-full h-full"
+                />
+              </div>
+            )}
           </div>
-          <Button type="submit" variant="contained" fullWidth>
-            Kaydet
+          <Button
+            type="submit"
+            variant="contained"
+            icon={<AiOutlineAppstoreAdd size={24} />}
+            flat
+            color="secondary"
+            auto
+            className="w-full mt-4"
+          >
+            SEÇENEK EKLE
           </Button>
         </form>
       </Box>

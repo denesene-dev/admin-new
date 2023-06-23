@@ -162,10 +162,20 @@ export const DeleteModal = ({ ...props }) => {
 export const AddModal = ({ ...props }) => {
   const [token] = findAuthToken()
   const [binaryData, setBinaryData] = useState(null)
+  const [preview, setPreview] = useState()
 
   const handleFileChange = (event) => {
     const file = event.target.files[0]
     const formData = new FormData()
+    const fileReader = new FileReader()
+
+    fileReader.onload = (event) => {
+      const result = event.target.result
+      setPreview(result)
+    }
+
+    fileReader.readAsBinaryString(file)
+
     formData.append('image', file)
     setBinaryData(formData)
   }
@@ -237,15 +247,15 @@ export const AddModal = ({ ...props }) => {
             className="flex justify-between w-full"
             style={{
               padding: binaryData !== null ? '0 1em' : '0',
-              height: binaryData !== null ? '160px' : 'auto',
+              height: binaryData !== null ? '150px' : 'auto',
               alignItems: binaryData !== null ? 'center' : 'flex-start'
             }}
           >
             <input type="file" onChange={handleFileChange} />
-            {binaryData && (
-              <div className="w-[160px] h-full overflow-hidden rounded-2xl">
+            {preview && (
+              <div className="w-[250px] h-full overflow-hidden rounded-2xl">
                 <img
-                  src={`data:image/jpeg;base64,${btoa(binaryData)}`}
+                  src={`data:image/jpeg;base64,${btoa(preview)}`}
                   alt="Uploaded"
                   className="object-fit w-full h-full"
                 />

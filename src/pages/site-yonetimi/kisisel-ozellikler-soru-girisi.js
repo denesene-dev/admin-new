@@ -24,8 +24,9 @@ const PersonalPreferences = ({ data }) => {
     setSelectedItem(item.InterestQuestionId)
   }
 
-  const addOption = () => {
+  const addOption = (item, token) => {
     setNewOptModal(true)
+    setSelectedItem([item, token])
   }
 
   const optionsAction = (item) => {
@@ -46,7 +47,11 @@ const PersonalPreferences = ({ data }) => {
         setType={setModalType}
         selectedItem={selectedItem}
       />
-      <NewOptionModal state={newOptModal} setState={setNewOptModal} />
+      <NewOptionModal
+        state={newOptModal}
+        setState={setNewOptModal}
+        item={selectedItem}
+      />
       <Container
         title={t}
         endContent={
