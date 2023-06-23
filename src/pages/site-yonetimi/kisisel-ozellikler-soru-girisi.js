@@ -32,6 +32,7 @@ const PersonalPreferences = ({ data }) => {
   const optionsAction = (item) => {
     setModalType('options')
     setModalVisibility(true)
+    console.log(data)
     setSelectedItem([item, data])
   }
 

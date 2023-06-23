@@ -8,6 +8,7 @@ import ListOptions from '../custom/list'
 import { toast } from 'react-toastify'
 import PCForm from '../custom/personalCharsForm'
 import { useCookies } from 'react-cookie'
+import EditModal from '@/components/modals/kisisel-ozellikler-secenek'
 
 export const KisiselOzelliklerSoru = ({
   state,
@@ -16,10 +17,10 @@ export const KisiselOzelliklerSoru = ({
   setType,
   selectedItem = null
 }) => {
-  ///// For type : `option`:
   const [opts, setOpts] = useState([])
   const [cookies] = useCookies(['adminUser'])
   const { adminUser: token } = cookies
+  const [newOptModal, setNewOptModal] = useState(false)
 
   useMemo(() => {
     if (selectedItem !== null) {
@@ -61,40 +62,48 @@ export const KisiselOzelliklerSoru = ({
   useEffect(() => hideSidebar(state), [state])
 
   return (
-    <Modal
-      open={state}
-      onClose={handleClose}
-      aria-labelledby="modal-modal-title"
-      aria-describedby="modal-modal-description"
-    >
-      <Box sx={modalStyle}>
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="text-xl" style={{ marginBottom: 0 }}>
-            {type === 'newQuestion' && 'Yeni Soru Ekleme'}
-            {type === 'editQuestion' && 'Soruyu Düzenle'}
-            {type === 'options' && 'Seçenekler'}
-          </h1>
-          <span className="cursor-pointer" onClick={() => setState(false)}>
-            <CloseIcon
-              className="hover:text-red-600 transition-all"
-              size={30}
-            />
-          </span>
-        </div>
-        {type !== 'options' ? (
-          <PCForm type={type} token={token} itemId={selectedItem} />
-        ) : (
-          <>
-            <ListOptions data={opts} />
-            <div className="flex w-full justify-end">
-              <Button color="secondary" flat onClick={copyOptions}>
-                <FiCopy size={18} className="mr-2 ml-1" />
-                Seçenekleri Kopyala
-              </Button>
-            </div>
-          </>
-        )}
-      </Box>
-    </Modal>
+    <>
+      <EditModal
+        state={newOptModal}
+        setState={setNewOptModal}
+        item={selectedItem}
+        modalType="edit"
+      />
+      <Modal
+        open={state}
+        onClose={handleClose}
+        aria-labelledby="modal-modal-title"
+        aria-describedby="modal-modal-description"
+      >
+        <Box sx={modalStyle}>
+          <div className="flex items-center justify-between mb-4">
+            <h1 className="text-xl" style={{ marginBottom: 0 }}>
+              {type === 'newQuestion' && 'Yeni Soru Ekleme'}
+              {type === 'editQuestion' && 'Soruyu Düzenle'}
+              {type === 'options' && 'Seçenekler'}
+            </h1>
+            <span className="cursor-pointer" onClick={() => setState(false)}>
+              <CloseIcon
+                className="hover:text-red-600 transition-all"
+                size={30}
+              />
+            </span>
+          </div>
+          {type !== 'options' ? (
+            <PCForm type={type} token={token} itemId={selectedItem} />
+          ) : (
+            <>
+              <ListOptions data={opts} setNewOptModal={setNewOptModal} />
+              <div className="flex w-full justify-end">
+                <Button color="secondary" flat onClick={copyOptions}>
+                  <FiCopy size={18} className="mr-2 ml-1" />
+                  Seçenekleri Kopyala
+                </Button>
+              </div>
+            </>
+          )}
+        </Box>
+      </Modal>
+    </>
   )
 }

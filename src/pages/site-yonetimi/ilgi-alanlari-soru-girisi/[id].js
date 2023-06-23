@@ -15,6 +15,7 @@ export async function getServerSideProps(ctx) {
 
   const interests = await $fetch('GetInterests')
   const $data = await $fetch(fetchEndp)
+  const options = await $fetch('InterestQuestion/GetQuestionTree/true')
 
   return {
     props: {
@@ -29,12 +30,18 @@ export async function getServerSideProps(ctx) {
         Array.isArray($data) && $data.length > 0
           ? interests.filter((_) => _.Id === $data[0].InterestId)[0]?.Name
           : null,
-      interests
+      interests,
+      interestOption: options
     }
   }
 }
 
-export default function ItemDetail({ data, itemId, interests }) {
+export default function ItemDetail({
+  data,
+  itemId,
+  interests,
+  interestOption
+}) {
   const [t] = useState(
     Array.isArray(data) &&
       interests.length > 0 &&
@@ -57,6 +64,17 @@ export default function ItemDetail({ data, itemId, interests }) {
     setModalVisibility(true)
   }
 
+  const addOption = (item, token) => {
+    setNewOptModal(true)
+    setSelectedItem([item, token])
+  }
+
+  const optionsAction = (item) => {
+    setModalType('options')
+    setModalVisibility(true)
+    setSelectedItem([item, interestOption])
+  }
+
   return (
     <>
       <Head>
@@ -69,7 +87,11 @@ export default function ItemDetail({ data, itemId, interests }) {
         setType={setModalType}
         selectedItem={selectedItem}
       />
-      <NewOptionModal state={newOptModal} setState={setNewOptModal} />
+      <NewOptionModal
+        state={newOptModal}
+        setState={setNewOptModal}
+        item={selectedItem}
+      />
       <Container
         title={title}
         endContent={
@@ -93,6 +115,8 @@ export default function ItemDetail({ data, itemId, interests }) {
           editAction={editRow}
           filter={false}
           hideCol="order_no"
+          addOptionAction={addOption}
+          optionsAction={optionsAction}
         />
       </Container>
     </>

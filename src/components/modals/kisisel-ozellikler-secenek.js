@@ -13,19 +13,36 @@ import { AiOutlineAppstoreAdd } from 'react-icons/ai'
 import { Button } from '@nextui-org/react'
 import axios from 'axios'
 import { toast } from 'react-toastify'
+import { findAuthToken } from '@/utils'
 
-const modal = ({ state, setState, item }) => {
+const modal = ({ state, setState, item, modalType = 'add' }) => {
   useEffect(() => hideSidebar(state), [state])
 
-  const [orderNo, setOrderNo] = useState('')
-  const [optionValue, setOptionValue] = useState('')
-  const [optionText, setOptionText] = useState('')
-  const [optionPopUpText, setOptionPopUpText] = useState('')
-  const [subOptionType, setSubOptionType] = useState('')
-  const [subOptionDirection, setSubOptionDirection] = useState('')
-  const [answerSelection, setAnswerSelection] = useState('')
+  const [orderNo, setOrderNo] = useState(
+    modalType === 'edit' && item ? item[0]?.OrderNo : ''
+  )
+  const [optionValue, setOptionValue] = useState(
+    modalType === 'edit' && item ? item[0]?.Value : ''
+  )
+  const [optionText, setOptionText] = useState(
+    modalType === 'edit' && item ? item[0]?.OptionText : ''
+  )
+  const [optionPopUpText, setOptionPopUpText] = useState(
+    modalType === 'edit' && item ? item[0]?.PopupSentence : ''
+  )
+  const [subOptionType, setSubOptionType] = useState(
+    modalType === 'edit' && item ? item[0]?.ComponentType : ''
+  )
+  const [subOptionDirection, setSubOptionDirection] = useState(
+    modalType === 'edit' && item ? item[0]?.OptionDirection : ''
+  )
+  const [answerSelection, setAnswerSelection] = useState(
+    modalType === 'edit' && item ? item[0]?.AnswerType : ''
+  )
   const [image, setImage] = useState('')
   const [imagePreview, setImagePreview] = useState('')
+
+  const [token] = findAuthToken()
 
   function handleClose() {
     setState(false)
@@ -49,15 +66,23 @@ const modal = ({ state, setState, item }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    const [_item_] = item
 
-    const [_item_, token] = item
+    console.log(_item_)
 
     try {
-      const { status, data } = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/InterestQuestionOption`,
+      const { status, data } = await axios[
+        modalType === 'add' ? 'post' : modalType === 'edit' ? 'put' : 'get'
+      ](
+        `${process.env.NEXT_PUBLIC_API_URL}/InterestQuestionOption${
+          modalType === 'edit' ? `/${_item_?.InterestQuestionOptionId}` : ''
+        }`,
         {
           AnswerType: answerSelection,
-          BackgroundImageUrl: null,
+          BackgroundImageUrl:
+            modalType === 'edit' && item[0].BackgroundImageUrl !== null
+              ? item[0].BackgroundImageUrl
+              : null,
           ComponentType: subOptionType,
           InterestQuestionId: _item_.InterestQuestionId,
           InterestQuestionOptionId: _item_.InterestQuestionOptionId,
@@ -79,24 +104,26 @@ const modal = ({ state, setState, item }) => {
         throw new Error('Bir hata oluştu!')
       }
 
-      const idForImage = data?.InterestQuestionOptionId
+      const idForImage = data?.InterestQuestionOptionId ?? false
 
-      const { status: statusForImage, data: dataForImage } = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/InterestImageUrl/${idForImage}`,
-        image,
-        {
-          headers: {
-            Authorization: 'Bearer ' + token
+      if (idForImage) {
+        const { status: statusForImage, data: dataForImage } = await axios.post(
+          `${process.env.NEXT_PUBLIC_API_URL}/InterestImageUrl/${idForImage}`,
+          image,
+          {
+            headers: {
+              Authorization: 'Bearer ' + token
+            }
           }
-        }
-      )
-
-      if (statusForImage !== 201) {
-        throw new Error(
-          dataForImage?.HataMesaji
-            ? dataForImage.HataMesaji
-            : 'Resim yüklenemedi'
         )
+
+        if (statusForImage !== 201) {
+          throw new Error(
+            dataForImage?.HataMesaji
+              ? dataForImage.HataMesaji
+              : 'Resim yüklenemedi'
+          )
+        }
       }
 
       window.location.reload()
@@ -116,7 +143,8 @@ const modal = ({ state, setState, item }) => {
       <Box sx={modalStyle}>
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-xl text-[#7408a6]" style={{ marginBottom: 0 }}>
-            Yeni Seçenek Ekle
+            {modalType === 'add' && 'Yeni Seçenek Ekle'}
+            {modalType === 'edit' && 'Seçeneği Düzenle'}
           </h1>
           <span className="cursor-pointer" onClick={() => setState(false)}>
             <CloseIcon
@@ -257,7 +285,8 @@ const modal = ({ state, setState, item }) => {
             auto
             className="w-full mt-4"
           >
-            SEÇENEK EKLE
+            {modalType === 'add' && 'SEÇENEK EKLE'}
+            {modalType === 'edit' && 'SEÇENEĞİ DÜZENLE'}
           </Button>
         </form>
       </Box>
