@@ -15,6 +15,7 @@ import { useRouter } from 'next/router'
 import { EditModal, DeleteModal, AddModal } from '@/components/modals'
 import { findAuthToken } from '@/utils'
 import { toast } from 'react-toastify'
+import axios from 'axios'
 
 const InterestsPage = ({ data, interests }) => {
   const [token] = findAuthToken()
@@ -77,6 +78,22 @@ const InterestsPage = ({ data, interests }) => {
       if (response.status !== 204) {
         throw new Error()
       }
+
+      if (
+        typeof values?.binaryImage !== 'undefined' &&
+        values.binaryImage !== null
+      ) {
+        await axios.post(
+          process.env.NEXT_PUBLIC_API_URL + '/PostInterestImage/' + Id,
+          values.binaryImage,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        )
+      }
+
       return window.location.reload()
     } catch (e) {
       toast.error('Başarısız!')

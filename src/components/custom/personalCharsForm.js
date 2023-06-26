@@ -16,7 +16,7 @@ import items from '@/data/personalChars'
 import { $fetch, apiUrl } from '@/utils'
 import axios from 'axios'
 import { toast } from 'react-toastify'
-import { FiSave } from 'react-icons/fi'
+import { FiSave, FiEdit2 } from 'react-icons/fi'
 import { Button } from '@nextui-org/react'
 const defInputProps = {
   className: 'w-full',
@@ -294,11 +294,13 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
                   value="single"
                   label="Tekli"
                   control={<Radio color="secondary" size="small" />}
+                  checked={state.AnswerType === 'single'}
                 />
                 <MyFormControlLabel
                   value="multiple"
                   label="Çoklu"
                   control={<Radio color="secondary" size="small" />}
+                  checked={state.AnswerType === 'multiple'}
                 />
               </RadioGroup>
             </div>
@@ -314,11 +316,13 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
                   value="text"
                   label="Metin"
                   control={<Radio color="secondary" size="small" />}
+                  checked={state.ValueType === 'text'}
                 />
                 <MyFormControlLabel
                   value="number"
                   label="Sayı"
                   control={<Radio color="secondary" size="small" />}
+                  checked={state.ValueType === 'number'}
                 />
               </RadioGroup>
             </div>
@@ -337,11 +341,13 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
                 value="E"
                 label="Erkek"
                 control={<Radio color="secondary" size="small" />}
+                checked={state.Sex === 'E'}
               />
               <MyFormControlLabel
                 value="K"
                 label="Kadın"
                 control={<Radio color="secondary" size="small" />}
+                checked={state.Sex === 'K'}
               />
             </RadioGroup>
           </div>
@@ -379,11 +385,13 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
                   value="1"
                   label="Aktif"
                   control={<Radio color="secondary" size="small" />}
+                  checked={state.isLive}
                 />
                 <MyFormControlLabel
                   value="2"
                   label="Pasif"
                   control={<Radio color="secondary" size="small" />}
+                  checked={!state.isLive}
                 />
               </RadioGroup>
             </div>
@@ -406,11 +414,13 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
                   value="1"
                   label="Var"
                   control={<Radio color="secondary" size="small" />}
+                  checked={state.IsBonus}
                 />
                 <MyFormControlLabel
                   value="0"
                   label="Yok"
                   control={<Radio color="secondary" size="small" />}
+                  checked={!state.IsBonus}
                 />
               </RadioGroup>
             </div>
@@ -425,12 +435,19 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
         </div>
         <Button
           type="submit"
-          icon={<FiSave size={24} />}
+          icon={
+            type === 'newQuestion' ? (
+              <FiSave size={24} />
+            ) : (
+              <FiEdit2 size={18} />
+            )
+          }
           flat
           color="secondary"
           auto
         >
-          Soruyu Ekle
+          {type === 'newQuestion' && 'Soruyu Ekle'}
+          {type === 'editQuestion' && 'Soruyu Düzenle'}
         </Button>
       </form>
     </>

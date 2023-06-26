@@ -55,6 +55,9 @@ export const EditModal = ({ ...props }) => {
         )[0] ?? null
       : null
 
+  const [binaryData, setBinaryData] = useState(null)
+  const [preview, setPreview] = useState(null)
+
   useEffect(() => {
     if (props.type === 'ilgi_alanlari' && result) {
       props.params.inputValues.name[1](result.Name)
@@ -62,6 +65,22 @@ export const EditModal = ({ ...props }) => {
       props.params.inputValues.totalScore[1](result.TotalScore)
     }
   }, [])
+
+  const handleFileChange = (event) => {
+    const file = event.target.files[0]
+    const formData = new FormData()
+    const fileReader = new FileReader()
+
+    fileReader.onload = (event) => {
+      const result = event.target.result
+      setPreview(result)
+    }
+
+    fileReader.readAsBinaryString(file)
+
+    formData.append('image', file)
+    setBinaryData(formData)
+  }
 
   return (
     <Provider {...props}>
@@ -75,7 +94,8 @@ export const EditModal = ({ ...props }) => {
             }
             return props.handleSubmit({
               ...values,
-              _item: props.params?.selectedInterest
+              _item: props.params?.selectedInterest,
+              binaryImage: binaryData
             })
           }}
           className="flex flex-col gap-4"
@@ -104,7 +124,27 @@ export const EditModal = ({ ...props }) => {
               $setInputParam(e, 'totalScore', props)
             }}
           />
-          <input type="file" />
+
+          <div
+            className="flex justify-between w-full"
+            style={{
+              padding: binaryData !== null ? '0 1em' : '0',
+              height: binaryData !== null ? '150px' : 'auto',
+              alignItems: binaryData !== null ? 'center' : 'flex-start'
+            }}
+          >
+            <input type="file" onChange={handleFileChange} />
+            {preview && (
+              <div className="w-[250px] h-full overflow-hidden rounded-2xl">
+                <img
+                  src={`data:image/jpeg;base64,${btoa(preview)}`}
+                  alt="Uploaded"
+                  className="object-fit w-full h-full"
+                />
+              </div>
+            )}
+          </div>
+
           <Button
             icon={<FiSave size={24} />}
             flat

@@ -16,34 +16,20 @@ import { toast } from 'react-toastify'
 import { findAuthToken } from '@/utils'
 
 const modal = ({ state, setState, item, modalType = 'add' }) => {
-  useEffect(() => hideSidebar(state), [state])
-  console.log(item)
 
-  const [orderNo, setOrderNo] = useState(
-    modalType === 'edit' && item ? item?.OrderNo : ''
-  )
-  const [optionValue, setOptionValue] = useState(
-    modalType === 'edit' && item ? item?.Value : ''
-  )
-  const [optionText, setOptionText] = useState(
-    modalType === 'edit' && item ? item?.OptionText : ''
-  )
-  const [optionPopUpText, setOptionPopUpText] = useState(
-    modalType === 'edit' && item ? item?.PopupSentence : ''
-  )
-  const [subOptionType, setSubOptionType] = useState(
-    modalType === 'edit' && item ? item?.ComponentType : ''
-  )
-  const [subOptionDirection, setSubOptionDirection] = useState(
-    modalType === 'edit' && item ? item?.OptionDirection : ''
-  )
-  const [answerSelection, setAnswerSelection] = useState(
-    modalType === 'edit' && item ? item?.AnswerType : ''
-  )
+  const [orderNo, setOrderNo] = useState('')
+  const [optionValue, setOptionValue] = useState('')
+  const [optionText, setOptionText] = useState('')
+  const [optionPopUpText, setOptionPopUpText] = useState('')
+  const [subOptionType, setSubOptionType] = useState('')
+  const [subOptionDirection, setSubOptionDirection] = useState('')
+  const [answerSelection, setAnswerSelection] = useState('')
   const [image, setImage] = useState('')
   const [imagePreview, setImagePreview] = useState('')
 
   const [token] = findAuthToken()
+
+  useEffect(() => hideSidebar(state), [state])
 
   function handleClose() {
     setState(false)
@@ -68,13 +54,12 @@ const modal = ({ state, setState, item, modalType = 'add' }) => {
   const handleSubmit = async (e) => {
     e.preventDefault()
 
-    let submitItem
+    let submitData
 
-    if (modalType === 'add') {
-      const [_item_] = item
-      submitItem = _item_
-    } else if (modalType === 'edit') {
-      submitItem = item
+    if (modalType === 'edit') {
+      submitData = item
+    } else if (modalType === 'add') {
+      submitData = item[0]
     }
 
     try {
@@ -82,7 +67,7 @@ const modal = ({ state, setState, item, modalType = 'add' }) => {
         modalType === 'add' ? 'post' : modalType === 'edit' ? 'put' : 'get'
       ](
         `${process.env.NEXT_PUBLIC_API_URL}/InterestQuestionOption${
-          modalType === 'edit' ? `/${submitItem?.InterestQuestionOptionId}` : ''
+          modalType === 'edit' ? `/${submitData.InterestQuestionOptionId}` : ''
         }`,
         {
           AnswerType: answerSelection,
@@ -91,12 +76,12 @@ const modal = ({ state, setState, item, modalType = 'add' }) => {
               ? item?.BackgroundImageUrl
               : null,
           ComponentType: subOptionType,
-          InterestQuestionId: submitItem.InterestQuestionId,
-          InterestQuestionOptionId: submitItem.InterestQuestionOptionId,
+          InterestQuestionId: submitData.InterestQuestionId,
+          InterestQuestionOptionId: submitData.InterestQuestionOptionId,
           InterestQuestionOptionValues: [],
           InterestedQuestionOptionId: null,
           IsActive:
-            modalType === 'edit' ? 1 : submitItem?.IsLive === 'Aktif' ? 1 : 0,
+            modalType === 'edit' ? 1 : submitData?.IsLive === 'Aktif' ? 1 : 0,
           IsDetail: 0,
           OptionDirection: subOptionDirection,
           OptionText: optionText,
@@ -118,7 +103,7 @@ const modal = ({ state, setState, item, modalType = 'add' }) => {
 
       if (modalType === 'edit' && image) {
         await axios.post(
-          `${process.env.NEXT_PUBLIC_API_URL}/InterestImageUrl/${submitItem?.InterestQuestionOptionId}`,
+          `${process.env.NEXT_PUBLIC_API_URL}/InterestImageUrl/${submitData?.InterestQuestionOptionId}`,
           image,
           {
             headers: {

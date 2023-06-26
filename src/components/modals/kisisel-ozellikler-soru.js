@@ -62,6 +62,13 @@ export const KisiselOzelliklerSoru = ({
 
   useEffect(() => hideSidebar(state), [state])
 
+  useEffect(() => {
+
+    // !!TODO: Shows up the state value
+    console.log("Question_Modal_State: ", state);
+
+  }, [state])
+
   return (
     <>
       <EditModal
