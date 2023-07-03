@@ -22,20 +22,20 @@ export const KisiselOzelliklerSoru = ({
   const { adminUser: token } = cookies
   const [newOptModal, setNewOptModal] = useState(false)
   const [item, setItem] = useState(null)
-
   useMemo(() => {
     if (selectedItem !== null) {
       switch (type) {
         case 'options':
           const [item, data] = selectedItem
 
-          const filteredOpts = data?.filter(
+          let filteredOpts = data?.filter(
             (i) =>
               i.InterestQuestionId === item.InterestQuestionId &&
               i.ItemName !== item.ItemName
           )
 
           setOpts(filteredOpts)
+
           break
 
         default:
@@ -62,19 +62,13 @@ export const KisiselOzelliklerSoru = ({
 
   useEffect(() => hideSidebar(state), [state])
 
-  useEffect(() => {
-
-    // !!TODO: Shows up the state value
-    console.log("Question_Modal_State: ", state);
-
-  }, [state])
-
   return (
     <>
       <EditModal
         state={newOptModal}
         setState={setNewOptModal}
         item={item}
+        itemId={item?.InterestId}
         modalType="edit"
       />
       <Modal

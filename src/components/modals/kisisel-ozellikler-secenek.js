@@ -16,7 +16,6 @@ import { toast } from 'react-toastify'
 import { findAuthToken } from '@/utils'
 
 const modal = ({ state, setState, item, modalType = 'add' }) => {
-
   const [orderNo, setOrderNo] = useState('')
   const [optionValue, setOptionValue] = useState('')
   const [optionText, setOptionText] = useState('')

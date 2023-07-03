@@ -5,7 +5,7 @@ import Container from '@/components/layout/content'
 import { $fetch } from '@/utils'
 import { Button } from '@nextui-org/react'
 import { HiOutlineViewGridAdd } from 'react-icons/hi'
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react'
 import { KisiselOzelliklerSoru } from '@/components/modals/kisisel-ozellikler-soru'
 import NewOptionModal from '@/components/modals/kisisel-ozellikler-secenek'
 
@@ -61,7 +61,7 @@ export default function ItemDetail({
 
   const editRow = (item) => {
     setModalType('editQuestion')
-    setSelectedItem(item)
+    setSelectedItem(item.InterestId)
     setModalVisibility(true)
   }
 
@@ -78,7 +78,7 @@ export default function ItemDetail({
 
   useEffect(() => {
     // Get new/edit option modal's state
-    console.log("New/Edit_Option_Modal_State: ", newOptModal);
+    console.log('New/Edit_Option_Modal_State: ', newOptModal)
   }, [newOptModal])
 
   return (
@@ -92,6 +92,7 @@ export default function ItemDetail({
         type={modalType}
         setType={setModalType}
         selectedItem={selectedItem}
+        componentType="ilgi__alanlari"
       />
       <NewOptionModal
         state={newOptModal}

@@ -58,7 +58,10 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
   }, [state])
 
   useMemo(() => {
-    if (Object.entries($$prepareToUpdateValue).length > 0) {
+    if (
+      typeof $$prepareToUpdateValue !== 'undefined' &&
+      Object.entries($$prepareToUpdateValue).length > 0
+    ) {
       const REMOVE_UNNECESSARY_KEYS_CAME_WITH_REQ = [
         'Name',
         'IsRequired',

@@ -16,10 +16,10 @@ import { toast } from 'react-toastify'
 const List = ({ data = [], setNewOptModal, setItem }) => {
   const [token] = findAuthToken()
 
-  const editRow = (__) => {
+  /*   const editRow = (__) => {
     setNewOptModal(true)
     setItem(__)
-  }
+  } */
 
   const deleteRow = async (__) => {
     let fetchUrl =
@@ -62,10 +62,10 @@ const List = ({ data = [], setNewOptModal, setItem }) => {
                       <div
                         className={`table-actions color-onhover mx-auto cursor-default inline-flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2 `}
                       >
-                        <FiEdit2
+                        {/*                         <FiEdit2
                           className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
                           onClick={() => editRow(item)}
-                        />
+                        /> */}
                         <MdOutlineDelete
                           className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
                           onClick={() => deleteRow(item)}
