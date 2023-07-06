@@ -104,13 +104,18 @@ export const sidebarItems = [
           },
           {
             id: 3,
-            name: 'Tüketici Profili',
-            to: '/examples'
+            name: 'Bonus Soru',
+            to: '/bonus-soru'
           },
           {
             id: 4,
+            name: 'Tüketici Profili',
+            to: '/tuketici-profili'
+          },
+          {
+            id: 5,
             name: 'Zaman Kullanımı',
-            to: '/examples'
+            to: '/zaman-kullanimi'
           }
         ]
       },

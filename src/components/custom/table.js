@@ -64,7 +64,6 @@ export default function CustomTable({
         <Table.Column align="center">Soru</Table.Column>
         <Table.Column align="center">Soru Tipi</Table.Column>
         <Table.Column align="center">Gereklilik</Table.Column>
-        <Table.Column align="center">Bonus Soru</Table.Column>
         <Table.Column align="center">Durum</Table.Column>
         <Table.Column hideHeader>Actions</Table.Column>
       </Table.Header>
@@ -83,9 +82,6 @@ export default function CustomTable({
                 <div className="text-center">{item.IsRequired}</div>
               </Table.Cell>
 
-              <Table.Cell>
-                <div className="text-center">{item.IsBonus}</div>
-              </Table.Cell>
               <Table.Cell>
                 <div className="text-center">
                   {item.IsLive === 'Aktif' ? (
@@ -138,12 +134,7 @@ export default function CustomTable({
             </Table.Row>
           ))}
       </Table.Body>
-      <Table.Pagination
-        shadow
-        noMargin
-        align="center"
-        rowsPerPage={10}
-      />
+      <Table.Pagination shadow noMargin align="center" rowsPerPage={10} />
     </Table>
   )
 }

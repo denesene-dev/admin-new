@@ -398,43 +398,7 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
                 />
               </RadioGroup>
             </div>
-            <div>
-              <span className="text-xs block -mt-1">Bonus Soru</span>
-              <RadioGroup
-                onChange={(e) => {
-                  const val = e.target.value
-                  if (val === '1') {
-                    setDynamicFormState(['IsBonus', true])
-                  } else {
-                    setDynamicFormState(['IsBonus', false])
-                  }
-                }}
-                name="use-radio-group"
-                className="-mt-1"
-                row
-              >
-                <MyFormControlLabel
-                  value="1"
-                  label="Var"
-                  control={<Radio color="secondary" size="small" />}
-                  checked={state.IsBonus}
-                />
-                <MyFormControlLabel
-                  value="0"
-                  label="Yok"
-                  control={<Radio color="secondary" size="small" />}
-                  checked={!state.IsBonus}
-                />
-              </RadioGroup>
-            </div>
           </div>
-          <Input
-            {...defInputProps}
-            value={state['BonusScore']}
-            onChange={(e) => $SET(e, 'BonusScore')}
-            placeholder="Bonus Soru Puan"
-            disabled={state['IsBonus'] === false}
-          />
         </div>
         <Button
           type="submit"
