@@ -15,13 +15,15 @@ export const KisiselOzelliklerSoru = ({
   setState,
   type,
   setType,
-  selectedItem = null
+  selectedItem = null,
+  isBonus = false
 }) => {
   const [opts, setOpts] = useState([])
   const [cookies] = useCookies(['adminUser'])
   const { adminUser: token } = cookies
   const [newOptModal, setNewOptModal] = useState(false)
   const [item, setItem] = useState(null)
+  
   useMemo(() => {
     if (selectedItem !== null) {
       switch (type) {
@@ -99,6 +101,7 @@ export const KisiselOzelliklerSoru = ({
                 data={opts}
                 setNewOptModal={setNewOptModal}
                 setItem={setItem}
+                isBonus={isBonus}
               />
               <div className="flex w-full justify-end">
                 <Button color="secondary" flat onClick={copyOptions}>

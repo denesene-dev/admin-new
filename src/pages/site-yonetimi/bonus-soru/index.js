@@ -64,7 +64,7 @@ const BonusQuestionPage = () => {
       {state.length > 0 ? (
         <section className='flex flex-wrap gap-4 items-center justify-center w-full h-auto py-20'>
           {state.map(item => (
-            <div key={item.ItemId} onClick={() => router.push("/site-yonetimi/bonus-soru/" + item.InterestId)} style={{ border: "2px dashed #7408a6" }} className='rounded-2xl px-4 py-8 min-w-[240px] inline-flex items-center justify-center cursor-pointer hover:bg-[#7408a6] hover:text-white transition-all hover:slace-105 hover:shadow-2xl hover:z-10 focus:bg-[#740816] focus:text-white text-slate-800 select-none'>
+            <div key={item.ItemId} onClick={() => router.push("/site-yonetimi/bonus-soru/" + item.InterestId)} style={{ border: "2px dashed #7408a6" }} className='rounded-2xl px-4 py-8 min-w-[240px] inline-flex items-center justify-center cursor-pointer hover:bg-[#7408a6] hover:text-white transition-all hover:slace-105 hover:shadow-2xl hover:z-10 focus:bg-[#740816] focus:text-white text-slate-800 select-none dark:text-slate-200'>
               <strong>{item.ItemName}</strong>
             </div>
           ))}

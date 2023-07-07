@@ -1,4 +1,4 @@
-import { Table, Tooltip, Badge } from '@nextui-org/react'
+import { Table, Tooltip, Badge, Text } from '@nextui-org/react'
 import { FiEdit2 } from 'react-icons/fi'
 import { CgOptions } from 'react-icons/cg'
 import { MdOutlineLibraryAdd, MdOutlineDelete } from 'react-icons/md'
@@ -24,7 +24,7 @@ export default function CustomTable({
   }
 
   const filterIt = (d) => d.filter((item) => item.ItemItemId === itemId)
-  const filteredData = filter ? filterIt(data) : data
+  const filteredData = filter ? filterIt(data) : data;
 
   // define actions
   const onDelete = (_item) =>
@@ -45,7 +45,7 @@ export default function CustomTable({
       ? TableActions.$test(_item)
       : addOptionAction(_item, access_token)
 
-  return (
+  return filteredData.length > 0 ? (
     <Table
       aria-label="Example table with static content"
       css={{
@@ -68,8 +68,7 @@ export default function CustomTable({
         <Table.Column hideHeader>Actions</Table.Column>
       </Table.Header>
       <Table.Body>
-        {filteredData.length > 0 &&
-          filteredData.map((item) => (
+        {filteredData.map((item) => (
             <Table.Row key={item.ItemId}>
               <Table.Cell css={{ d: hideCol === 'order_no' ? 'none' : '' }}>
                 <div className="text-center font-semibold">{item.OrderNo}</div>
@@ -136,5 +135,7 @@ export default function CustomTable({
       </Table.Body>
       <Table.Pagination shadow noMargin align="center" rowsPerPage={10} />
     </Table>
-  )
+  ) : <div className='flex items-center justify-center w-full h-[120px]'>
+    <Text h4 css={{ opacity: ".8" }}>Hiç soru yok!</Text>
+  </div>;
 }
