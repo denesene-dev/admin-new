@@ -24,7 +24,7 @@ export default function CustomTable({
   }
 
   const filterIt = (d) => d.filter((item) => item.ItemItemId === itemId)
-  const filteredData = filter ? filterIt(data) : data;
+  const filteredData = filter ? filterIt(data) : data
 
   // define actions
   const onDelete = (_item) =>
@@ -65,77 +65,81 @@ export default function CustomTable({
         <Table.Column align="center">Soru Tipi</Table.Column>
         <Table.Column align="center">Gereklilik</Table.Column>
         <Table.Column align="center">Durum</Table.Column>
-        <Table.Column hideHeader>Actions</Table.Column>
+        <Table.Column align="center">Aksiyonlar</Table.Column>
       </Table.Header>
       <Table.Body>
         {filteredData.map((item) => (
-            <Table.Row key={item.ItemId}>
-              <Table.Cell css={{ d: hideCol === 'order_no' ? 'none' : '' }}>
-                <div className="text-center font-semibold">{item.OrderNo}</div>
-              </Table.Cell>
-              <Table.Cell css={{ mw: '300px' }}>{item.ItemName}</Table.Cell>
-              <Table.Cell>
-                <div className="text-center">{item.OptionComponentType}</div>
-              </Table.Cell>
-              <Table.Cell>
-                <div className="text-center">{item.IsRequired}</div>
-              </Table.Cell>
+          <Table.Row key={item.ItemId}>
+            <Table.Cell css={{ d: hideCol === 'order_no' ? 'none' : '' }}>
+              <div className="text-center font-semibold">{item.OrderNo}</div>
+            </Table.Cell>
+            <Table.Cell css={{ mw: '300px' }}>{item.ItemName}</Table.Cell>
+            <Table.Cell>
+              <div className="text-center">{item.OptionComponentType}</div>
+            </Table.Cell>
+            <Table.Cell>
+              <div className="text-center">{item.IsRequired}</div>
+            </Table.Cell>
 
-              <Table.Cell>
-                <div className="text-center">
-                  {item.IsLive === 'Aktif' ? (
-                    <>
-                      <Badge color="success" variant="flat">
-                        Aktif
-                      </Badge>
-                    </>
-                  ) : (
-                    <>
-                      <Badge color="error" variant="flat">
-                        Pasif
-                      </Badge>
-                    </>
-                  )}
-                </div>
-              </Table.Cell>
-              <Table.Cell>
-                <div
-                  className={`table-actions color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
-                >
-                  <Tooltip content="Düzenle" color="primary">
-                    <FiEdit2
-                      className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                      onClick={() => onEdit(item)}
-                    />
-                  </Tooltip>
-                  <Tooltip content="Seçenek Ekle" color="secondary">
-                    <MdOutlineLibraryAdd
-                      className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-[#7408a6] hover:scale-125 ${s['scale-onhover']}`}
-                      onClick={() => onAddOption(item)}
-                    />
-                  </Tooltip>
+            <Table.Cell>
+              <div className="text-center">
+                {item.IsLive === 'Aktif' ? (
+                  <>
+                    <Badge color="success" variant="flat">
+                      Aktif
+                    </Badge>
+                  </>
+                ) : (
+                  <>
+                    <Badge color="error" variant="flat">
+                      Pasif
+                    </Badge>
+                  </>
+                )}
+              </div>
+            </Table.Cell>
+            <Table.Cell>
+              <div
+                className={`table-actions color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+              >
+                <Tooltip content="Düzenle" color="primary">
+                  <FiEdit2
+                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                    onClick={() => onEdit(item)}
+                  />
+                </Tooltip>
+                <Tooltip content="Seçenek Ekle" color="secondary">
+                  <MdOutlineLibraryAdd
+                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-[#7408a6] hover:scale-125 ${s['scale-onhover']}`}
+                    onClick={() => onAddOption(item)}
+                  />
+                </Tooltip>
 
-                  <Tooltip content="Sil" color="error">
-                    <MdOutlineDelete
-                      className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
-                      onClick={() => onDelete(item)}
-                    />
-                  </Tooltip>
+                <Tooltip content="Sil" color="error">
+                  <MdOutlineDelete
+                    className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                    onClick={() => onDelete(item)}
+                  />
+                </Tooltip>
 
-                  <Tooltip content="Seçenekler" color="success">
-                    <CgOptions
-                      className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-green-500 hover:scale-125 ${s['scale-onhover']}`}
-                      onClick={() => onOptions(item)}
-                    />
-                  </Tooltip>
-                </div>
-              </Table.Cell>
-            </Table.Row>
-          ))}
+                <Tooltip content="Seçenekler" color="success">
+                  <CgOptions
+                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-green-500 hover:scale-125 ${s['scale-onhover']}`}
+                    onClick={() => onOptions(item)}
+                  />
+                </Tooltip>
+              </div>
+            </Table.Cell>
+          </Table.Row>
+        ))}
       </Table.Body>
       <Table.Pagination shadow noMargin align="center" rowsPerPage={10} />
     </Table>
-  ) : <div className='flex items-center justify-center w-full h-[120px]'>
-    <Text h4 css={{ opacity: ".8" }}>Hiç soru yok!</Text>
-  </div>;
+  ) : (
+    <div className="flex items-center justify-center w-full h-[120px]">
+      <Text h4 css={{ opacity: '.8' }}>
+        Hiç soru yok!
+      </Text>
+    </div>
+  )
 }
