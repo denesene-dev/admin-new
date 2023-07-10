@@ -1,0 +1,52 @@
+.centered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card {
+  position: relative;
+  height: 8rem;
+  width: 20rem;
+  padding: 16px;
+  -moz-perspective: 200rem;
+  perspective: 200rem;
+}
+
+.side {
+  transition: all 0.8s ease;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  box-shadow: 0 2rem 6rem rgba(0, 0, 0, 0.15);
+  border-radius: 1em;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.back {
+  transform: rotateY(180deg);
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  text-align: center;
+  display: flex;
+  gap: 0.5em;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+.front {
+  border: 2px dashed #7408a6;
+  background-color: #fff;
+}
+
+.card:hover .back {
+  transform: rotateY(0);
+}
+
+.card:hover .front {
+  transform: rotateY(-180deg);
+}
