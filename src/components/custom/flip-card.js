@@ -1,29 +1,55 @@
+import { BonusContext } from '@/context/BonusContext'
 import { centered, card, side, back, front } from '@/styles/card.module.css'
 import { apiUrl, findAuthToken } from '@/utils'
 import { Button, Tooltip } from '@nextui-org/react'
 import axios from 'axios'
 import { nanoid } from 'nanoid'
-import { AiOutlinePlus, AiOutlineEdit, AiOutlineDelete } from 'react-icons/ai'
+import { useRouter } from 'next/router'
+import { useContext } from 'react'
+import {
+  AiOutlineEdit,
+  AiOutlineDelete,
+  AiOutlineCluster
+} from 'react-icons/ai'
+import { BsFillPatchQuestionFill } from 'react-icons/bs'
 import { toast } from 'react-toastify'
 
 const actions = [
   {
     $id: nanoid(6),
-    label: 'Yeni Seçenek',
-    icon: AiOutlinePlus,
+    label: 'Bonus Soruları Görüntüle',
+    icon: BsFillPatchQuestionFill,
     color: 'primary',
-    clickHandler: () => toast('Yeni seçenek ekleme modalı yüklenecek..')
+    clickHandler: (item, __, nav) =>
+      nav(`/site-yonetimi/bonus-soru/${item?.InterestId}`)
   },
   {
     $id: nanoid(6),
-    label: 'Soruyu Düzenle',
-    icon: AiOutlineEdit,
-    color: 'secondary',
+    label: 'Bonus Soru Kriterleri',
+    icon: AiOutlineCluster,
+    color: 'success',
     clickHandler: () => toast('Soruyu düzenleme modalı yüklenecek..')
   },
   {
     $id: nanoid(6),
-    label: 'Soruyu Sil',
+    label: 'Bonus Başlığı Düzenle',
+    icon: AiOutlineEdit,
+    color: 'secondary',
+    clickHandler: (item, token, __, ctx) => {
+      const [type, open, $item] = ctx
+
+      const [, setType] = type
+      const [, setOpen] = open
+      const [, setItem] = $item
+
+      setType('edit')
+      setOpen(true)
+      setItem(item)
+    }
+  },
+  {
+    $id: nanoid(6),
+    label: 'Bonusu Sil',
     icon: AiOutlineDelete,
     color: 'error',
     clickHandler: async (item, authToken) => {
@@ -38,7 +64,7 @@ const actions = [
             headers: { Authorization: `Bearer ${authToken}` }
           })
 
-          toast.success('Bonus Soru başarıyla silindi!')
+          toast.success('Bonus soru başlığı başarıyla silindi!')
           setTimeout(() => window.location.reload(), 2000)
         } catch (e) {
           toast.error(
@@ -63,8 +89,14 @@ const TooltipButton = ({ onClick, ...props }) => (
 
 const FlipCard = ({ data }) => {
   const [token] = findAuthToken()
+  const router = useRouter()
+
   const sideBaseClass = `${side} ${centered} `
   const { ItemName } = data
+
+  const navigate = (path = '/') => router.push(path)
+
+  const context = useContext(BonusContext)
 
   return (
     <div className={card}>
@@ -76,7 +108,9 @@ const FlipCard = ({ data }) => {
               key={action.$id}
               content={action.label}
               color={action.color}
-              onClick={() => action.clickHandler(data, token)}
+              onClick={() =>
+                action.clickHandler(data, token, navigate, context)
+              }
             >
               <action.icon size={20} />
             </TooltipButton>

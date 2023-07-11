@@ -23,20 +23,22 @@ export const KisiselOzelliklerSoru = ({
   const { adminUser: token } = cookies
   const [newOptModal, setNewOptModal] = useState(false)
   const [item, setItem] = useState(null)
-  
+
   useMemo(() => {
     if (selectedItem !== null) {
       switch (type) {
         case 'options':
           const [item, data] = selectedItem
 
-          let filteredOpts = data?.filter(
-            (i) =>
-              i.InterestQuestionId === item.InterestQuestionId &&
-              i.ItemName !== item.ItemName
-          )
+          if (data.length > 0) {
+            let filteredOpts = data?.filter(
+              (i) =>
+                i.InterestQuestionId === item.InterestQuestionId &&
+                i.ItemName !== item.ItemName
+            )
 
-          setOpts(filteredOpts)
+            setOpts(filteredOpts)
+          }
 
           break
 
@@ -94,7 +96,12 @@ export const KisiselOzelliklerSoru = ({
             </span>
           </div>
           {type !== 'options' ? (
-            <PCForm type={type} token={token} itemId={selectedItem} />
+            <PCForm
+              type={type}
+              token={token}
+              itemId={selectedItem}
+              isBonus={isBonus}
+            />
           ) : (
             <>
               <ListOptions

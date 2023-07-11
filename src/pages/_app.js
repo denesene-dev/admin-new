@@ -10,6 +10,7 @@ import Layout from '@/components/layout'
 import ProgressBar from 'nextjs-progressbar'
 import { useRouter } from 'next/router'
 import useDarkMode from '@/hooks/useDarkMode'
+import BonusProvider from '@/context/BonusContext'
 
 import {
   ThemeProvider as MdThemeProvider,
@@ -69,7 +70,9 @@ export default function App({ Component, pageProps }) {
         <MdThemeProvider theme={mdTheme}>
           <NextUIProvider>
             <Layout>
-              <Component {...pageProps} />
+              <BonusProvider>
+                <Component {...pageProps} />
+              </BonusProvider>
             </Layout>
           </NextUIProvider>
         </MdThemeProvider>

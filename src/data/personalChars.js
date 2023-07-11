@@ -30,7 +30,8 @@ const items = [
     identifier: 'Cinsiyet',
     opts: [
       ['Erkek', 'E'],
-      ['Kadın', 'K']
+      ['Kadın', 'K'],
+      ['Önemsiz', null]
     ]
   },
   {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { apiUrl, findAuthToken } from '@/utils'
 import { HiOutlineViewGridAdd } from 'react-icons/hi'
 import axios from 'axios'
@@ -9,6 +9,8 @@ import Head from 'next/head'
 import { hideSidebar } from '@/components/modals/helpers'
 import { toast } from 'react-toastify'
 import FlipCard from '@/components/custom/flip-card'
+import Image from 'next/image'
+import { BonusContext } from '@/context/BonusContext'
 
 const inputProps = {
   clearable: true,
@@ -23,8 +25,13 @@ const BonusQuestionPage = () => {
   const router = useRouter()
   const [token] = findAuthToken()
 
+  const [type, open, item] = useContext(BonusContext)
+
+  const [modalType, setModalType] = type
+  const [visible, setVisible] = open
+  const [selectedItem, setSelectedItem] = item
+
   const [state, setState] = useState([])
-  const [visible, setVisible] = useState(false)
   const [binaryData, setBinaryData] = useState(null)
   const [preview, setPreview] = useState(null)
 
@@ -74,8 +81,50 @@ const BonusQuestionPage = () => {
     hideSidebar(visible)
   }, [visible])
 
+  console.log(modalType)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function fetchBonusQuestionData() {
+      try {
+        const { data } = await axios.get(
+          apiUrl(`Interest/${selectedItem?.InterestId}`),
+          {
+            headers: { Authorization: 'Bearer ' + token },
+            signal: controller.signal
+          }
+        )
+
+        const itemData = data[0]
+
+        setSelectedItem(data)
+        SetHeaderName(itemData?.HeaderName)
+        SetName(itemData?.Name)
+        SetTotalScore(itemData?.TotalScore)
+      } catch (error) {
+        toast.error('Bir hata oluştu!')
+        console.error(error)
+      }
+    }
+
+    if (modalType == 'edit' && Object.entries(selectedItem).length) {
+      fetchBonusQuestionData()
+    }
+
+    return () => controller.abort()
+  }, [modalType])
+
+  useEffect(() => {
+    const itemData = selectedItem[0]
+    SetHeaderName(itemData?.HeaderName)
+    SetName(itemData?.Name)
+    SetTotalScore(itemData?.TotalScore)
+  }, [selectedItem])
+
   const modalCloseHandler = () => {
     setVisible(false)
+    setModalType('add_new_header')
   }
 
   const handleFileChange = (event) => {
@@ -97,25 +146,49 @@ const BonusQuestionPage = () => {
   const handleSubmit = async () => {
     setLoading(true)
 
-    try {
-      console.log(Name, HeaderName, TotalScore, binaryData)
-      console.log(!Name || !HeaderName || TotalScore || !preview)
+    let method = modalType === 'add_new_header' ? 'post' : 'put'
 
-      if (!Name || !HeaderName || !TotalScore || !preview)
+    const messages = {
+      add: {
+        error: 'Yeni başlık eklenirken bir hata oluştu!',
+        success: 'Yeni başlık başarıyla yüklendi.'
+      },
+      edit: {
+        error: 'Başlık düzenlenirken bir hata oluştu!',
+        success: 'Başlık başarıyla düzenlendi.'
+      }
+    }
+
+    const $getMessage = (prop) =>
+      messages[modalType === 'add_new_header' ? 'add' : 'edit'][prop]
+
+    try {
+      if (
+        !Name ||
+        !HeaderName ||
+        !TotalScore ||
+        (selectedItem.length == 0 && !preview)
+      )
         throw new Error(
           'Lütfen tüm alanları eksiksiz doldurun ve tekrar gönderin!'
         )
+
+      let getId = selectedItem.length !== 0 ? selectedItem[0]?.Id : ''
 
       const formData = {
         Name,
         HeaderName,
         TotalScore,
-        Id: '',
+        Id: getId,
         InterestTypeId: 5
       }
 
-      const { status, data } = await axios.post(
-        process.env.NEXT_PUBLIC_API_URL + '/Interest',
+      const { status, data } = await axios[method](
+        apiUrl(
+          `Interest${
+            modalType === 'edit' && String(getId).length > 0 ? '/' + getId : ''
+          }`
+        ),
         formData,
         {
           headers: {
@@ -126,7 +199,11 @@ const BonusQuestionPage = () => {
 
       const { Id } = data
 
-      if (status == 201 && typeof Id !== 'undefined') {
+      if (
+        modalType == 'add_new_header' &&
+        status == 201 &&
+        typeof Id !== 'undefined'
+      ) {
         const { status } = await axios.post(
           apiUrl('PostInterestImage/' + Id),
           binaryData,
@@ -137,13 +214,18 @@ const BonusQuestionPage = () => {
 
         if (status != 201) throw new Error('Resim yüklenemedi.')
 
-        toast.success('Yeni başlık başarıyla yüklendi.')
+        toast.success($getMessage('success'))
 
         setTimeout(() => {
           router.reload()
         }, 1000)
+      } else if (modalType === 'edit' && status === 204) {
+        toast.success('Başarıyla güncellendi!')
+        setTimeout(() => {
+          router.reload()
+        }, 1000)
       } else {
-        throw new Error('Yeni soru eklenirken bir hata oluştu!')
+        throw new Error($getMessage('error'))
       }
     } catch (e) {
       toast.error(e.message)
@@ -171,7 +253,9 @@ const BonusQuestionPage = () => {
       >
         <Modal.Header>
           <Text id="modal-title" size={18}>
-            Yeni Ana Başlık Ekle
+            {modalType === 'add_new_header'
+              ? 'YENİ ANA BAŞLIK EKLE'
+              : 'BONUS BAŞLIĞI DÜZENLE'}
           </Text>
         </Modal.Header>
         <Modal.Body
@@ -198,7 +282,7 @@ const BonusQuestionPage = () => {
             onChange={(e) => SetTotalScore(e.target.value)}
           />
           <div
-            className="flex justify-between w-full flex-col gap-3"
+            className="flex justify-center items-center w-full flex-col gap-3"
             style={{
               padding: binaryData !== null ? '0 1em' : '0',
               alignItems: binaryData !== null ? 'center' : 'flex-start'
@@ -206,19 +290,30 @@ const BonusQuestionPage = () => {
           >
             <input type="file" onChange={handleFileChange} />
             {preview && (
-              <div className="w-[250px] h-full overflow-hidden rounded-2xl">
-                <img
+              <div className="w-[275px] h-[225px] overflow-hidden rounded-2xl relative">
+                <Image
                   src={`data:image/jpeg;base64,${btoa(preview)}`}
                   alt="Uploaded"
-                  className="object-fit w-full h-full"
+                  className="object-fit w-full h-full object-cover"
+                  fill={true}
+                />
+              </div>
+            )}
+            {!preview && selectedItem.length > 0 && (
+              <div className="w-[275px] h-[225px] overflow-hidden rounded-2xl relative mx-auto">
+                <Image
+                  src={selectedItem[0]?.InterestImageUrl}
+                  alt="Bonus soru"
+                  className="object-fit w-full h-full object-cover"
+                  fill={true}
                 />
               </div>
             )}
           </div>
         </Modal.Body>
         <Modal.Footer>
-          <Button className="w-full" onClick={handleSubmit}>
-            Başlığı Kaydet
+          <Button color="secondary" className="w-full" onClick={handleSubmit}>
+            KAYDET
           </Button>
         </Modal.Footer>
       </Modal>
@@ -229,7 +324,10 @@ const BonusQuestionPage = () => {
             icon={<HiOutlineViewGridAdd size={24} fill="currentColor" />}
             color="secondary"
             flat
-            onClick={() => setVisible(true)}
+            onClick={() => {
+              setVisible(true)
+              setModalType('add_new_header')
+            }}
           >
             Bonus Ekle
           </Button>

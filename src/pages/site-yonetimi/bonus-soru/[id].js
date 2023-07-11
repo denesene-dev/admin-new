@@ -14,18 +14,19 @@ import { useRouter } from 'next/router'
 export async function getServerSideProps(ctx) {
   const itemId = ctx.query.id
 
-  const data = await $fetch('InterestQuestion/GetBonusQuestionTree');
+  const data = await $fetch('InterestQuestion/GetBonusQuestionTree')
 
   return {
     props: {
-        result: data.filter(i => i.InterestId == itemId) ?? null
+      result: data.filter((i) => i.InterestId == itemId) ?? null,
+      itemId
     }
   }
 }
 
-export default function ItemDetail({ result }) {
-  const title = "Bonus Soru";
-  const router = useRouter();
+export default function ItemDetail({ result, itemId }) {
+  const title = 'Bonus Soru'
+  const router = useRouter()
 
   const [modalVisibility, setModalVisibility] = useState(false)
   const [newOptModal, setNewOptModal] = useState(false)
@@ -34,7 +35,7 @@ export default function ItemDetail({ result }) {
 
   const editRow = (item) => {
     setModalType('editQuestion')
-    setSelectedItem(item.InterestId)
+    setSelectedItem(item.InterestQuestionId)
     setModalVisibility(true)
   }
 
@@ -44,24 +45,26 @@ export default function ItemDetail({ result }) {
   }
 
   const optionsAction = (item) => {
-    setModalType('options');
-    setModalVisibility(true);
-    setSelectedItem([item, result.filter(i => i.RecordType == 3)]);
- }
+    setModalType('options')
+    setModalVisibility(true)
+    setSelectedItem([item, result.filter((i) => i.RecordType == 3)])
+  }
 
- const deleteAction = async (item, token) => {
-    if (confirm("Soruyu silmek istediğine emin misin?")) {
-        const { RecordType, InterestQuestionId } = item;
-        const fetchUri = `${process.env.NEXT_PUBLIC_API_URL}/DeleteBonusQuestion?recordType=${RecordType}&itemId=${InterestQuestionId}`;
-        try {
-            await axios.delete(fetchUri, { headers: { Authorization: `Bearer ${token}` } });
-            router.reload();
-        } catch (err) {
-            toast.error("Silinirken hata oluştu!");
-            console.error(err);
-        }
+  const deleteAction = async (item, token) => {
+    if (confirm('Soruyu silmek istediğine emin misin?')) {
+      const { RecordType, InterestQuestionId } = item
+      const fetchUri = `${process.env.NEXT_PUBLIC_API_URL}/DeleteBonusQuestion?recordType=${RecordType}&itemId=${InterestQuestionId}`
+      try {
+        await axios.delete(fetchUri, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+        router.reload()
+      } catch (err) {
+        toast.error('Silinirken hata oluştu!')
+        console.error(err)
+      }
     }
-}
+  }
 
   return (
     <>
@@ -73,7 +76,7 @@ export default function ItemDetail({ result }) {
         setState={setModalVisibility}
         type={modalType}
         setType={setModalType}
-        selectedItem={selectedItem}
+        selectedItem={itemId}
         componentType="ilgi__alanlari"
         isBonus={true}
       />
@@ -100,7 +103,9 @@ export default function ItemDetail({ result }) {
         }
       >
         <CustomTable
-          data={result.filter(i => i.OptionComponentType !== null && i.RecordType == 2)}
+          data={result.filter(
+            (i) => i.OptionComponentType !== null && i.RecordType == 2
+          )}
           itemId={result[0].ItemId}
           editAction={editRow}
           filter={false}

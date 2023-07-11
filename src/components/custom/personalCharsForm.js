@@ -23,7 +23,7 @@ const defInputProps = {
   size: 'small'
 }
 
-const PersonalCharacteristics = ({ type, token, itemId }) => {
+const PersonalCharacteristics = ({ type, token, itemId, isBonus }) => {
   const [state, setState] = useState({
     AnswerType: null,
     BackgroundImageSize: 'size120',
@@ -31,7 +31,7 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
     BrandId: null,
     InterestId: itemId, // new question default value for 'kişisel özellikler'
     InterestQuestionId: null,
-    IsBonus: null,
+    IsBonus: !isBonus ? null : true,
     NumberOfOptions: null,
     OptionComponentType: null,
     OptionDirection: null,
@@ -40,7 +40,8 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
     Score: null,
     Sex: null,
     ValueType: null,
-    isLive: null
+    isLive: null,
+    IsRequired: null
   })
 
   const [$$prepareToUpdateValue, $$setPrepareToUpdateValue] = useState({})
@@ -331,7 +332,7 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
             </div>
           </div>
         </div>
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 gap-6">
           <div>
             <span className="text-xs block -mt-1">Cinsiyet</span>
             <RadioGroup
@@ -352,6 +353,12 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
                 control={<Radio color="secondary" size="small" />}
                 checked={state.Sex === 'K'}
               />
+              <MyFormControlLabel
+                value="B"
+                label="Önemsiz"
+                control={<Radio color="secondary" size="small" />}
+                checked={state.Sex === 'B'}
+              />
             </RadioGroup>
           </div>
           <Input
@@ -360,45 +367,44 @@ const PersonalCharacteristics = ({ type, token, itemId }) => {
             onChange={(e) => $SET(e, 'OrderNo')}
             placeholder="Sıra"
           />
+        </div>
+        <div className="grid md:grid-cols-2 gap-6">
+          <div>
+            <span className="text-xs block -mt-1">Soru Durumu</span>
+            <RadioGroup
+              onChange={(e) => {
+                const val = e.target.value
+                if (val === '1') {
+                  setDynamicFormState(['isLive', true])
+                } else {
+                  setDynamicFormState(['isLive', false])
+                }
+              }}
+              name="use-radio-group"
+              className="-mt-1"
+              row
+            >
+              <MyFormControlLabel
+                value="1"
+                label="Aktif"
+                control={<Radio color="secondary" size="small" />}
+                checked={state.isLive}
+              />
+              <MyFormControlLabel
+                value="2"
+                label="Pasif"
+                control={<Radio color="secondary" size="small" />}
+                checked={state.isLive === false}
+              />
+            </RadioGroup>
+          </div>
+
           <Input
             {...defInputProps}
             value={state['Score']}
             onChange={(e) => $SET(e, 'Score')}
             placeholder="Puan"
           />
-        </div>
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="grid md:grid-cols-2 gap-4 items-center justify-center">
-            <div>
-              <span className="text-xs block -mt-1">Soru Durumu</span>
-              <RadioGroup
-                onChange={(e) => {
-                  const val = e.target.value
-                  if (val === '1') {
-                    setDynamicFormState(['isLive', true])
-                  } else {
-                    setDynamicFormState(['isLive', false])
-                  }
-                }}
-                name="use-radio-group"
-                className="-mt-1"
-                row
-              >
-                <MyFormControlLabel
-                  value="1"
-                  label="Aktif"
-                  control={<Radio color="secondary" size="small" />}
-                  checked={state.isLive}
-                />
-                <MyFormControlLabel
-                  value="2"
-                  label="Pasif"
-                  control={<Radio color="secondary" size="small" />}
-                  checked={!state.isLive}
-                />
-              </RadioGroup>
-            </div>
-          </div>
         </div>
         <Button
           type="submit"
