@@ -28,7 +28,8 @@ const actions = [
     label: 'Bonus Soru Kriterleri',
     icon: AiOutlineCluster,
     color: 'success',
-    clickHandler: () => toast('Soruyu düzenleme modalı yüklenecek..')
+    clickHandler: (item, __, nav) =>
+      nav(`/site-yonetimi/bonus-soru/kriterler/${item?.InterestId}`)
   },
   {
     $id: nanoid(6),
