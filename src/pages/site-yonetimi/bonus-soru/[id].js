@@ -35,6 +35,7 @@ export default function ItemDetail({ result, itemId }) {
 
   const editRow = (item) => {
     setModalType('editQuestion')
+    console.log(item)
     setSelectedItem(item.InterestQuestionId)
     setModalVisibility(true)
   }

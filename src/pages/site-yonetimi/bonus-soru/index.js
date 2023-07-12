@@ -81,8 +81,6 @@ const BonusQuestionPage = () => {
     hideSidebar(visible)
   }, [visible])
 
-  console.log(modalType)
-
   useEffect(() => {
     const controller = new AbortController()
 
