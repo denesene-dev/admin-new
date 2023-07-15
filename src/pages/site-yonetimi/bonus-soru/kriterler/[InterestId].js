@@ -1,5 +1,6 @@
 import { useRouter } from 'next/router'
 import Container from '@/components/layout/content'
+
 import {
   Button,
   Radio,
@@ -9,9 +10,22 @@ import {
   Badge,
   Tooltip
 } from '@nextui-org/react'
+
+/* React Icons */
 import { BsArrowLeftShort } from 'react-icons/bs'
+import {
+  MdChildCare,
+  MdOutlineAddLocationAlt,
+  MdOutlineDelete,
+  MdOutlineSchool
+} from 'react-icons/md'
+import { HiOutlineDocumentAdd } from 'react-icons/hi'
+import { FiSave } from 'react-icons/fi'
+import { TbLocationBroken } from 'react-icons/tb'
+
 import { styled } from '@mui/material/styles'
 import s from '@/styles/table.module.css'
+
 import {
   Tab,
   Tabs,
@@ -25,15 +39,16 @@ import {
   FormLabel,
   FormHelperText
 } from '@mui/material'
+
 import { Fragment, forwardRef, useState, useEffect } from 'react'
 import Head from 'next/head'
 import { Grid } from '@mui/joy'
 import Select from 'react-select'
+import AsyncSelect from 'react-select/async'
 import axios from 'axios'
 import { apiUrl, findAuthToken } from '@/utils'
 import { toast } from 'react-toastify'
-import { MdOutlineDelete } from 'react-icons/md'
-import { FiEdit } from 'react-icons/fi'
+import { nanoid } from 'nanoid'
 
 const options = {
   sex: [
@@ -50,6 +65,35 @@ const options = {
     { value: 1, label: 'Ay' },
     { value: 2, label: 'Yıl' }
   ]
+}
+
+const tabs = [
+  'Genel Kriterler',
+  'Bölge-İl Kriterleri',
+  'Eğitim Seviyesi Kriteri',
+  'Çocuk Kriteri'
+]
+
+const selectBoxTheme = (theme) => ({
+  ...theme,
+  borderRadius: 10,
+  colors: {
+    ...theme.colors,
+    primary25: '#7408a642',
+    primary: '#7828c8'
+  }
+})
+
+const asyncSelectTheme = {
+  option: (provided) => ({
+    ...provided,
+    backgroundColor: '#fff',
+    color: '#000'
+  }),
+  menu: (provided) => ({
+    ...provided,
+    zIndex: 9999
+  })
 }
 
 const StyledTabs = styled((props) => (
@@ -122,10 +166,14 @@ const SelectBox = ({
   return (
     <div>
       <label
-        className="text-slate-700 text-sm px-1 mb-3 block font-bold cursor-pointer"
+        className={`text-slate-700 text-sm px-1 mb-3 block font-bold cursor-pointer ${
+          labelTxt.endsWith('__C__') ? 'text-center' : 'text-left'
+        }`}
         onClick={handleClick}
       >
-        {labelTxt}
+        {labelTxt.endsWith('__C__')
+          ? labelTxt.substring(0, labelTxt.length - 5)
+          : labelTxt}
       </label>
       <Select
         {...props}
@@ -133,18 +181,11 @@ const SelectBox = ({
         ref={selectRef}
         options={options}
         value={stateVal}
+        styles={asyncSelectTheme}
         onChange={(event) => {
           changeStateValue(event)
         }}
-        theme={(theme) => ({
-          ...theme,
-          borderRadius: 10,
-          colors: {
-            ...theme.colors,
-            primary25: '#7408a642',
-            primary: '#7828c8'
-          }
-        })}
+        theme={selectBoxTheme}
       />
     </div>
   )
@@ -235,21 +276,42 @@ const Range = ({ label, state, marks, minMax, ...otherProps }) => {
 
 const disabledClass = 'pointer-events-none opacity-40 select-none relative'
 
-export default function KriterlerSayfasi() {
-  const { query, back } = useRouter()
+export async function getServerSideProps(context) {
+  const tabId = Number(context.query?.tabId)
+
+  return {
+    props: {
+      ssrTabId: !isNaN(tabId) ? tabId : 0
+    }
+  }
+}
+
+export default function KriterlerSayfasi({ ssrTabId }) {
+  const { query, back, replace } = useRouter()
   const { InterestId } = query
 
-  const [criteriaDetails, setCriteriaDetails] = useState({})
   const [token] = findAuthToken()
-  const [tabVal, setTabVal] = useState(0)
+
+  /* All the state stuff  */
+  const [criteriaDetails, setCriteriaDetails] = useState({})
+  const [tabVal, setTabVal] = useState(ssrTabId)
   const [ageRange, setAgeRange] = useState([18, 40])
   const [personalIncomeRange, setPersonalIncomeRange] = useState([2000, 5000])
   const [familyIncomeRange, setFamilyIncomeRange] = useState([2000, 5000])
-  const [ageType, setAgeType] = useState(null)
+  const [ageType, setAgeType] = useState('-')
   const [childAgeRange, setChildAgeRange] = useState([1, 17])
   const [childrenCriterias, setChildrenCriterias] = useState([])
-  const [ageRequirement, setAgeRequirement] = useState(null)
+  const [ageRequirement, setAgeRequirement] = useState(false)
+  const [educationDegreeCriteria, setEducationDegreeCriteria] = useState([])
   const [childGender, setChildGender] = useState(null)
+  const [educationDegrees, setEducationDegrees] = useState([])
+  const [educationDegreeID, setEducationDegreeID] = useState(null)
+  const [cities, setCities] = useState([])
+  const [regions, setRegions] = useState([])
+  const [selectedRegion, setSelectedRegion] = useState(null)
+  const [selectedCity, setSelectedCity] = useState(null)
+  const [regionCriterias, setRegionCriterias] = useState([])
+  const [cityCriterias, setCityCriterias] = useState([])
 
   const [requiredFields, setRequiredFields] = useState({
     martialStatus: true,
@@ -295,13 +357,63 @@ export default function KriterlerSayfasi() {
   }, [])
 
   useEffect(() => {
-    if (tabVal === 3) {
-      axios
-        .get(
-          apiUrl(`ProductCriteria/GetProductChildrenCriterias/3/${InterestId}`),
-          { headers: { Authorization: `Bearer ${token}` } }
-        )
-        .then((res) => setChildrenCriterias(res.data))
+    switch (tabVal) {
+      case 1:
+        let regionsReq = axios.get(apiUrl('GetRegions'), {
+            headers: { Authorization: `Bearer ${token}` }
+          }),
+          cityReq = axios.get(apiUrl('City'), {
+            headers: { Authorization: `Bearer ${token}` }
+          }),
+          regionCriteriaReq = axios.get(
+            apiUrl(`ProductCriteria/GetProductRegionCriterias/3/${InterestId}`),
+            { headers: { Authorization: `Bearer ${token}` } }
+          ),
+          cityCriteriaReq = axios.get(
+            apiUrl(`ProductCriteria/GetProductCityCriterias/3/${InterestId}`),
+            { headers: { Authorization: `Bearer ${token}` } }
+          )
+
+        Promise.all([
+          regionsReq,
+          cityReq,
+          regionCriteriaReq,
+          cityCriteriaReq
+        ]).then(([regionsRes, cityRes, regionCriteriaRes, cityCriteriaRes]) => {
+          setRegions(regionsRes.data)
+          setCities(cityRes.data)
+          setRegionCriterias(regionCriteriaRes.data)
+          setCityCriterias(cityCriteriaRes.data)
+        })
+
+        break
+      case 2:
+        let request1 = axios.get(
+            apiUrl(
+              `ProductCriteria/GetProductEducationDegreeCriterias/3/${InterestId}`
+            ),
+            { headers: { Authorization: `Bearer ${token}` } }
+          ),
+          request2 = axios.get(apiUrl('EducationDegree'), {
+            headers: { Authorization: `Bearer ${token}` }
+          })
+
+        Promise.all([request1, request2]).then(([response1, response2]) => {
+          setEducationDegreeCriteria(response1.data)
+          setEducationDegrees(response2.data)
+        })
+
+        break
+      case 3:
+        axios
+          .get(
+            apiUrl(
+              `ProductCriteria/GetProductChildrenCriterias/3/${InterestId}`
+            ),
+            { headers: { Authorization: `Bearer ${token}` } }
+          )
+          .then((res) => setChildrenCriterias(res.data))
+        break
     }
   }, [tabVal])
 
@@ -371,9 +483,88 @@ export default function KriterlerSayfasi() {
         setChildrenCriterias(
           childrenCriterias.filter((i) => i.CriteriaId !== item.CriteriaId)
         )
+
+        toast.success('Kriter başarıyla silindi!')
       } catch (e) {
         toast.error(
-          'Çocuk kriteri silinirken bir hata oluştu, sayfayı yenileyip tekrar deneyebilirsiniz!'
+          'Kriter silinirken bir hata oluştu, sayfayı yenileyip tekrar deneyebilirsiniz!'
+        )
+      }
+    }
+  }
+  const deleteEducationCriteriaRow = async (item) => {
+    if (confirm('Silmek istediğine emin misin?')) {
+      try {
+        await axios({
+          method: 'post',
+          headers: {
+            Authorization: `Bearer ${token}`
+          },
+          url: apiUrl(
+            `ProductCriteria/DeleteProductEducationDegreeCriteria/${item.CriteriaId}`
+          )
+        })
+
+        setEducationDegreeCriteria(
+          educationDegreeCriteria.filter(
+            (i) => i.CriteriaId !== item.CriteriaId
+          )
+        )
+
+        toast.success('Kriter başarıyla silindi!')
+      } catch (e) {
+        toast.error(
+          'Kriter silinirken bir hata oluştu, sayfayı yenileyip tekrar deneyebilirsiniz!'
+        )
+      }
+    }
+  }
+  const deleteRegionCriteriaRow = async (item) => {
+    if (confirm('Silmek istediğine emin misin?')) {
+      try {
+        await axios({
+          method: 'post',
+          headers: {
+            Authorization: `Bearer ${token}`
+          },
+          url: apiUrl(
+            `ProductCriteria/DeleteProductRegionCriteria/${item.CriteriaId}`
+          )
+        })
+
+        setRegionCriterias(
+          regionCriterias.filter((i) => i.CriteriaId !== item.CriteriaId)
+        )
+
+        toast.success('Kriter başarıyla silindi!')
+      } catch (e) {
+        toast.error(
+          'Kriter silinirken bir hata oluştu, sayfayı yenileyip tekrar deneyebilirsiniz!'
+        )
+      }
+    }
+  }
+  const deleteCityCriteriaRow = async (item) => {
+    if (confirm('Silmek istediğine emin misin?')) {
+      try {
+        await axios({
+          method: 'post',
+          headers: {
+            Authorization: `Bearer ${token}`
+          },
+          url: apiUrl(
+            `ProductCriteria/DeleteProductCityCriteria/${item.CriteriaId}`
+          )
+        })
+
+        setCityCriterias(
+          cityCriterias.filter((i) => i.CriteriaId !== item.CriteriaId)
+        )
+
+        toast.success('Kriter başarıyla silindi!')
+      } catch (e) {
+        toast.error(
+          'Kriter silinirken bir hata oluştu, sayfayı yenileyip tekrar deneyebilirsiniz!'
         )
       }
     }
@@ -402,10 +593,17 @@ export default function KriterlerSayfasi() {
             }}
             aria-label="Kriterler tab paneli"
           >
-            <StyledTab label="Genel Kriterler" />
-            <StyledTab label="Bölge-İl Kriterleri" />
-            <StyledTab label="Eğitim Seviyesi Kriteri" />
-            <StyledTab label="Çocuk Kriteri" />
+            {tabs.map((_tab, i) => (
+              <StyledTab
+                label={_tab}
+                key={i}
+                onClick={() =>
+                  replace(
+                    `/site-yonetimi/bonus-soru/kriterler/${InterestId}?tabId=${i}`
+                  )
+                }
+              />
+            ))}
           </StyledTabs>
         </Box>
         <TabPanel
@@ -513,8 +711,393 @@ export default function KriterlerSayfasi() {
             KAYDET
           </Button>
         </TabPanel>
+        <TabPanel value={tabVal} index={1}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="border-2 border-dashed rounded-xl border-purple-300 hover:border-[#7408a6] transition-all px-6 py-6">
+              <SelectBox
+                labelTxt="BÖLGE KRİTERİ__C__"
+                options={
+                  regions.length > 0 &&
+                  regions.reduce((acc, val) => {
+                    acc.push({
+                      value: val.RegionId,
+                      label: val.RegionName
+                    })
+                    return acc
+                  }, [])
+                }
+                stateVal={selectedRegion}
+                changeStateValue={setSelectedRegion}
+              />
+              <Button
+                flat
+                color="warning"
+                className="w-full mt-4"
+                disabled={!selectedRegion}
+                onClick={async () => {
+                  try {
+                    const payload = {
+                      CriteriaType: 3,
+                      ProductRelationId: Number(InterestId),
+                      RegionId: selectedRegion.value
+                    }
+
+                    await axios.post(
+                      apiUrl('ProductCriteria/InsertProductRegionCriteria'),
+                      payload,
+                      { headers: { Authorization: `Bearer ${token}` } }
+                    )
+
+                    toast.success('Bölge kriteri başarıyla eklendi!')
+
+                    const { data: newRegionTableData } = await axios.get(
+                      apiUrl(
+                        `ProductCriteria/GetProductRegionCriterias/3/${InterestId}`
+                      ),
+                      { headers: { Authorization: `Bearer ${token}` } }
+                    )
+
+                    setRegionCriterias(newRegionTableData)
+                    setSelectedRegion(null)
+                  } catch (e) {
+                    console.error(e)
+                    toast.error('Bölge kriteri eklenirken bir hata oluştu!')
+                  }
+                }}
+              >
+                <MdOutlineAddLocationAlt className="mr-2" />
+                Bölge Kriteri Ekle
+              </Button>
+            </div>
+            <div className="border-2 border-dashed rounded-xl border-purple-300 hover:border-[#7408a6] transition-all px-6 py-6">
+              <SelectBox
+                labelTxt="ŞEHİR KRİTERİ__C__"
+                options={
+                  cities.length > 0 &&
+                  cities.reduce((acc, val) => {
+                    acc.push({
+                      value: val.CityId,
+                      label: val.CityName
+                    })
+                    return acc
+                  }, [])
+                }
+                stateVal={selectedCity}
+                changeStateValue={setSelectedCity}
+              />
+              <Button
+                flat
+                color="success"
+                className="w-full mt-4"
+                disabled={!selectedCity}
+                onClick={async () => {
+                  try {
+                    const payload = {
+                      CriteriaType: 3,
+                      ProductRelationId: Number(InterestId),
+                      CityId: selectedCity.value,
+                      __KEY__: nanoid(36)
+                    }
+
+                    await axios.post(
+                      apiUrl('ProductCriteria/InsertProductCityCriteria'),
+                      payload,
+                      { headers: { Authorization: `Bearer ${token}` } }
+                    )
+
+                    toast.success('Şehir kriteri başarıyla eklendi!')
+
+                    const { data: newCityTableData } = await axios.get(
+                      apiUrl(
+                        `ProductCriteria/GetProductCityCriterias/3/${InterestId}`
+                      ),
+                      { headers: { Authorization: `Bearer ${token}` } }
+                    )
+
+                    setCityCriterias(newCityTableData)
+                    setSelectedCity(null)
+                  } catch (e) {
+                    console.error(e)
+                    toast.error('Şehir kriteri eklenirken bir sorun oluştu!')
+                  }
+                }}
+              >
+                <TbLocationBroken
+                  style={{ rotate: '45deg' }}
+                  className="inline-block mr-2"
+                />
+                Şehir Kriteri Ekle
+              </Button>
+            </div>
+            <div>
+              <section className="py-8">
+                <Text h4 size="$lg">
+                  Mevcut Bölge Kriterleri{' '}
+                  <small className="text-md text-slate-400 font-semibold inline-block -mt-2">
+                    ({regionCriterias.length} satır)
+                  </small>
+                </Text>
+                {regionCriterias.length > 0 ? (
+                  <Table
+                    compact
+                    aria-label="Compact Table"
+                    css={{
+                      height: 'auto',
+                      minWidth: '100%'
+                    }}
+                  >
+                    <Table.Header>
+                      <Table.Column>Bölge</Table.Column>
+                      <Table.Column hideHeader>Aksiyonlar</Table.Column>
+                    </Table.Header>
+                    <Table.Body>
+                      {regionCriterias.map((item) => (
+                        <Table.Row key={item.CriteriaId}>
+                          <Table.Cell>
+                            {regions && typeof item.RegionId !== 'undefined'
+                              ? regions.filter(
+                                  (i) => i.RegionId == item.RegionId
+                                )[0]?.RegionName
+                              : 'Wait..'}
+                          </Table.Cell>
+
+                          <Table.Cell>
+                            <div
+                              className={`table-actions color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-end py-2`}
+                            >
+                              <Tooltip content="Sil" color="error">
+                                <MdOutlineDelete
+                                  className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                                  onClick={() => deleteRegionCriteriaRow(item)}
+                                />
+                              </Tooltip>
+                            </div>
+                          </Table.Cell>
+                        </Table.Row>
+                      ))}
+                    </Table.Body>
+                  </Table>
+                ) : (
+                  <div className="flex items-center justify-center h-20">
+                    <strong>Gösterilecek veri yok.</strong>
+                  </div>
+                )}
+              </section>
+            </div>
+            <div>
+              <section className="py-8">
+                <Text h4 size="$lg">
+                  Mevcut Şehir Kriterleri{' '}
+                  <small className="text-md text-slate-400 font-semibold inline-block -mt-2">
+                    ({cityCriterias.length} satır)
+                  </small>
+                </Text>
+                {cityCriterias.length > 0 ? (
+                  <Table
+                    compact
+                    aria-label="Compact Table"
+                    css={{
+                      height: 'auto',
+                      minWidth: '100%'
+                    }}
+                  >
+                    <Table.Header>
+                      <Table.Column>Şehir</Table.Column>
+                      <Table.Column hideHeader>Aksiyonlar</Table.Column>
+                    </Table.Header>
+                    <Table.Body>
+                      {cityCriterias.map((item) => (
+                        <Table.Row key={item.CriteriaId}>
+                          <Table.Cell>
+                            {cities && typeof item.CityId !== 'undefined'
+                              ? cities.filter((i) => i.CityId == item.CityId)[0]
+                                  ?.CityName
+                              : 'Wait..'}
+                          </Table.Cell>
+
+                          <Table.Cell>
+                            <div
+                              className={`table-actions color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-end py-2`}
+                            >
+                              <Tooltip content="Sil" color="error">
+                                <MdOutlineDelete
+                                  className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                                  onClick={() => deleteCityCriteriaRow(item)}
+                                />
+                              </Tooltip>
+                            </div>
+                          </Table.Cell>
+                        </Table.Row>
+                      ))}
+                    </Table.Body>
+                  </Table>
+                ) : (
+                  <div className="flex items-center justify-center h-20">
+                    <strong>Gösterilecek veri yok.</strong>
+                  </div>
+                )}
+              </section>
+            </div>
+          </div>
+        </TabPanel>
+        <TabPanel value={tabVal} index={2}>
+          <div className="border-2 border-dashed border-[#7408a6] rounded-lg p-8 my-2">
+            <Text h4 size="$xl" className="flex items-center gap-2">
+              <MdOutlineSchool /> Yeni Eğitim Seviyesi Ekle
+            </Text>
+            <form
+              className="flex gap-8"
+              onSubmit={async (e) => {
+                e.preventDefault()
+
+                const payload = {
+                  EducationDegreeId: educationDegreeID.value,
+                  ProductRelationId: Number(InterestId),
+                  CriteriaType: 3
+                }
+
+                try {
+                  await axios.post(
+                    apiUrl(
+                      'ProductCriteria/InsertProductEducationDegreeCriteria'
+                    ),
+                    payload,
+                    {
+                      headers: { Authorization: `Bearer ${token}` }
+                    }
+                  )
+
+                  const { data: newEduTableData } = await axios.get(
+                    apiUrl(
+                      `ProductCriteria/GetProductEducationDegreeCriterias/3/${InterestId}`
+                    ),
+                    {
+                      headers: { Authorization: `Bearer ${token}` }
+                    }
+                  )
+
+                  setEducationDegreeCriteria(newEduTableData)
+                  setEducationDegreeID(null)
+
+                  toast.success(
+                    'Yeni eğitim düzeyi kriteri başarıyla oluşturuldu!'
+                  )
+                } catch (e) {
+                  console.error(e)
+                  toast.error('Bir sorun oluştu!')
+                }
+              }}
+            >
+              <AsyncSelect
+                theme={selectBoxTheme}
+                styles={asyncSelectTheme}
+                value={educationDegreeID}
+                loadOptions={async () => {
+                  try {
+                    const { data } = await axios.get(
+                      apiUrl('EducationDegree'),
+                      {
+                        headers: { Authorization: `Bearer ${token}` }
+                      }
+                    )
+
+                    return data.reduce(
+                      (acc, { EducationDegreeId, EducationDegreeName }) => {
+                        acc.push({
+                          label: EducationDegreeName,
+                          value: EducationDegreeId
+                        })
+                        return acc
+                      },
+                      []
+                    )
+                  } catch (e) {
+                    console.error('Fetch failed: ', e)
+                  }
+                }}
+                defaultOptions
+                className="flex-[3]"
+                onChange={({ value: selectedEduDegreeId }) => {
+                  const findEduObj = educationDegrees.filter(
+                    (i) => i.EducationDegreeId === selectedEduDegreeId
+                  )[0]
+
+                  setEducationDegreeID({
+                    value: findEduObj.EducationDegreeId,
+                    label: findEduObj.EducationDegreeName
+                  })
+                }}
+              />
+              <Button
+                color="secondary"
+                type="submit"
+                flat
+                className="flex-[1]"
+                disabled={!educationDegreeID}
+              >
+                <HiOutlineDocumentAdd className="mr-1" />
+                KRİTER EKLE
+              </Button>
+            </form>
+          </div>
+
+          <section className="py-8">
+            <Text h3>
+              Mevcut Eğitim Düzeyi Kriterleri{' '}
+              <small className="text-md text-slate-400 font-semibold inline-block -mt-2">
+                ({educationDegreeCriteria.length} satır)
+              </small>
+            </Text>
+            {educationDegreeCriteria.length > 0 ? (
+              <Table
+                compact
+                aria-label="Compact Table"
+                css={{
+                  height: 'auto',
+                  minWidth: '100%'
+                }}
+              >
+                <Table.Header>
+                  <Table.Column>Eğitim Düzeyi</Table.Column>
+                  <Table.Column hideHeader>Aksiyonlar</Table.Column>
+                </Table.Header>
+                <Table.Body>
+                  {educationDegreeCriteria.map((item) => (
+                    <Table.Row key={item.CriteriaId}>
+                      <Table.Cell>
+                        {educationDegrees &&
+                        typeof item.EducationDegreeId !== 'undefined'
+                          ? educationDegrees.filter(
+                              (i) =>
+                                i.EducationDegreeId == item.EducationDegreeId
+                            )[0]?.EducationDegreeName
+                          : 'Wait..'}
+                      </Table.Cell>
+
+                      <Table.Cell>
+                        <div
+                          className={`table-actions color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-end py-2`}
+                        >
+                          <Tooltip content="Sil" color="error">
+                            <MdOutlineDelete
+                              className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                              onClick={() => deleteEducationCriteriaRow(item)}
+                            />
+                          </Tooltip>
+                        </div>
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table>
+            ) : (
+              <div className="flex items-center justify-center h-20">
+                <strong>Gösterilecek veri yok.</strong>
+              </div>
+            )}
+          </section>
+        </TabPanel>
         <TabPanel value={tabVal} index={3}>
-          {/* Adding new row to table section */}
           <form
             className="flex flex-col gap-4 mb-4 px-4 py-8 overflow-hidden"
             style={{
@@ -522,7 +1105,6 @@ export default function KriterlerSayfasi() {
               borderRadius: 12
             }}
             onSubmit={async (e) => {
-              // TODO: Handle form submission
               e.preventDefault()
 
               const payload = {
@@ -544,16 +1126,28 @@ export default function KriterlerSayfasi() {
                   }
                 )
 
-                setChildrenCriterias((prevState) => [...prevState, payload])
+                const { data: newChildrenTableData } = await axios.get(
+                  apiUrl(
+                    `ProductCriteria/GetProductChildrenCriterias/3/${InterestId}`,
+                    { headers: { Authorization: `Bearer ${token}` } }
+                  )
+                )
+
+                setChildrenCriterias(newChildrenTableData)
+                setChildGender(null)
 
                 toast.success('Yeni çocuk kriteri başarıyla oluşturuldu!')
               } catch (e) {
                 console.error(e)
-                toast.error('Hata!')
+                toast.error('Bir hata oluştu!')
               }
             }}
           >
-            <Text h3 className="text-center">
+            <Text
+              h3
+              className="text-center flex items-center gap-2 justify-center"
+            >
+              <MdChildCare />
               Yeni Çocuk Kriteri Ekle
             </Text>
             <div className="grid grid-cols-1 2xl:grid-cols-4 gap-16 items-center justify-center">
@@ -561,6 +1155,7 @@ export default function KriterlerSayfasi() {
                 <Radio.Group
                   orientation="horizontal"
                   label="Cinsiyet"
+                  value={childGender}
                   onChange={(event) => setChildGender(event)}
                 >
                   <Radio value="E" color="secondary">
@@ -607,7 +1202,16 @@ export default function KriterlerSayfasi() {
                 />
               </div>
             </div>
-            <Button color="secondary" type="submit" className="mt-6">
+            <Button
+              color="secondary"
+              type="submit"
+              className="mt-6"
+              disabled={!childGender}
+              flat
+              shadow
+              rounded
+            >
+              <FiSave className="mr-1" />
               KAYDET
             </Button>
           </form>
