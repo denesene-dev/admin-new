@@ -29,8 +29,14 @@ const PersonalCharacteristics = ({ type, token, itemId, isBonus }) => {
     BackgroundImageSize: 'size120',
     BonusScore: null,
     BrandId: null,
-    InterestId: itemId, // new question default value for 'kişisel özellikler'
-    InterestQuestionId: null,
+    InterestId:
+      isBonus && typeof itemId === 'object'
+        ? Number(itemId.InterestId)
+        : Number(itemId), // new question default value for 'kişisel özellikler'
+    InterestQuestionId:
+      isBonus && typeof itemId === 'object'
+        ? Number(itemId.InterestQuestionId)
+        : null,
     IsBonus: !isBonus ? null : true,
     NumberOfOptions: null,
     OptionComponentType: null,
@@ -48,9 +54,13 @@ const PersonalCharacteristics = ({ type, token, itemId, isBonus }) => {
 
   useEffect(() => {
     if (type === 'editQuestion' && itemId !== null) {
-      $fetch(`InterestQuestion/${itemId}`).then((r) =>
-        $$setPrepareToUpdateValue(r)
-      )
+      $fetch(
+        `InterestQuestion/${
+          isBonus && typeof itemId === 'object'
+            ? itemId.InterestQuestionId
+            : itemId
+        }`
+      ).then((r) => $$setPrepareToUpdateValue(r))
     }
   }, [])
 
@@ -176,6 +186,7 @@ const PersonalCharacteristics = ({ type, token, itemId, isBonus }) => {
 
   const makeAsyncCall = (e) => {
     e.preventDefault()
+
     const requiredFields = [
       'OptionComponentType',
       'Question',
@@ -229,7 +240,13 @@ const PersonalCharacteristics = ({ type, token, itemId, isBonus }) => {
   const $edit = async () => {
     try {
       const { status } = await axios.put(
-        apiUrl(`InterestQuestion/${itemId}`),
+        apiUrl(
+          `InterestQuestion/${
+            isBonus && typeof itemId === 'object'
+              ? itemId.InterestQuestionId
+              : itemId
+          }`
+        ),
         state,
         {
           headers: {

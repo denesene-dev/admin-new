@@ -4,7 +4,7 @@ import Container from '@/components/layout/content'
 import { $fetch } from '@/utils'
 import { Button } from '@nextui-org/react'
 import { HiOutlineViewGridAdd } from 'react-icons/hi'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { KisiselOzelliklerSoru } from '@/components/modals/kisisel-ozellikler-soru'
 import NewOptionModal from '@/components/modals/kisisel-ozellikler-secenek'
 import axios from 'axios'
@@ -35,8 +35,7 @@ export default function ItemDetail({ result, itemId }) {
 
   const editRow = (item) => {
     setModalType('editQuestion')
-    console.log(item)
-    setSelectedItem(item.InterestQuestionId)
+    setSelectedItem(item)
     setModalVisibility(true)
   }
 
@@ -77,7 +76,7 @@ export default function ItemDetail({ result, itemId }) {
         setState={setModalVisibility}
         type={modalType}
         setType={setModalType}
-        selectedItem={itemId}
+        selectedItem={selectedItem}
         componentType="ilgi__alanlari"
         isBonus={true}
       />
@@ -95,7 +94,7 @@ export default function ItemDetail({ result, itemId }) {
             flat
             onClick={() => {
               setModalType('newQuestion')
-              setSelectedItem(parseInt(result.ItemItemId) - 100000)
+              setSelectedItem(itemId)
               setModalVisibility(true)
             }}
           >

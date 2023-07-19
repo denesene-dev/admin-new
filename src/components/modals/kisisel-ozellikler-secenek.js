@@ -52,9 +52,8 @@ const modal = ({ state, setState, item, modalType = 'add' }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    console.log(item)
 
-    /*let submitData
+    let submitData
 
     if (modalType === 'edit') {
       submitData = item
@@ -139,7 +138,7 @@ const modal = ({ state, setState, item, modalType = 'add' }) => {
     } catch (e) {
       console.error(e)
       toast.error(e.message)
-    } */
+    }
   }
 
   return (

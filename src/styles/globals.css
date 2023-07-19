@@ -142,10 +142,6 @@ html.dark-theme .table-actions {
   background-color: #16181a;
 }
 
-html.light-theme .weather-icon {
-  filter: invert();
-}
-
 html.light-theme .sidebar-children-link:not(:hover) {
   color: #333;
 }
