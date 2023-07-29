@@ -1,20 +1,21 @@
 import Head from 'next/head'
 import Container from '@/components/layout/content'
 import { Button, Table, Tooltip } from '@nextui-org/react'
-import CustomTable from '@/components/custom/table'
 import { getServerSideData } from '@/utils/serverSideData'
 import s from '@/styles/table.module.css'
 import { title } from '@/utils'
 import { HiOutlineViewGridAdd } from 'react-icons/hi'
-import { KisiselOzelliklerSoru } from '@/components/modals/kisisel-ozellikler-soru'
-import { useState } from 'react'
-import NewOptionModal from '@/components/modals/kisisel-ozellikler-secenek'
 import { MdOutlineDelete } from 'react-icons/md'
 import { FiEdit2 } from 'react-icons/fi'
+import BoxDefModal from '@/components/modals/boxdef'
+import { useState } from 'react'
 
 const BoxDefinitions = ({ data }) => {
   const t = 'Tanımlanmış Kutular'
   const pageTitle = title(t)
+
+  const modalState = useState(false)
+
   const formatDate = (dateTimeString) => {
     const date = new Date(dateTimeString)
     const day = date.getDate()
@@ -29,6 +30,7 @@ const BoxDefinitions = ({ data }) => {
       <Head>
         <title>{pageTitle}</title>
       </Head>
+      <BoxDefModal state={modalState} />
       <Container
         title={t}
         endContent={
@@ -36,6 +38,7 @@ const BoxDefinitions = ({ data }) => {
             icon={<HiOutlineViewGridAdd size={24} fill="currentColor" />}
             color="secondary"
             flat
+            onClick={() => modalState[1](true)}
           >
             Kutu Tanımla
           </Button>
