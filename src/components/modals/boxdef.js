@@ -1,17 +1,54 @@
 import { Button, Modal, Text } from '@nextui-org/react'
 import { hideSidebar } from './helpers'
-import { Fragment, useLayoutEffect, useState } from 'react'
+import { Fragment, createContext, useLayoutEffect, useState } from 'react'
 import { BsArrowRightShort } from 'react-icons/bs'
 import { Box, Step, StepLabel, Stepper } from '@mui/material'
 import NewBoxLayout from '../layout/new-box'
+import { toast } from 'react-toastify'
+import axios from 'axios'
+import { apiUrl, findAuthToken } from '@/utils'
 
 const steps = ['Genel Tanımlar', 'Detaylar']
 
-const BoxDefModal = ({ state }) => {
-  const [isVisible, setIsVisible] = state
+export const BoXContext = createContext({
+  details: null
+})
 
+const BoXProvider = ({ children, details }) => {
+  return (
+    <BoXContext.Provider value={{ details }}>{children}</BoXContext.Provider>
+  )
+}
+
+const BoxDefModal = ({ state }) => {
+  const [authToken] = findAuthToken()
+  const [isVisible, setIsVisible] = state
   const [activeStep, setActiveStep] = useState(0)
   const [skipped, setSkipped] = useState(new Set())
+  const [details, setDetails] = useState(null)
+
+  const FORM_STATE = useState({
+    BoxName: '',
+    BoxId: null,
+    BoxPhoto: null,
+    FBoxId: null,
+    IsActive: 1,
+    LastSurveyDate: null,
+    PreServeyId: null,
+    ProjectId: -1,
+    Quantity: -1,
+    SelectionEndDate: null,
+    SelectionStartDate: null
+  })
+
+  const REQUIRED_FIELDS = [
+    'ProjectId',
+    'BoxName',
+    'Quantity',
+    'LastSurveyDate',
+    'SelectionEndDate',
+    'SelectionStartDate'
+  ]
 
   useLayoutEffect(() => {
     hideSidebar(isVisible)
@@ -31,21 +68,56 @@ const BoxDefModal = ({ state }) => {
     return skipped.has(step)
   }
 
-  const handleNext = () => {
+  const checkForGeneralDefs = async () => {
+    let passedVals = []
+
+    for (const [k, v] of Object.entries(FORM_STATE[0])) {
+      if (
+        REQUIRED_FIELDS.includes(k) &&
+        (v === null || v === -1 || v?.length === 0)
+      ) {
+        passedVals.push(k)
+      }
+    }
+
+    if (passedVals.length > 0) {
+      toast.error(`${passedVals.length} adet zorunlu alanı eksik bıraktınız!`)
+      return false
+    }
+
+    try {
+      const { data } = await axios.post(apiUrl('InsertBox'), FORM_STATE[0], {
+        headers: { Authorization: 'Bearer ' + authToken }
+      })
+
+      setDetails(data) // Set it for second component!
+      return true
+    } catch (e) {
+      console.error(e)
+      toast.error('Yeni kutu eklenemedi!')
+      return false
+    }
+  }
+
+  const handleNext = async () => {
     if (activeStep + 1 === steps.length) {
       closeHandler()
       return
     }
 
-    let newSkipped = skipped
+    const isAccepted = await checkForGeneralDefs()
 
-    if (isStepSkipped(activeStep)) {
-      newSkipped = new Set(newSkipped.values())
-      newSkipped.delete(activeStep)
+    if (isAccepted) {
+      let newSkipped = skipped
+
+      if (isStepSkipped(activeStep)) {
+        newSkipped = new Set(newSkipped.values())
+        newSkipped.delete(activeStep)
+      }
+
+      setActiveStep((prevActiveStep) => prevActiveStep + 1)
+      setSkipped(newSkipped)
     }
-
-    setActiveStep((prevActiveStep) => prevActiveStep + 1)
-    setSkipped(newSkipped)
   }
 
   return (
@@ -97,7 +169,11 @@ const BoxDefModal = ({ state }) => {
           </Fragment>
         ) : (
           <Fragment>
-            {activeStep === 0 ? <NewBoxLayout /> : null}
+            {activeStep === 0 ? (
+              <BoXProvider details={details}>
+                <NewBoxLayout formState={FORM_STATE} details={details} />
+              </BoXProvider>
+            ) : null}
             {activeStep === 1 ? <>second component goes here</> : null}
           </Fragment>
         )}

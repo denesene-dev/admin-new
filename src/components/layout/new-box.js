@@ -1,24 +1,129 @@
+/* eslint-disable @next/next/no-img-element */
 import { apiUrl, findAuthToken } from '@/utils'
-import { FormControl, InputLabel, MenuItem, Select } from '@mui/material'
-import { Checkbox, Input, Loading, Text } from '@nextui-org/react'
+import { Autocomplete, TextField } from '@mui/material'
+import { Input, Loading, Radio, Text } from '@nextui-org/react'
 import axios from 'axios'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
+import { BoXContext } from '../modals/boxdef'
 
-const NewBoxLayout = () => {
+function SelectComponent({ data, label, stateKey, dispatch }) {
+  const handleChange = (e) => {
+    const { textContent } = e.target
+
+    if (textContent.length > 0) {
+      let { value } = data.find((i) => i.label === event.target.textContent)
+
+      dispatch((prevVal) => ({
+        ...prevVal,
+        [stateKey]: value
+      }))
+
+      return
+    }
+
+    dispatch((prevVal) => ({
+      ...prevVal,
+      [stateKey]: null
+    }))
+  }
+
+  return (
+    <Autocomplete
+      fullWidth
+      disablePortal
+      options={data}
+      color="secondary"
+      onChange={handleChange}
+      renderInput={(params) => <TextField {...params} label={label} />}
+    />
+  )
+}
+
+const NewBoxLayout = ({ formState }) => {
   const [authToken] = findAuthToken()
+
+  const [_formState, setFormState] = formState
+  const { details } = useContext(BoXContext)
 
   const [projects, setProjects] = useState([])
   const [physicalBoxes, setPhysicalBoxes] = useState([])
   const [brandPreSurveys, setBrandPreSurveys] = useState([])
   const [isLoading, setIsLoading] = useState(true)
-  const [selectedProject, setSelectedProject] = useState('')
-  const [selectedPBox, setSelectedPBox] = useState('')
-  const [boxStatus, setBoxStatus] = useState('')
+
+  const [pboxInfo, setPboxInfo] = useState({
+    Height: 0,
+    Length: 0,
+    Weight: 0,
+    Width: 0
+  })
+
   const [binaryData, setBinaryData] = useState(null)
   const [preview, setPreview] = useState(null)
+
+  const postImageWithId = async (boxId) => {
+    setIsLoading(true)
+
+    try {
+      await axios.post(apiUrl(`UploadBoxPhoto?id=${boxId}`), binaryData, {
+        headers: { Authorization: 'Bearer ' + authToken }
+      })
+    } catch (e) {
+      console.error(e)
+      toast.error('Resim gönderilemedi!')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (details) {
+      const { BoxId } = details
+
+      if (typeof details !== 'undefined' && binaryData !== null) {
+        postImageWithId(BoxId)
+      }
+    }
+  }, [details, binaryData])
+
+  const handleRadioChange = (evt) => {
+    setFormState((prevState) => ({ ...prevState, IsActive: Number(evt) }))
+  }
+
+  const handleDatePicker = (e, key) => {
+    const inputDateString = e.target.value
+    let svalue = null
+
+    if (inputDateString.length > 0) {
+      const dateObject = new Date(inputDateString)
+
+      dateObject.setUTCHours(21)
+      dateObject.setUTCMinutes(0)
+      dateObject.setUTCSeconds(0)
+      dateObject.setUTCMilliseconds(0)
+
+      svalue = dateObject.toISOString()
+    }
+
+    setFormState((p) => ({ ...p, [key]: svalue }))
+  }
+
+  const handleInputChange = (evt) => {
+    const val = evt.target.value
+    let num
+
+    if (val.length === 0) {
+      num = null
+    } else {
+      num = Number(val)
+    }
+
+    setFormState((p) => ({ ...p, Quantity: num }))
+  }
+
   const handleFileChange = (event) => {
     const file = event.target.files[0]
+
     const formData = new FormData()
     const fileReader = new FileReader()
 
@@ -32,9 +137,6 @@ const NewBoxLayout = () => {
     formData.append('image', file)
     setBinaryData(formData)
   }
-  const [formState, setFormState] = useState({
-    projects: null
-  })
 
   useEffect(() => {
     const getAllFieldData = async () => {
@@ -69,6 +171,22 @@ const NewBoxLayout = () => {
     getAllFieldData()
   }, [])
 
+  useEffect(() => {
+    const selectedPhysicalBox = _formState.FBoxId
+    const findPBox = physicalBoxes.find((i) => i.FBoxId === selectedPhysicalBox)
+
+    if (typeof findPBox !== 'undefined') {
+      let keys = Object.keys(pboxInfo)
+      let properties = {}
+      for (const [k, v] of Object.entries(findPBox)) {
+        if (keys.includes(k)) {
+          properties[k] = v
+        }
+      }
+      setPboxInfo(properties)
+    }
+  }, [_formState.FBoxId])
+
   if (isLoading) {
     return (
       <div className="mt-2 min-h-[240px] flex items-center justify-center">
@@ -88,89 +206,77 @@ const NewBoxLayout = () => {
     <section className="py-4">
       <form onSubmit={handleSubmit}>
         <div className="grid grid-cols-3 gap-10">
-          <Input
-            clearable
-            color="secondary"
-            bordered
-            labelPlaceholder="Kutu Adı"
-            helperText="Gerekli"
+          <TextField
+            label="Kutu Adı*"
+            onChange={(e) => {
+              const vl = e.target.value
+
+              setFormState((p) => ({
+                ...p,
+                BoxName: vl.length === 0 ? null : vl
+              }))
+            }}
           />
-          <FormControl fullWidth size="small">
-            <InputLabel id="sub-que-que-pos-label" color="secondary">
-              Proje
-            </InputLabel>
-            <Select
-              labelId="sub-que-que-pos-label"
-              id="sub-que-que-pos"
-              label="Proje"
-              color="secondary"
-              value={selectedProject}
-              onChange={(e) => setSelectedProject(e.target.value)}
-            >
-              {projects.map((project) => (
-                <>
-                  <MenuItem value={project.ProjectId}>
-                    <em>{project.ProjectName}</em>
-                  </MenuItem>
-                </>
-              ))}
-            </Select>
-          </FormControl>
-          <FormControl fullWidth size="small">
-            <InputLabel id="sub-que-que-pos-label" color="secondary">
-              Fiziksel Kutu
-            </InputLabel>
-            <Select
-              labelId="sub-que-que-pos-label"
-              id="sub-que-que-pos"
-              label="Fiziksel Kutu"
-              color="secondary"
-              value={selectedPBox}
-              onChange={(e) => setSelectedPBox(e.target.value)}
-            >
-              {physicalBoxes.map((pBox) => (
-                <>
-                  <MenuItem value={pBox.FBoxId}>
-                    <em>{pBox.BoxName}</em>
-                  </MenuItem>
-                </>
-              ))}
-            </Select>
-          </FormControl>
+          <SelectComponent
+            data={projects.reduce((acc, val) => {
+              acc.push({
+                label: val.ProjectName,
+                value: val.ProjectId
+              })
+              return acc
+            }, [])}
+            label="Proje*"
+            stateKey="ProjectId"
+            dispatch={setFormState}
+          />
+          <SelectComponent
+            data={physicalBoxes.reduce((acc, val) => {
+              acc.push({
+                label: val.BoxName,
+                value: val.FBoxId
+              })
+              return acc
+            }, [])}
+            label="Fiziksel Kutu"
+            stateKey="FBoxId"
+            dispatch={setFormState}
+          />
         </div>
         <div className="grid grid-cols-3 mt-5 gap-10">
           <Input
             color="secondary"
             clearable
             bordered
-            label="Seçim Başlangıç Tarihi"
+            label="Seçim Başlangıç Tarihi*"
             type="date"
-            helperText="Gerekli"
+            onChange={(e) => handleDatePicker(e, 'SelectionStartDate')}
           />
           <Input
             color="secondary"
             clearable
             bordered
-            label="Seçim Bitiş Tarihi"
+            label="Seçim Bitiş Tarihi*"
             type="date"
-            helperText="Gerekli"
+            onChange={(e) => handleDatePicker(e, 'SelectionEndDate')}
           />
           <Input
             color="secondary"
             clearable
             bordered
-            label="Son Anket Tarihi"
+            label="Son Anket Tarihi*"
             type="date"
-            helperText="Gerekli"
+            onChange={(e) => handleDatePicker(e, 'LastSurveyDate')}
           />
         </div>
         <div className="grid grid-cols-5 mt-5 gap-10">
           <Input
+            type="number"
+            min={0}
             color="secondary"
             clearable
             bordered
-            label="Adet"
-            helperText="Gerekli"
+            label="Adet*"
+            onChange={handleInputChange}
           />
           <Input
             color="secondary"
@@ -178,6 +284,7 @@ const NewBoxLayout = () => {
             bordered
             label="Ağırlık (gr)"
             helperText="Otomatik"
+            value={pboxInfo.Weight}
             disabled
             placeholder="Fiziksel Kutu seçiniz."
           />
@@ -187,6 +294,7 @@ const NewBoxLayout = () => {
             bordered
             label="Yükseklik (cm)"
             helperText="Otomatik"
+            value={pboxInfo.Height}
             disabled
             placeholder="Fiziksel Kutu seçiniz."
           />
@@ -195,6 +303,7 @@ const NewBoxLayout = () => {
             clearable
             bordered
             label="Genişlik (cm)"
+            value={pboxInfo.Width}
             helperText="Otomatik"
             disabled
             placeholder="Fiziksel Kutu seçiniz."
@@ -205,46 +314,36 @@ const NewBoxLayout = () => {
             bordered
             label="Uzunluk (cm)"
             helperText="Otomatik"
+            value={pboxInfo.Length}
             disabled
             placeholder="Fiziksel Kutu seçiniz."
+            onChange={(event) => console.log(event)}
           />
         </div>
         <div className="grid grid-cols-3 mt-8 gap-10 items-center justify-center">
-          <FormControl fullWidth size="small">
-            <InputLabel id="sub-que-que-pos-label" color="secondary">
-              Fiziksel Kutu
-            </InputLabel>
-            <Select
-              labelId="sub-que-que-pos-label"
-              id="sub-que-que-pos"
-              label="Fiziksel Kutu"
-              color="secondary"
-              value={selectedPBox}
-              onChange={(e) => setSelectedPBox(e.target.value)}
-            >
-              {brandPreSurveys.map((psurvey) => (
-                <>
-                  <MenuItem value={psurvey.Id}>
-                    <em>{psurvey.BrandName + psurvey.Name}</em>
-                  </MenuItem>
-                </>
-              ))}
-            </Select>
-          </FormControl>
+          <SelectComponent
+            data={brandPreSurveys.reduce((acc, val) => {
+              acc.push({
+                label: val.BrandName,
+                value: val.Id
+              })
+              return acc
+            }, [])}
+            label="Ön Kutu Anketi"
+            stateKey="PreServeyId"
+            dispatch={setFormState}
+          />
           <div className="flex items-center justify-center">
-            <Checkbox.Group
-              label="Kutu Durumu"
-              orientation="horizontal"
+            <Radio.Group
               color="secondary"
-              defaultValue={boxStatus}
+              label="Kutu Durumu"
+              defaultValue="1"
+              orientation="horizontal"
+              onChange={handleRadioChange}
             >
-              <Checkbox value="1" onChange={() => setBoxStatus('1')}>
-                Aktif
-              </Checkbox>
-              <Checkbox value="0" onChange={() => setBoxStatus('0')}>
-                Pasif
-              </Checkbox>
-            </Checkbox.Group>
+              <Radio value="1">Aktif</Radio>
+              <Radio value="0">Pasif</Radio>
+            </Radio.Group>
           </div>
 
           <div
