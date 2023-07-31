@@ -10,16 +10,6 @@ import { apiUrl, findAuthToken } from '@/utils'
 
 const steps = ['Genel Tanımlar', 'Detaylar']
 
-export const BoXContext = createContext({
-  details: null
-})
-
-const BoXProvider = ({ children, details }) => {
-  return (
-    <BoXContext.Provider value={{ details }}>{children}</BoXContext.Provider>
-  )
-}
-
 const BoxDefModal = ({ state }) => {
   const [authToken] = findAuthToken()
   const [isVisible, setIsVisible] = state
@@ -90,7 +80,7 @@ const BoxDefModal = ({ state }) => {
         headers: { Authorization: 'Bearer ' + authToken }
       })
 
-      setDetails(data) // Set it for second component!
+      setDetails(data)
       return true
     } catch (e) {
       console.error(e)
@@ -108,22 +98,24 @@ const BoxDefModal = ({ state }) => {
     const isAccepted = await checkForGeneralDefs()
 
     if (isAccepted) {
-      let newSkipped = skipped
+      // TODO: Remove set-timeout
+      setTimeout(() => {
+        let newSkipped = skipped
 
-      if (isStepSkipped(activeStep)) {
-        newSkipped = new Set(newSkipped.values())
-        newSkipped.delete(activeStep)
-      }
+        if (isStepSkipped(activeStep)) {
+          newSkipped = new Set(newSkipped.values())
+          newSkipped.delete(activeStep)
+        }
 
-      setActiveStep((prevActiveStep) => prevActiveStep + 1)
-      setSkipped(newSkipped)
+        setActiveStep((prevActiveStep) => prevActiveStep + 1)
+        setSkipped(newSkipped)
+      }, 2000)
     }
   }
 
   return (
     <Modal
       blur
-      scroll
       closeButton
       preventClose
       open={isVisible}
@@ -170,9 +162,7 @@ const BoxDefModal = ({ state }) => {
         ) : (
           <Fragment>
             {activeStep === 0 ? (
-              <BoXProvider details={details}>
-                <NewBoxLayout formState={FORM_STATE} details={details} />
-              </BoXProvider>
+              <NewBoxLayout formState={FORM_STATE} details={details} />
             ) : null}
             {activeStep === 1 ? <>second component goes here</> : null}
           </Fragment>

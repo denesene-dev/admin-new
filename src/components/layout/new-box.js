@@ -40,11 +40,10 @@ function SelectComponent({ data, label, stateKey, dispatch }) {
   )
 }
 
-const NewBoxLayout = ({ formState }) => {
+const NewBoxLayout = ({ formState, details }) => {
   const [authToken] = findAuthToken()
 
   const [_formState, setFormState] = formState
-  const { details } = useContext(BoXContext)
 
   const [projects, setProjects] = useState([])
   const [physicalBoxes, setPhysicalBoxes] = useState([])
@@ -77,14 +76,10 @@ const NewBoxLayout = ({ formState }) => {
   }
 
   useEffect(() => {
-    if (details) {
-      const { BoxId } = details
-
-      if (typeof details !== 'undefined' && binaryData !== null) {
-        postImageWithId(BoxId)
-      }
+    if (details?.BoxId && binaryData !== null) {
+      postImageWithId(details.BoxId)
     }
-  }, [details, binaryData])
+  }, [details])
 
   const handleRadioChange = (evt) => {
     setFormState((prevState) => ({ ...prevState, IsActive: Number(evt) }))

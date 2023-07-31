@@ -3,12 +3,13 @@ import Container from '@/components/layout/content'
 import { Button, Table, Tooltip } from '@nextui-org/react'
 import { getServerSideData } from '@/utils/serverSideData'
 import s from '@/styles/table.module.css'
-import { title } from '@/utils'
+import { apiUrl, title } from '@/utils'
 import { HiOutlineViewGridAdd } from 'react-icons/hi'
 import { MdOutlineDelete } from 'react-icons/md'
 import { FiEdit2 } from 'react-icons/fi'
 import BoxDefModal from '@/components/modals/boxdef'
 import { useState } from 'react'
+import Image from 'next/image'
 
 const BoxDefinitions = ({ data }) => {
   const t = 'Tanımlanmış Kutular'
@@ -104,7 +105,18 @@ const BoxDefinitions = ({ data }) => {
                   <div className="text-center">{box.IsActive}</div>
                 </Table.Cell>
                 <Table.Cell>
-                  <div className="text-center">Kutu Resim</div>
+                  <div className="text-center">
+                    {box.BoxPhoto === null ? (
+                      <>nullım</>
+                    ) : (
+                      <Image
+                        src={`https://api.dnsn.com.tr/FileManager/DNSN/BoxPhotos/${box.BoxPhoto}`}
+                        alt="BoxImage"
+                        width={50}
+                        height={50}
+                      />
+                    )}
+                  </div>
                 </Table.Cell>
                 <Table.Cell>
                   <div
