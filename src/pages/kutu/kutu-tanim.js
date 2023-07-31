@@ -127,6 +127,14 @@ const BoxDefinitions = ({ data }) => {
               </Table.Row>
             ))}
           </Table.Body>
+          <Table.Pagination
+            shadow
+            noMargin
+            color="secondary"
+            align="center"
+            rowsPerPage={9}
+            onPageChange={(page) => console.log({ page })}
+          />
         </Table>
       </Container>
     </>

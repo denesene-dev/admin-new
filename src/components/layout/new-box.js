@@ -33,7 +33,7 @@ function SelectComponent({ data, label, stateKey, dispatch }) {
       fullWidth
       disablePortal
       options={data}
-      color="secondary"
+      color="purple"
       onChange={handleChange}
       renderInput={(params) => <TextField {...params} label={label} />}
     />
@@ -208,6 +208,7 @@ const NewBoxLayout = ({ formState }) => {
         <div className="grid grid-cols-3 gap-10">
           <TextField
             label="Kutu Adı*"
+            color="secondary"
             onChange={(e) => {
               const vl = e.target.value
 
@@ -280,41 +281,45 @@ const NewBoxLayout = ({ formState }) => {
           />
           <Input
             color="secondary"
-            clearable
             bordered
             label="Ağırlık (gr)"
             helperText="Otomatik"
-            value={pboxInfo.Weight}
+            value={
+              pboxInfo.Weight === 0 ? 'Fiziksel Kutu Seçiniz' : pboxInfo.Weight
+            }
             disabled
             placeholder="Fiziksel Kutu seçiniz."
           />
           <Input
             color="secondary"
-            clearable
             bordered
             label="Yükseklik (cm)"
             helperText="Otomatik"
-            value={pboxInfo.Height}
+            value={
+              pboxInfo.Height === 0 ? 'Fiziksel Kutu Seçiniz' : pboxInfo.Height
+            }
             disabled
             placeholder="Fiziksel Kutu seçiniz."
           />
           <Input
             color="secondary"
-            clearable
             bordered
             label="Genişlik (cm)"
-            value={pboxInfo.Width}
+            value={
+              pboxInfo.Width === 0 ? 'Fiziksel Kutu Seçiniz' : pboxInfo.Width
+            }
             helperText="Otomatik"
             disabled
             placeholder="Fiziksel Kutu seçiniz."
           />
           <Input
             color="secondary"
-            clearable
             bordered
             label="Uzunluk (cm)"
             helperText="Otomatik"
-            value={pboxInfo.Length}
+            value={
+              pboxInfo.Length === 0 ? 'Fiziksel Kutu Seçiniz' : pboxInfo.Length
+            }
             disabled
             placeholder="Fiziksel Kutu seçiniz."
             onChange={(event) => console.log(event)}
@@ -325,7 +330,8 @@ const NewBoxLayout = ({ formState }) => {
             data={brandPreSurveys.reduce((acc, val) => {
               acc.push({
                 label: val.BrandName,
-                value: val.Id
+                value: val.Id,
+                name: val.Name
               })
               return acc
             }, [])}
@@ -337,7 +343,7 @@ const NewBoxLayout = ({ formState }) => {
             <Radio.Group
               color="secondary"
               label="Kutu Durumu"
-              defaultValue="1"
+              defaultValue=""
               orientation="horizontal"
               onChange={handleRadioChange}
             >
@@ -356,7 +362,7 @@ const NewBoxLayout = ({ formState }) => {
           >
             <input type="file" onChange={handleFileChange} />
             {preview && (
-              <div className="w-[200px] h-full overflow-hidden rounded-2xl">
+              <div className="w-[250px] h-full overflow-hidden rounded-2xl">
                 <img
                   src={`data:image/jpeg;base64,${btoa(preview)}`}
                   alt="Uploaded"
