@@ -3,9 +3,8 @@ import { apiUrl, findAuthToken } from '@/utils'
 import { Autocomplete, TextField } from '@mui/material'
 import { Input, Loading, Radio, Text } from '@nextui-org/react'
 import axios from 'axios'
-import { useContext, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
-import { BoXContext } from '../modals/boxdef'
 
 function SelectComponent({ data, label, stateKey, dispatch }) {
   const handleChange = (e) => {
@@ -79,6 +78,7 @@ const NewBoxLayout = ({ formState, details }) => {
     if (details?.BoxId && binaryData !== null) {
       postImageWithId(details.BoxId)
     }
+    console.log(details)
   }, [details])
 
   const handleRadioChange = (evt) => {

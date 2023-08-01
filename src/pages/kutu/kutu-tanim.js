@@ -1,6 +1,6 @@
 import Head from 'next/head'
 import Container from '@/components/layout/content'
-import { Button, Table, Tooltip } from '@nextui-org/react'
+import { Button, Table, Tooltip, Badge, Modal, Text } from '@nextui-org/react'
 import { getServerSideData } from '@/utils/serverSideData'
 import s from '@/styles/table.module.css'
 import { apiUrl, title } from '@/utils'
@@ -8,14 +8,24 @@ import { HiOutlineViewGridAdd } from 'react-icons/hi'
 import { MdOutlineDelete } from 'react-icons/md'
 import { FiEdit2 } from 'react-icons/fi'
 import BoxDefModal from '@/components/modals/boxdef'
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import Image from 'next/image'
+import axios from 'axios'
+import { hideSidebar } from '@/components/modals/helpers'
+import { toast } from 'react-toastify'
 
 const BoxDefinitions = ({ data }) => {
   const t = 'Tanımlanmış Kutular'
   const pageTitle = title(t)
-
   const modalState = useState(false)
+  const [visible, setVisible] = useState(false)
+  const [deletableBoxID, setDeletableBoxID] = useState('')
+  const handler = () => setVisible(true)
+
+  const closeHandler = () => {
+    setVisible(false)
+    console.log('closed')
+  }
 
   const formatDate = (dateTimeString) => {
     const date = new Date(dateTimeString)
@@ -26,12 +36,48 @@ const BoxDefinitions = ({ data }) => {
     return `${day}.${month}.${year}`
   }
 
+  useLayoutEffect(() => {
+    hideSidebar(visible)
+  }, [visible])
+
   return (
     <>
       <Head>
         <title>{pageTitle}</title>
       </Head>
       <BoxDefModal state={modalState} />
+      <Modal
+        closeButton
+        blur
+        aria-labelledby="modal-title"
+        open={visible}
+        onClose={closeHandler}
+      >
+        <Modal.Body className="flex items-center justify-center">
+          <Text id="modal-title" size={18}>
+            Silmek istediğinize emin misiniz?
+          </Text>
+        </Modal.Body>
+        <Modal.Footer className="flex items-center justify-center">
+          <Button auto flat color="error" onPress={closeHandler}>
+            Vazgeç
+          </Button>
+          <Button
+            auto
+            flat
+            color="warning"
+            onPress={async () => {
+              await axios.delete(
+                `${process.env.NEXT_PUBLIC_API_URL}/DeleteBox/${deletableBoxID}`
+              )
+              toast.success('DNSN Kutu başarıyla silindi!')
+              window.location.reload()
+            }}
+          >
+            Eminim
+          </Button>
+        </Modal.Footer>
+      </Modal>
       <Container
         title={t}
         endContent={
@@ -102,19 +148,47 @@ const BoxDefinitions = ({ data }) => {
                   <div className="text-center">{box.Quantity}</div>
                 </Table.Cell>
                 <Table.Cell>
-                  <div className="text-center">{box.IsActive}</div>
+                  <div className="text-center">
+                    {box.IsActive === 1 ? (
+                      <Badge color="success" variant="flat">
+                        Aktif
+                      </Badge>
+                    ) : (
+                      <Badge color="error" variant="flat">
+                        Pasif
+                      </Badge>
+                    )}
+                  </div>
                 </Table.Cell>
                 <Table.Cell>
                   <div className="text-center">
                     {box.BoxPhoto === null ? (
-                      <>nullım</>
+                      <>Yok</>
                     ) : (
-                      <Image
-                        src={`https://api.dnsn.com.tr/FileManager/DNSN/BoxPhotos/${box.BoxPhoto}`}
-                        alt="BoxImage"
-                        width={50}
-                        height={50}
-                      />
+                      <div
+                        className={`mx-auto cursor-default flex gap-2 w-max px-4  transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                      >
+                        <Tooltip
+                          content={
+                            <Image
+                              className="rounded-xl"
+                              src={`https://api.dnsn.com.tr/FileManager/DNSN/BoxPhotos/${box.BoxPhoto}`}
+                              alt="BoxImage"
+                              width={200}
+                              height={175}
+                            />
+                          }
+                          color="secondary"
+                        >
+                          <Image
+                            className="rounded-xl"
+                            src={`https://api.dnsn.com.tr/FileManager/DNSN/BoxPhotos/${box.BoxPhoto}`}
+                            alt="BoxImage"
+                            width={50}
+                            height={50}
+                          />
+                        </Tooltip>
+                      </div>
                     )}
                   </div>
                 </Table.Cell>
@@ -131,7 +205,10 @@ const BoxDefinitions = ({ data }) => {
                     <Tooltip content="Sil" color="error">
                       <MdOutlineDelete
                         className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
-                        onClick={() => onDelete(item)}
+                        onClick={() => {
+                          setDeletableBoxID(box.BoxId)
+                          setVisible(true)
+                        }}
                       />
                     </Tooltip>
                   </div>
