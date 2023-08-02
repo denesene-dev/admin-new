@@ -300,7 +300,7 @@ export default function Criterias({ type, $id }) {
   const [isNewCriteria, setIsNewCriteria] = useState(true)
 
   const [requiredFields, setRequiredFields] = useState({
-    martialStatus: true,
+    martialStatus: false,
     personalIncome: false,
     familyIncome: false
   })
@@ -435,14 +435,14 @@ export default function Criterias({ type, $id }) {
       isMaritalStatusNecessary: martialStatus ? 1 : 0,
       isPersonalIncomeNecessary: personalIncome ? 1 : 0,
       isFamilyNecessary: familyIncome ? 1 : 0,
-      Sex: sex.value,
-      MaritalStatus: mstatus.value,
+      Sex: sex?.value,
+      MaritalStatus: mstatus?.value,
       MinAge: ageRange[0],
       MaxAge: ageRange[1],
-      MinFamilyIncome: familyIncomeRange[0],
-      MaxFamilyIncome: familyIncomeRange[1],
-      MinPersonelIncome: personalIncomeRange[0],
-      MaxPersonalIncome: personalIncomeRange[1],
+      MinFamilyIncome: !familyIncome ? 0 : familyIncomeRange[0],
+      MaxFamilyIncome: !familyIncome ? 0 : familyIncomeRange[1],
+      MinPersonelIncome: !personalIncome ? 0 : personalIncomeRange[0],
+      MaxPersonalIncome: !personalIncome ? 0 : personalIncomeRange[1],
       CriteriaType: type,
       ProductRelationId: Number($id),
       HasChildren: null,

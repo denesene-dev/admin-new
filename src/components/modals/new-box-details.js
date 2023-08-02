@@ -36,7 +36,7 @@ function TabPanel(props) {
   )
 }
 
-export default function YeniKutuTest() {
+export default function NewBoxDetails({ id }) {
   const [authToken] = findAuthToken()
 
   const [tabIndex, setTabIndex] = useState(0)
@@ -59,7 +59,7 @@ export default function YeniKutuTest() {
       await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/InsertBoxContent`,
         {
-          BoxId: 63, // ŞİMDİLİK TEST SAYFASI
+          BoxId: id,
           PreServeyId: selectedPreSurvey,
           ProductId: selectedProductId,
           ProductServeyId: selectedProductSurvey,
@@ -69,6 +69,12 @@ export default function YeniKutuTest() {
           headers: { Authorization: 'Bearer ' + authToken }
         }
       )
+
+      axios
+        .get(`${process.env.NEXT_PUBLIC_API_URL}/GetBoxContents/${id}`)
+        .then(({ data }) => {
+          setBoxContent(data)
+        })
 
       toast('Kutu içeriği başarıyla yüklenmiştir!')
     } catch (err) {
@@ -141,7 +147,7 @@ export default function YeniKutuTest() {
         setProductSurveys($productSurveys)
       })
     axios
-      .get(`${process.env.NEXT_PUBLIC_API_URL}/GetBoxContents/63`)
+      .get(`${process.env.NEXT_PUBLIC_API_URL}/GetBoxContents/${id}`)
       .then(({ data }) => {
         setBoxContent(data)
       })
@@ -195,7 +201,6 @@ export default function YeniKutuTest() {
           </Button>
         </Modal.Footer>
       </Modal>
-      <code className="text-2xl">ŞU ANDA DEĞİŞTİRİLEN SANDIK NUMARASI: 63</code>
       <Tabs
         value={tabIndex}
         onChange={(_, nw) => setTabIndex(nw)}
@@ -205,10 +210,8 @@ export default function YeniKutuTest() {
       >
         <Tab value={0} label="KUTU İÇERİĞİ" />
         <Tab value={1} label="PROFİL KRİTERLERİ" />
-        <Tab value={2} label="KİŞİSEL ÖZELLİK KRİTERLERİ" />
-        <Tab value={3} label="İLGİ ALANI KRİTERLERİ" />
-        <Tab value={4} label="ÖN EŞLEŞME" />
-        <Tab value={5} label="SON EŞLEŞME" />
+        <Tab value={2} label="ÖN EŞLEŞME" />
+        <Tab value={3} label="SON EŞLEŞME" />
       </Tabs>
       <TabPanel value={tabIndex} index={0}>
         <div className="border-2 rounded-xl border-dashed border-[#7408a6] p-10">
@@ -352,12 +355,10 @@ export default function YeniKutuTest() {
         </div>
       </TabPanel>
       <TabPanel value={tabIndex} index={1}>
-        <Criterias type={2} $id={63} />
+        <Criterias type={2} $id={id} />
       </TabPanel>
       <TabPanel value={tabIndex} index={2} />
       <TabPanel value={tabIndex} index={3} />
-      <TabPanel value={tabIndex} index={4} />
-      <TabPanel value={tabIndex} index={5} />
     </Box>
   )
 }

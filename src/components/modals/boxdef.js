@@ -9,13 +9,16 @@ import {
   Stepper,
   Tab,
   Tabs,
-  Typography
+  Typography,
+  Autocomplete,
+  TextField
 } from '@mui/material'
 
 import NewBoxLayout from '../layout/new-box'
 import { toast } from 'react-toastify'
 import axios from 'axios'
 import { apiUrl, findAuthToken } from '@/utils'
+import NewBoxDetails from './new-box-details'
 
 const steps = ['Genel Tanımlar', 'Detaylar']
 
@@ -226,48 +229,7 @@ const BoxDefModal = ({ state }) => {
             {activeStep === 0 ? (
               <NewBoxLayout formState={FORM_STATE} details={details} />
             ) : null}
-            {activeStep === 1 ? (
-              <>
-                <Box sx={{ width: '100%' }}>
-                  <Tabs
-                    value={tabIndex}
-                    onChange={handleTab}
-                    textColor="secondary"
-                    indicatorColor="secondary"
-                    aria-label="secondary tabs example"
-                    centered={true}
-                  >
-                    <Tab value={0} label="Kutu İçeriği" />
-                    <Tab value={1} label="Profil Kriterleri" />
-                    <Tab value={2} label="Kişisel Özellik Kriterleri" />
-                    <Tab value={3} label="İlgi Alanı Kriterleri" />
-                    <Tab value={4} label="Ön Eşleşme" />
-                    <Tab value={5} label="Son Eşleşme" />
-                  </Tabs>
-                  <TabPanel value={tabIndex} index={0}>
-                    <form>
-                      <SelectComponent
-                        label="Fiziksel Kutu"
-                        stateKey="FBoxId"
-                        dispatch={setFormState}
-                      />
-                      <SelectComponent
-                        label="Fiziksel Kutu"
-                        stateKey="FBoxId"
-                        dispatch={setFormState}
-                      />
-                      <SelectComponent
-                        label="Fiziksel Kutu"
-                        stateKey="FBoxId"
-                        dispatch={setFormState}
-                      />
-                      <Input></Input>
-                      <Button>Kaydet</Button>
-                    </form>
-                  </TabPanel>
-                </Box>
-              </>
-            ) : null}
+            {activeStep === 1 ? <NewBoxDetails id={details?.BoxId} /> : null}
           </Fragment>
         )}
       </Modal.Body>

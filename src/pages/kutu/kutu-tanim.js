@@ -163,7 +163,30 @@ const BoxDefinitions = ({ data }) => {
                 <Table.Cell>
                   <div className="text-center">
                     {box.BoxPhoto === null ? (
-                      <>Yok</>
+                      <div
+                        className={`mx-auto cursor-default flex gap-2 w-max px-4  transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                      >
+                        <Tooltip
+                          content={
+                            <Image
+                              className="rounded-xl"
+                              src={'/images/dnsnbox.svg'}
+                              alt="BoxImage"
+                              width={200}
+                              height={175}
+                            />
+                          }
+                          color="secondary"
+                        >
+                          <Image
+                            className="rounded-xl"
+                            src={'/images/dnsnbox.svg'}
+                            alt="BoxImage"
+                            width={50}
+                            height={50}
+                          />
+                        </Tooltip>
+                      </div>
                     ) : (
                       <div
                         className={`mx-auto cursor-default flex gap-2 w-max px-4  transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
