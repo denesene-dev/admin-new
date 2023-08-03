@@ -53,16 +53,50 @@ export const sidebarItems = [
     icon: RiSuitcaseLine,
     links: [
       {
-        name: 'Müşteri Kartları',
-        to: '/sample'
+        name: 'Müşteri',
+        to: '/musteri',
+        children: [
+          {
+            id: 1,
+            name: 'Müşteri Listesi',
+            to: '/musteri-listesi'
+          },
+          {
+            id: 2,
+            name: 'Projeler',
+            to: '/projeler'
+          },
+          {
+            id: 3,
+            name: 'İş Emirleri',
+            to: '/is-emirleri'
+          }
+        ]
       },
       {
-        name: 'Müşteri Listesi',
-        to: '/sample'
-      },
-      {
-        name: 'Müşteri Bilgi Listesi',
+        name: 'Kutu/Anket Değişkenleri',
         to: '/sample/profiles'
+      },
+      {
+        name: 'Müşteri Bilgi',
+        to: '/musteri',
+        children: [
+          {
+            id: 1,
+            name: 'Markalar',
+            to: '/markalar'
+          },
+          {
+            id: 2,
+            name: 'Ürünler',
+            to: '/urunler'
+          },
+          {
+            id: 3,
+            name: 'Stok Durumu',
+            to: '/stok-durumu'
+          }
+        ]
       },
       {
         name: 'Kutu/Anket Değişkenleri',

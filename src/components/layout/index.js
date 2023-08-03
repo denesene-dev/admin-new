@@ -9,6 +9,7 @@ const Layout = ({ children }) => (
       <div
         className="mt-[75px] overflow-y-auto overflow-x-hidden"
         style={{ height: 'calc(100% - 75px)' }}
+        id="mainContent"
       >
         {children}
       </div>

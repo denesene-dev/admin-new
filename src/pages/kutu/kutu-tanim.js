@@ -14,6 +14,15 @@ import axios from 'axios'
 import { hideSidebar } from '@/components/modals/helpers'
 import { toast } from 'react-toastify'
 
+export const formatDate = (dateTimeString) => {
+  const date = new Date(dateTimeString)
+  const day = date.getDate()
+  const month = date.getMonth() + 1 // Months are zero-based, so we add 1
+  const year = date.getFullYear()
+
+  return `${day}.${month}.${year}`
+}
+
 const BoxDefinitions = ({ data }) => {
   const t = 'Tanımlanmış Kutular'
   const pageTitle = title(t)
@@ -25,15 +34,6 @@ const BoxDefinitions = ({ data }) => {
   const closeHandler = () => {
     setVisible(false)
     console.log('closed')
-  }
-
-  const formatDate = (dateTimeString) => {
-    const date = new Date(dateTimeString)
-    const day = date.getDate()
-    const month = date.getMonth() + 1 // Months are zero-based, so we add 1
-    const year = date.getFullYear()
-
-    return `${day}.${month}.${year}`
   }
 
   useLayoutEffect(() => {

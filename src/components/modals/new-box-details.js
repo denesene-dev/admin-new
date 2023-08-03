@@ -15,6 +15,7 @@ import { useState, useEffect, useLayoutEffect } from 'react'
 import { MdOutlineDelete } from 'react-icons/md'
 import { toast } from 'react-toastify'
 import Criterias from '@/components/layout/criterias'
+import BoxMatcing from '../layout/box-matching'
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props
@@ -357,8 +358,12 @@ export default function NewBoxDetails({ id }) {
       <TabPanel value={tabIndex} index={1}>
         <Criterias type={2} $id={id} />
       </TabPanel>
-      <TabPanel value={tabIndex} index={2} />
-      <TabPanel value={tabIndex} index={3} />
+      <TabPanel value={tabIndex} index={2}>
+        <BoxMatcing boxId={id} type="pre-match" />
+      </TabPanel>
+      <TabPanel value={tabIndex} index={3}>
+        <BoxMatcing boxId={id} type="final-match" />
+      </TabPanel>
     </Box>
   )
 }
