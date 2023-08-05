@@ -4,10 +4,10 @@ import { Button, Input, Table, Tooltip, Modal, Text } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import { getServerSideData } from '@/utils/serverSideData'
 import { apiUrl, findAuthToken, title } from '@/utils'
-import { FaUserPlus } from 'react-icons/fa'
+import { BiMessageSquareAdd } from 'react-icons/bi'
 import { MdOutlineDelete } from 'react-icons/md'
 import { FiEdit2 } from 'react-icons/fi'
-import { TbUserSearch } from 'react-icons/tb'
+import { TbBrandComedyCentral } from 'react-icons/tb'
 import { useEffect, useState } from 'react'
 import { Autocomplete, TextField } from '@mui/material'
 import axios from 'axios'
@@ -114,14 +114,16 @@ const BrandList = ({ data }) => {
             <div>
               <Input
                 underlined
-                contentLeft={<TbUserSearch />}
+                contentLeft={
+                  <TbBrandComedyCentral className="text-[#7408a6]" />
+                }
                 placeholder="Marka Arayın"
                 type="search"
               />
             </div>
 
             <Button
-              icon={<FaUserPlus size={20} fill="currentColor" />}
+              icon={<BiMessageSquareAdd size={20} fill="currentColor" />}
               color="secondary"
               flat
               onClick={() => setVisible(true)}

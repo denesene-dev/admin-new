@@ -76,7 +76,7 @@ const CustomerList = ({ data }) => {
             <div>
               <Input
                 underlined
-                contentLeft={<TbUserSearch />}
+                contentLeft={<TbUserSearch className="text-[#7408a6]" />}
                 placeholder="Müşteri Arayın"
                 type="search"
               />
