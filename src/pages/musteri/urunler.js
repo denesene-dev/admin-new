@@ -1,73 +1,227 @@
-import Head from 'next/head'
-import Container from '@/components/layout/content'
-import {
-  Button,
-  Input,
-  Table,
-  Tooltip,
-  Modal,
-  Text,
-  Badge
-} from '@nextui-org/react'
-import s from '@/styles/table.module.css'
+import { Button, Input, Table, Tooltip, Modal, Text } from '@nextui-org/react'
 import { getServerSideData } from '@/utils/serverSideData'
-import { apiUrl, findAuthToken, title } from '@/utils'
+import Container from '@/components/layout/content'
 import { FaCube, FaCubes } from 'react-icons/fa'
 import { MdOutlineDelete } from 'react-icons/md'
+import s from '@/styles/table.module.css'
 import { FiEdit2 } from 'react-icons/fi'
-import { TbUserSearch } from 'react-icons/tb'
-import { useEffect, useState } from 'react'
-import { Autocomplete, TextField } from '@mui/material'
-import axios from 'axios'
 import { toast } from 'react-toastify'
+import Head from 'next/head'
 
-const ProductList = ({ data }) => {
+import { apiUrl, findAuthToken, title } from '@/utils'
+import { Fragment, useLayoutEffect, useState } from 'react'
+import { hideSidebar } from '@/components/modals/helpers'
+import axios from 'axios'
+import { Alert } from '@mui/material'
+import AddProduct from '@/components/layout/add-product'
+
+const HEADER_ITEMS = [
+  'Ürün Adı',
+  'Ağırlık',
+  'Yükseklik',
+  'Genişlik',
+  'Uzunluk',
+  'Aksiyonlar'
+]
+
+const initialmodal = {
+  isVisible: false,
+  headerText: '',
+  action: () => {},
+  content: null
+}
+
+const NoResults = ({ v }) => (
+  <section>
+    <Alert severity="error">
+      <strong>{v.value}</strong> araması ile eşleşen herhangi bir ürün
+      bulunamadı, lütfen farklı bir arama yapmayı deneyin veya{' '}
+      <u onClick={v.reset} className="cursor-pointer">
+        filtreyi sıfırlayın.
+      </u>
+    </Alert>
+  </section>
+)
+
+const TableView = ({ list, deleteFnc }) => (
+  <Table
+    css={{
+      height: 'auto',
+      minWidth: '100%'
+    }}
+  >
+    <Table.Header>
+      {HEADER_ITEMS.map((item, idx) => (
+        <Table.Column align={idx !== 0 ? 'center' : ''} key={idx}>
+          {item}
+        </Table.Column>
+      ))}
+    </Table.Header>
+    <Table.Body>
+      {list.map((p) => (
+        <Table.Row key={p?.ProductId}>
+          <Table.Cell>
+            <div className="font-semibold">{p?.ProductName}</div>
+          </Table.Cell>
+          <Table.Cell>
+            <div className="text-center">{p?.Weight}</div>
+          </Table.Cell>
+          <Table.Cell>
+            <div className="text-center">{p?.Height}</div>
+          </Table.Cell>
+          <Table.Cell>
+            <div className="text-center">{p?.Width}</div>
+          </Table.Cell>
+          <Table.Cell>
+            <div className="text-center">{p?.Length}</div>
+          </Table.Cell>
+          <Table.Cell>
+            <div className="text-center">
+              <div className="table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2">
+                <Tooltip content="Düzenle" color="primary">
+                  <FiEdit2
+                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                  />
+                </Tooltip>
+                <Tooltip content="Sil" color="error">
+                  <MdOutlineDelete
+                    className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                    onClick={() => deleteFnc(p)}
+                  />
+                </Tooltip>
+              </div>
+            </div>
+          </Table.Cell>
+        </Table.Row>
+      ))}
+    </Table.Body>
+  </Table>
+)
+
+const ProductsPage = ({ data }) => {
   const t = 'Ürünler'
   const pageTitle = title(t)
   const [token] = findAuthToken()
-  const [deletableProductID, setDeletableProductID] = useState('')
-  const [delVisible, setDelVisible] = useState(false)
-  const closeDelHandler = () => {
-    setDelVisible(false)
+
+  const [modal, setModal] = useState(initialmodal)
+  const [isLoading, setIsLoading] = useState(false)
+  const [search, setSearch] = useState('')
+  const [searchResults, setSearchResults] = useState([])
+  const isCTAModal = modal.headerText.length !== 0
+
+  useLayoutEffect(() => {
+    hideSidebar(modal.isVisible)
+  }, [modal.isVisible])
+
+  const closeModal = () => {
+    setModal(initialmodal)
+  }
+
+  const modalProps = () => ({
+    open: modal.isVisible,
+    width: isCTAModal ? '500px' : '90%',
+    preventClose: true,
+    blur: true,
+    closeButton: true,
+    onClose: closeModal
+  })
+
+  const modalButtonsProps = (color, fn) => ({
+    className: isLoading ? 'pointer-event-none' : '',
+    flat: true,
+    auto: true,
+    color,
+    onPress: fn
+  })
+
+  const deleteProduct = (productInfo) => {
+    setModal({
+      isVisible: true,
+      headerText: `<strong style="color:#7408a6;">${productInfo?.ProductName}</strong> ürününü silmek istediğinize emin misiniz?`,
+      action: async () => {
+        setIsLoading(true)
+        try {
+          await axios.delete(apiUrl(`Product/${productInfo?.ProductId}`), {
+            headers: {
+              Authorization: 'Bearer ' + token
+            }
+          })
+
+          toast.success('Ürün başarıyla silindi!')
+          window.location.reload()
+        } catch (e) {
+          toast.error(`Ürün silinirken bir sorunla karşılaştık: ${e.message}`)
+        } finally {
+          setIsLoading(false)
+        }
+      },
+      content: null
+    })
+  }
+
+  const openProductModal = () => {
+    setModal((prevState) => ({
+      ...prevState,
+      isVisible: true,
+      content: AddProduct
+    }))
+  }
+
+  const handleSearch = (evt) => {
+    const { value } = evt.target
+
+    const typedValue = value.trim().toLowerCase()
+    const searchList = data.map((i) => i?.ProductName?.toLowerCase())
+    const findProducts = searchList.filter((item) => item.includes(typedValue))
+
+    const findProductsObject = data.filter((i) =>
+      findProducts.includes(i?.ProductName?.toLowerCase())
+    )
+
+    setSearchResults(
+      typedValue.length > 0 && findProductsObject.length > 0
+        ? findProductsObject
+        : []
+    )
+
+    setSearch(value)
+  }
+
+  const resetSearch = () => {
+    setSearch('')
+    setSearchResults([])
   }
 
   return (
-    <>
+    <Fragment>
       <Head>
         <title>{pageTitle}</title>
       </Head>
-      <Modal
-        closeButton
-        blur
-        aria-labelledby="modal-title"
-        open={delVisible}
-        onClose={closeDelHandler}
-      >
-        <Modal.Body className="flex items-center justify-center">
-          <Text id="modal-title" size={18}>
-            Silmek istediğinize emin misiniz?
-          </Text>
-        </Modal.Body>
-        <Modal.Footer className="flex items-center justify-center">
-          <Button auto flat color="error" onPress={closeDelHandler}>
-            Vazgeç
-          </Button>
-          <Button
-            auto
-            flat
-            color="warning"
-            onPress={async () => {
-              await axios.delete(apiUrl(`Product/${deletableProductID}`), {
-                headers: { Authorization: 'Bearer ' + token }
-              })
-
-              toast.success('Ürün başarıyla silindi!')
-              window.location.reload()
-            }}
+      <Modal {...modalProps()}>
+        {modal.isVisible ? (
+          <Modal.Body className="flex items-center justify-center">
+            {isCTAModal ? (
+              <Text
+                size={24}
+                dangerouslySetInnerHTML={{ __html: modal.headerText }}
+              />
+            ) : (
+              <modal.content />
+            )}
+          </Modal.Body>
+        ) : null}
+        {modal.isVisible && isCTAModal && (
+          <Modal.Footer
+            className={`grid grid-cols-2 gap-4 ${
+              isLoading ? 'opacity-40' : ''
+            }`}
           >
-            Eminim
-          </Button>
-        </Modal.Footer>
+            <Button {...modalButtonsProps('error', closeModal)}>Vazgeç</Button>
+            <Button {...modalButtonsProps('success', modal.action)}>
+              Evet
+            </Button>
+          </Modal.Footer>
+        )}
       </Modal>
       <Container
         title={t}
@@ -79,12 +233,14 @@ const ProductList = ({ data }) => {
                 contentLeft={<FaCube className="text-[#7408a6]" />}
                 placeholder="Ürün Arayın"
                 type="search"
+                value={search}
+                onChange={handleSearch}
               />
             </div>
-
             <Button
               icon={<FaCubes size={20} fill="currentColor" />}
               color="secondary"
+              onPress={openProductModal}
               flat
             >
               Ürün Ekle
@@ -92,71 +248,24 @@ const ProductList = ({ data }) => {
           </>
         }
       >
-        <Table
-          aria-label="Example table with static content"
-          css={{
-            height: 'auto',
-            minWidth: '100%'
-          }}
-        >
-          <Table.Header>
-            <Table.Column>Ürün Adı</Table.Column>
-            <Table.Column align="center">Ağırlık</Table.Column>
-            <Table.Column align="center">Yükseklik</Table.Column>
-            <Table.Column align="center">Genişlik</Table.Column>
-            <Table.Column align="center">Uzunluk</Table.Column>
-            <Table.Column align="center">Ürün Resmi</Table.Column>
-            <Table.Column align="center">Aksiyonlar</Table.Column>
-          </Table.Header>
-          <Table.Body>
-            {data.map((product) => (
-              <Table.Row key={product?.ProductId}>
-                <Table.Cell>
-                  <div>{product?.ProductName}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">{product?.Weight}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">{product?.Height}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">{product?.Width}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">{product?.Length}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">{product?.Height}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">
-                    <div
-                      className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
-                    >
-                      <Tooltip content="Düzenle" color="primary">
-                        <FiEdit2
-                          className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                        />
-                      </Tooltip>
-                      <Tooltip content="Sil" color="error">
-                        <MdOutlineDelete
-                          className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
-                          onClick={() => {
-                            setDelVisible(true)
-                            setDeletableProductID(product.ProductId)
-                          }}
-                        />
-                      </Tooltip>
-                    </div>
-                  </div>
-                </Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>
-        </Table>
+        {search.length > 0 && searchResults.length === 0 ? (
+          <NoResults
+            v={{
+              value: search,
+              reset: resetSearch
+            }}
+          />
+        ) : null}
+
+        {search.length === 0 && (
+          <TableView list={data} deleteFnc={deleteProduct} />
+        )}
+
+        {search.length > 0 && searchResults.length > 0 ? (
+          <TableView list={searchResults} deleteFnc={deleteProduct} />
+        ) : null}
       </Container>
-    </>
+    </Fragment>
   )
 }
 
@@ -164,4 +273,4 @@ export const getServerSideProps = async () => {
   return await getServerSideData('Product')
 }
 
-export default ProductList
+export default ProductsPage
