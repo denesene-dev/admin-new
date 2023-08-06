@@ -38,11 +38,12 @@ const WorkOrders = ({ data }) => {
   const [delVisible, setDelVisible] = useState(false)
   const [deletableOrderID, setDeletableOrderID] = useState(false)
   const [workOrderVisible, setWorkOrderVisible] = useState(false)
+  const [selectedProjectID, setSelectedProjectID] = useState(null)
   const [workOrderDate, setWorkOrderDate] = useState('')
   const [quantity, setQuantity] = useState('')
-  const [forwarded, setForwarded] = useState(null)
-  const [labeled, setLabeled] = useState(null)
-  const [produced, setProduced] = useState(null)
+  const [forwarded, setForwarded] = useState(0)
+  const [labeled, setLabeled] = useState(0)
+  const [produced, setProduced] = useState(0)
   const [description, setDescription] = useState('')
 
   useLayoutEffect(() => {
@@ -93,6 +94,32 @@ const WorkOrders = ({ data }) => {
   const closeWorkOrderHandler = () => {
     setWorkOrderVisible(false)
   }
+
+  const handleChange = (e) => {
+    const { textContent } = e.target
+
+    if (textContent.length > 0) {
+      let { ProjectId } = data.find(
+        (i) => i.ProjectName === event.target.textContent
+      )
+      setSelectedProjectID(ProjectId)
+
+      return
+    }
+    setSelectedProjectID(null)
+  }
+
+  const workOrderPayload = {
+    ProcessOrderId: null,
+    OrderDate: workOrderDate,
+    ProjectId: selectedProjectID,
+    Quantity: quantity,
+    Forwarded: forwarded,
+    Labeled: labeled,
+    Produced: produced,
+    Description: description
+  }
+
   const t = 'İş Emirleri'
   const pageTitle = title(t)
   const [token] = findAuthToken()
@@ -148,16 +175,28 @@ const WorkOrders = ({ data }) => {
         onClose={closeWorkOrderHandler}
       >
         <Modal.Header>
-          <h4 className="text-[#7408a6]"></h4>
+          <h4 className="text-[#7408a6]">Yeni İş Emri Ekle</h4>
         </Modal.Header>
         <Modal.Body className="flex items-center justify-center">
           <Autocomplete
             fullWidth
             disablePortal
-            options={[{ label: 't', value: 10 }]}
-            color="purple"
+            options={data?.reduce((acc, val) => {
+              acc.push({
+                label: val?.ProjectName,
+                value: val?.ProjectId
+              })
+              return acc
+            }, [])}
             onChange={handleChange}
-            renderInput={(params) => <TextField {...params} label={label} />}
+            color="purple"
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label={'Proje seçiniz.'}
+                color="secondary"
+              />
+            )}
           />
           <div className="w-full">
             <Input
