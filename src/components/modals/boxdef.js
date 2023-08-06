@@ -54,7 +54,7 @@ function SelectComponent({ data, label, stateKey, dispatch }) {
     />
   )
 }
-function TabPanel(props) {
+export function TabPanel(props) {
   const { children, value, index, ...other } = props
 
   return (

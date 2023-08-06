@@ -7,13 +7,20 @@ import s from '@/styles/table.module.css'
 import { FiEdit2 } from 'react-icons/fi'
 import { toast } from 'react-toastify'
 import Head from 'next/head'
-
 import { apiUrl, findAuthToken, title } from '@/utils'
-import { Fragment, useLayoutEffect, useState } from 'react'
+import {
+  Fragment,
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useState
+} from 'react'
 import { hideSidebar } from '@/components/modals/helpers'
 import axios from 'axios'
 import { Alert } from '@mui/material'
 import AddProduct from '@/components/layout/add-product'
+import EditProduct from '@/components/layout/edit-product'
 
 const HEADER_ITEMS = [
   'Ürün Adı',
@@ -31,6 +38,8 @@ const initialmodal = {
   content: null
 }
 
+export const TableCtx = createContext([])
+
 const NoResults = ({ v }) => (
   <section>
     <Alert severity="error">
@@ -43,62 +52,72 @@ const NoResults = ({ v }) => (
   </section>
 )
 
-const TableView = ({ list, deleteFnc }) => (
-  <Table
-    css={{
-      height: 'auto',
-      minWidth: '100%'
-    }}
-  >
-    <Table.Header>
-      {HEADER_ITEMS.map((item, idx) => (
-        <Table.Column align={idx !== 0 ? 'center' : ''} key={idx}>
-          {item}
-        </Table.Column>
-      ))}
-    </Table.Header>
-    <Table.Body>
-      {list.map((p) => (
-        <Table.Row key={p?.ProductId}>
-          <Table.Cell>
-            <div className="font-semibold">{p?.ProductName}</div>
-          </Table.Cell>
-          <Table.Cell>
-            <div className="text-center">{p?.Weight}</div>
-          </Table.Cell>
-          <Table.Cell>
-            <div className="text-center">{p?.Height}</div>
-          </Table.Cell>
-          <Table.Cell>
-            <div className="text-center">{p?.Width}</div>
-          </Table.Cell>
-          <Table.Cell>
-            <div className="text-center">{p?.Length}</div>
-          </Table.Cell>
-          <Table.Cell>
-            <div className="text-center">
-              <div className="table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2">
-                <Tooltip content="Düzenle" color="primary">
-                  <FiEdit2
-                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                  />
-                </Tooltip>
-                <Tooltip content="Sil" color="error">
-                  <MdOutlineDelete
-                    className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
-                    onClick={() => deleteFnc(p)}
-                  />
-                </Tooltip>
+const TableView = ({ list, editFnc, deleteFnc }) => {
+  return (
+    <Table
+      css={{
+        height: 'auto',
+        minWidth: '100%'
+      }}
+    >
+      <Table.Header>
+        {HEADER_ITEMS.map((item, idx) => (
+          <Table.Column align={idx !== 0 ? 'center' : ''} key={idx}>
+            {item}
+          </Table.Column>
+        ))}
+      </Table.Header>
+      <Table.Body>
+        {list.map((p) => (
+          <Table.Row key={p?.ProductId}>
+            <Table.Cell>
+              <div className="font-semibold">{p?.ProductName}</div>
+            </Table.Cell>
+            <Table.Cell>
+              <div className="text-center">{p?.Weight}</div>
+            </Table.Cell>
+            <Table.Cell>
+              <div className="text-center">{p?.Height}</div>
+            </Table.Cell>
+            <Table.Cell>
+              <div className="text-center">{p?.Width}</div>
+            </Table.Cell>
+            <Table.Cell>
+              <div className="text-center">{p?.Length}</div>
+            </Table.Cell>
+            <Table.Cell>
+              <div className="text-center">
+                <div className="table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2">
+                  <Tooltip content="Düzenle" color="primary">
+                    <FiEdit2
+                      className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                      onClick={() => editFnc(p)}
+                    />
+                  </Tooltip>
+                  <Tooltip content="Sil" color="error">
+                    <MdOutlineDelete
+                      className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                      onClick={() => deleteFnc(p)}
+                    />
+                  </Tooltip>
+                </div>
               </div>
-            </div>
-          </Table.Cell>
-        </Table.Row>
-      ))}
-    </Table.Body>
-  </Table>
-)
+            </Table.Cell>
+          </Table.Row>
+        ))}
+      </Table.Body>
+      <Table.Pagination
+        shadow
+        noMargin
+        color="secondary"
+        align="center"
+        rowsPerPage={10}
+      />
+    </Table>
+  )
+}
 
-const ProductsPage = ({ data }) => {
+const ProductsPage = () => {
   const t = 'Ürünler'
   const pageTitle = title(t)
   const [token] = findAuthToken()
@@ -108,6 +127,30 @@ const ProductsPage = ({ data }) => {
   const [search, setSearch] = useState('')
   const [searchResults, setSearchResults] = useState([])
   const isCTAModal = modal.headerText.length !== 0
+  const [data, setData] = useState([])
+
+  const fetchList = async () => {
+    try {
+      const response = await axios.get(apiUrl('Product'), {
+        headers: { Authorization: 'Bearer ' + token }
+      })
+      setData(response.data)
+    } catch (err) {
+      toast.error('Veri alınamadı!')
+      console.error(err)
+    }
+  }
+
+  useEffect(() => {
+    fetchList()
+  }, [])
+
+  const list =
+    search.length === 0
+      ? data
+      : search.length > 0 && searchResults.length > 0
+      ? searchResults
+      : []
 
   useLayoutEffect(() => {
     hideSidebar(modal.isVisible)
@@ -115,6 +158,7 @@ const ProductsPage = ({ data }) => {
 
   const closeModal = () => {
     setModal(initialmodal)
+    fetchList()
   }
 
   const modalProps = () => ({
@@ -159,11 +203,19 @@ const ProductsPage = ({ data }) => {
     })
   }
 
+  const editProduct = (productInfo) => {
+    setModal((prevState) => ({
+      ...prevState,
+      isVisible: true,
+      content: <EditProduct info={productInfo} />
+    }))
+  }
+
   const openProductModal = () => {
     setModal((prevState) => ({
       ...prevState,
       isVisible: true,
-      content: AddProduct
+      content: <AddProduct />
     }))
   }
 
@@ -206,7 +258,7 @@ const ProductsPage = ({ data }) => {
                 dangerouslySetInnerHTML={{ __html: modal.headerText }}
               />
             ) : (
-              <modal.content />
+              modal.content
             )}
           </Modal.Body>
         ) : null}
@@ -255,22 +307,16 @@ const ProductsPage = ({ data }) => {
               reset: resetSearch
             }}
           />
-        ) : null}
-
-        {search.length === 0 && (
-          <TableView list={data} deleteFnc={deleteProduct} />
+        ) : (
+          <TableView
+            list={list}
+            editFnc={editProduct}
+            deleteFnc={deleteProduct}
+          />
         )}
-
-        {search.length > 0 && searchResults.length > 0 ? (
-          <TableView list={searchResults} deleteFnc={deleteProduct} />
-        ) : null}
       </Container>
     </Fragment>
   )
-}
-
-export const getServerSideProps = async () => {
-  return await getServerSideData('Product')
 }
 
 export default ProductsPage

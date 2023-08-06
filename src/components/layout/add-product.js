@@ -5,8 +5,25 @@ import { Fragment, createContext, useContext, useEffect, useState } from 'react'
 import { MdFormatListBulletedAdd } from 'react-icons/md'
 import Stepper from 'react-stepper-horizontal'
 import { toast } from 'react-toastify'
+import Tabs from '@mui/material/Tabs'
+import Tab from '@mui/material/Tab'
+import Box from '@mui/material/Box'
+import { TabPanel } from '../modals/boxdef'
+import Criterias from './criterias'
+import { Table } from '@nextui-org/react'
+import { TableCtx } from '@/pages/musteri/urunler'
 
 const FORM_STEPS = [{ title: 'Genel Tanımlar' }, { title: 'Detaylar' }]
+
+const NEW_FORM_UI = {
+  title: 'Yeni Ürün Tanımı',
+  description:
+    'Aşağıdaki formu kullanarak yeni ürün oluşturabilir ve detayları ayarlayabilirsiniz. Dilediğiniz zaman tablodan ürün bilgisini düzenleyebilirsiniz.',
+  button: {
+    icon: MdFormatListBulletedAdd,
+    text: 'Ekle'
+  }
+}
 
 const FormContext = createContext(null)
 
@@ -110,8 +127,6 @@ const $AutoComplete = ({
       (o) => o.label === value
     )?.value
 
-    console.log(findId)
-
     setState((prevState) => ({ ...prevState, [_key]: findId ?? null }))
   }
 
@@ -141,7 +156,7 @@ const $AutoComplete = ({
       disablePortal
       {...props}
       onChange={handleChange}
-      defaultValue={findDefValue}
+      defaultValue={findDefValue()}
       disabled={
         (checkCond && (state[parseCondition[0]] === null || !data.length)) ||
         props.disabled
@@ -150,7 +165,43 @@ const $AutoComplete = ({
   )
 }
 
-const CtxProvider = ({ children, isLoading, setLoading, nextStep }) => {
+const StockStatus = ({ productId }) => {
+  // Use `productId`
+
+  return (
+    <Table
+      bordered
+      shadow={false}
+      color="secondary"
+      css={{
+        height: 'auto',
+        minWidth: '100%'
+      }}
+      selectionMode="multiple"
+    >
+      <Table.Header>
+        <Table.Column>Tarih</Table.Column>
+        <Table.Column>Nereden</Table.Column>
+        <Table.Column>Nereye</Table.Column>
+        <Table.Column>Miktar</Table.Column>
+      </Table.Header>
+      <Table.Body>Veri Yok</Table.Body>
+      <Table.Pagination shadow noMargin align="center" rowsPerPage={10} />
+    </Table>
+  )
+}
+
+const CtxProvider = ({
+  children,
+  isLoading,
+  setLoading,
+  nextStep,
+  setProductId,
+  ui,
+  extra
+}) => {
+  const isExtra = typeof extra !== 'undefined'
+
   const initialFormState = {
     ProductName: '', // Ürün adı
     ProductSalesName: '', // Ürün satış adı
@@ -173,7 +224,7 @@ const CtxProvider = ({ children, isLoading, setLoading, nextStep }) => {
     ProductId: null
   }
 
-  const formState = useState(initialFormState)
+  const formState = useState(isExtra ? extra.initialState : initialFormState)
 
   const [token] = findAuthToken()
 
@@ -204,22 +255,26 @@ const CtxProvider = ({ children, isLoading, setLoading, nextStep }) => {
     setLoading(true)
 
     try {
-      const { data } = await axios.post(apiUrl('Product'), formState[0], {
-        headers: {
-          Authorization: 'Bearer ' + token
+      const { data } = await axios[isExtra ? 'put' : 'post'](
+        apiUrl(!isExtra ? 'Product' : `Product/${extra.productId}`),
+        formState[0],
+        {
+          headers: {
+            Authorization: 'Bearer ' + token
+          }
         }
-      })
-
-      toast.success(
-        'Yeni ürün başarıyla eklendi, şu id ile detayları editleyebilirsin: ' +
-          data?.ProductId
       )
 
-      resetState()
+      if (!isExtra) {
+        toast.success('Yeni ürün başarıyla eklendi')
+        setProductId(data?.ProductId)
+        resetState()
+      }
     } catch (e) {
-      toast.error(
-        'Yeni ürün eklendiği sırada bir sorunla karşılaştık: ' + e.message
-      )
+      let errPrefix = isExtra
+        ? 'Ürün düzenlendiği sırada'
+        : 'Yeni ürün eklendiği sırada'
+      toast.error(`${errPrefix} bir sorunla karşılaştık: ${e.message}`)
       console.error(e)
     } finally {
       setLoading(false)
@@ -242,9 +297,9 @@ const CtxProvider = ({ children, isLoading, setLoading, nextStep }) => {
           fullWidth
           color="secondary"
           type="submit"
-          startIcon={<MdFormatListBulletedAdd size={24} />}
+          startIcon={<ui.button.icon size={24} />}
         >
-          Ekle
+          {ui.button.text}
         </Button>
         <p className="text-zinc-600 pb-1 mt-4 tracking-wide">
           (*) Zorunlu alanlar yıldız işareti ile belirtilmiştir.
@@ -254,7 +309,7 @@ const CtxProvider = ({ children, isLoading, setLoading, nextStep }) => {
   )
 }
 
-const GeneralDefinitions = ({ nextStep }) => {
+export const GeneralDefinitions = ({ nextStep, setProductId, ui, extra }) => {
   const [authToken] = findAuthToken()
 
   const [sectors, setSectors] = useState([])
@@ -266,6 +321,22 @@ const GeneralDefinitions = ({ nextStep }) => {
   const [desiRanges, setDesiRanges] = useState([])
 
   const [isLoading, setIsLoading] = useState(true)
+
+  const contextProps = () => {
+    const baseProps = {
+      ui,
+      isLoading,
+      nextStep,
+      setLoading: setIsLoading
+    }
+
+    let isExtra = typeof extra !== 'undefined'
+
+    return {
+      ...baseProps,
+      [isExtra ? 'extra' : 'setProductId']: isExtra ? extra : setProductId
+    }
+  }
 
   const getAndSet = async (where, setterFnc) => {
     try {
@@ -363,20 +434,12 @@ const GeneralDefinitions = ({ nextStep }) => {
   }, [])
 
   return (
-    <CtxProvider
-      isLoading={isLoading}
-      setLoading={setIsLoading}
-      nextStep={nextStep}
-    >
+    <CtxProvider {...contextProps()}>
       <div className="flex flex-col gap-2 text-center mb-4 py-2 max-w-xl mx-auto">
         <h2 className="font-semibold -tracking-[3px] text-slate-950">
-          Yeni Ürün Tanımı
+          {ui.title}
         </h2>
-        <p className="text-gray-600">
-          Aşağıdaki formu kullanarak yeni ürün oluşturabilir ve detayları
-          ayarlayabilirsiniz. Dilediğiniz zaman tablodan ürün bilgisini
-          düzenleyebilirsiniz.
-        </p>
+        <p className="text-gray-600">{ui.description}</p>
       </div>
       <div className="grid md:grid-cols-2 gap-6">
         <$TextField label="Ürün Adı*" _key="ProductName" />
@@ -423,9 +486,9 @@ const GeneralDefinitions = ({ nextStep }) => {
       <$TextField label="Renk*" _key="Color" />
       <div className="grid md:grid-cols-4 gap-6 my-4">
         <$TextField label="Ağırlık(g)*" type="number" _key="Weight" />
+        <$TextField label="Yükseklik(cm)*" type="number" _key="Height" />
         <$TextField label="Genişlik(cm)*" type="number" _key="Width" />
         <$TextField label="Uzunluk(cm)*" type="number" _key="Length" />
-        <$TextField label="Yükseklik(g)*" type="number" _key="Height" />
       </div>
       <$AutoComplete
         options={DESI_RANGES}
@@ -437,8 +500,40 @@ const GeneralDefinitions = ({ nextStep }) => {
   )
 }
 
+export const ProductDetails = ({ productId }) => {
+  const [value, setValue] = useState(0)
+
+  const handleTabChange = (event, newValue) => {
+    setValue(newValue)
+  }
+
+  return (
+    <Box sx={{ width: '100%' }}>
+      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+        <Tabs
+          value={value}
+          textColor="secondary"
+          indicatorColor="secondary"
+          onChange={handleTabChange}
+          centered
+        >
+          <Tab label="Profil Kriterleri" />
+          <Tab label="Stok Durumu" />
+        </Tabs>
+      </Box>
+      <TabPanel value={value} index={0}>
+        <Criterias type="1" $id={productId} />
+      </TabPanel>
+      <TabPanel value={value} index={1}>
+        <StockStatus productId={productId} />
+      </TabPanel>
+    </Box>
+  )
+}
+
 const AddProduct = () => {
   const [activeStep, setActiveStep] = useState(0)
+  const [productId, setProductId] = useState(null)
 
   return (
     <Fragment>
@@ -449,9 +544,13 @@ const AddProduct = () => {
         completeColor="#3b005660"
       />
       {activeStep === 0 && (
-        <GeneralDefinitions nextStep={() => setActiveStep(1)} />
+        <GeneralDefinitions
+          nextStep={() => setActiveStep(1)}
+          setProductId={setProductId}
+          ui={NEW_FORM_UI}
+        />
       )}
-      {activeStep === 1 && <>Detaylar..</>}
+      {activeStep === 1 && <ProductDetails productId={productId} />}
     </Fragment>
   )
 }
