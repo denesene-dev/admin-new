@@ -16,10 +16,9 @@ import {
 import s from '@/styles/table.module.css'
 import { getServerSideData } from '@/utils/serverSideData'
 import { apiUrl, findAuthToken, title } from '@/utils'
-import { MdOutlineDelete, MdQueryStats, MdChecklist } from 'react-icons/md'
-import { FiEdit2, FiSave } from 'react-icons/fi'
-import { BiStats } from 'react-icons/bi'
-import { useEffect, useState, useLayoutEffect } from 'react'
+import { MdOutlineDelete } from 'react-icons/md'
+import { FiEdit2 } from 'react-icons/fi'
+import { useState, useLayoutEffect } from 'react'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import { MdOutlineAddLink } from 'react-icons/md'
@@ -34,6 +33,40 @@ export const formatDate = (dateTimeString) => {
   return `${day}.${month}.${year}`
 }
 
+function reformatDate(inputDate) {
+  const date = new Date(inputDate)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
+const ui = {
+  add: 'Yeni İş Emri Ekle',
+  edit: 'İş Emrini Düzenle'
+}
+
+function isDateFormat(input) {
+  const dateFormatRegex = /^\d{4}-\d{2}-\d{2}$/
+  return dateFormatRegex.test(input)
+}
+
+function prepareDateFormatForSubmit(inputDate) {
+  const parts = inputDate.split('-') // Split the input string into parts
+  const year = parts[0]
+  const month = parts[1]
+  const day = parts[2]
+
+  // Create a new Date object using the extracted parts
+  const date = new Date(`${year}-${month}-${day}T00:00:00.000Z`)
+
+  // Format the date in ISO 8601 format
+  const isoDate = date.toISOString()
+
+  return isoDate
+}
+
 const WorkOrders = ({ data }) => {
   const [delVisible, setDelVisible] = useState(false)
   const [deletableOrderID, setDeletableOrderID] = useState(false)
@@ -41,10 +74,12 @@ const WorkOrders = ({ data }) => {
   const [selectedProjectID, setSelectedProjectID] = useState(null)
   const [workOrderDate, setWorkOrderDate] = useState('')
   const [quantity, setQuantity] = useState('')
+  const [processOrderId, setProcessOrderId] = useState(null)
   const [forwarded, setForwarded] = useState(0)
   const [labeled, setLabeled] = useState(0)
   const [produced, setProduced] = useState(0)
   const [description, setDescription] = useState('')
+  const [postType, setPostType] = useState('')
 
   useLayoutEffect(() => {
     hideSidebar(delVisible)
@@ -73,17 +108,40 @@ const WorkOrders = ({ data }) => {
   }
 
   const handleWorkOrderSubmit = async () => {
+    const postways = {
+      add: {
+        m: 'post',
+        u: '/PostProcessOrder'
+      },
+      edit: {
+        m: 'put',
+        u: '/PutProcessOrder'
+      }
+    }
+    let postDate = workOrderDate
+
+    const cursor = postways[postType]
+
+    if (isDateFormat(workOrderDate)) {
+      postDate = prepareDateFormatForSubmit(workOrderDate)
+    }
+
     try {
-      await axios.post(apiUrl(`/PostProcessOrder`), workOrderPayload, {
-        headers: { Authorization: 'Bearer ' + token }
-      })
+      await axios[cursor.m](
+        apiUrl(cursor.u),
+        {
+          ...workOrderPayload,
+          OrderDate: postDate
+        },
+        {
+          headers: { Authorization: 'Bearer ' + token }
+        }
+      )
 
       toast.success('İş Emri başarıyla kaydedildi')
       window.location.reload()
     } catch (e) {
-      toast.error(
-        'Bir sorunla karşılaştık, ne sen sör ne ben söylim. Ama konsola bakabiliriz'
-      )
+      toast.error('Bir sorunla karşılaştık.')
       console.error('Error details: ', e)
     }
   }
@@ -92,6 +150,13 @@ const WorkOrders = ({ data }) => {
     setDelVisible(false)
   }
   const closeWorkOrderHandler = () => {
+    setSelectedProjectID(null)
+    setWorkOrderDate(null)
+    setProduced(null)
+    setLabeled(null)
+    setForwarded(null)
+    setDescription(null)
+    setQuantity(null)
     setWorkOrderVisible(false)
   }
 
@@ -110,7 +175,7 @@ const WorkOrders = ({ data }) => {
   }
 
   const workOrderPayload = {
-    ProcessOrderId: null,
+    ProcessOrderId: processOrderId,
     OrderDate: workOrderDate,
     ProjectId: selectedProjectID,
     Quantity: quantity,
@@ -123,6 +188,28 @@ const WorkOrders = ({ data }) => {
   const t = 'İş Emirleri'
   const pageTitle = title(t)
   const [token] = findAuthToken()
+
+  const options = data?.reduce((acc, val) => {
+    acc.push({
+      label: val?.ProjectName,
+      value: val?.ProjectId
+    })
+    return acc
+  }, [])
+
+  const edit = (info) => {
+    setPostType('edit')
+    setProcessOrderId(info?.ProcessOrderId)
+    setSelectedProjectID(info?.ProjectId)
+    setWorkOrderDate(reformatDate(info?.OrderDate))
+    setForwarded(info?.Forwarded)
+    setLabeled(info?.Labeled)
+    setProduced(info?.Produced)
+    setQuantity(info?.Quantity)
+    setDescription(info?.Description)
+    setWorkOrderVisible(true)
+  }
+
   return (
     <>
       <Head>
@@ -169,25 +256,18 @@ const WorkOrders = ({ data }) => {
 
       <Modal
         closeButton
-        blur
-        aria-labelledby="modal-title"
         open={workOrderVisible}
         onClose={closeWorkOrderHandler}
+        blur
       >
         <Modal.Header>
-          <h4 className="text-[#7408a6]">Yeni İş Emri Ekle</h4>
+          <h4 className="text-[#7408a6]">{ui[postType]}</h4>
         </Modal.Header>
         <Modal.Body className="flex items-center justify-center">
           <Autocomplete
             fullWidth
             disablePortal
-            options={data?.reduce((acc, val) => {
-              acc.push({
-                label: val?.ProjectName,
-                value: val?.ProjectId
-              })
-              return acc
-            }, [])}
+            options={options}
             onChange={handleChange}
             color="purple"
             renderInput={(params) => (
@@ -197,6 +277,9 @@ const WorkOrders = ({ data }) => {
                 color="secondary"
               />
             )}
+            defaultValue={
+              options?.find((i) => i.value === selectedProjectID)?.label ?? ''
+            }
           />
           <div className="w-full">
             <Input
@@ -206,34 +289,41 @@ const WorkOrders = ({ data }) => {
               bordered
               label="İş Emri Tarihi"
               type="date"
+              initialValue={workOrderDate}
               onChange={handleDatePicker}
             />
           </div>
-          <Checkbox.Group
-            label="Ürün İşlemleri"
-            orientation="horizontal"
-            color="secondary"
-            className="mt-2"
-          >
+
+          <p className="text-center mt-2 pt-2 pb-1">Ürün İşlemleri</p>
+          <div className="grid grid-cols-3 gap-5">
             <Checkbox
               onChange={(isChecked) => setProduced(isChecked ? 1 : 0)}
               value={produced}
+              color="secondary"
+              size="sm"
+              defaultSelected={produced === 1}
             >
               Üret
             </Checkbox>
             <Checkbox
               onChange={(isChecked) => setLabeled(isChecked ? 1 : 0)}
               value={labeled}
+              color="secondary"
+              size="sm"
+              defaultSelected={labeled === 1}
             >
               Etiketle
             </Checkbox>
             <Checkbox
               onChange={(isChecked) => setForwarded(isChecked ? 1 : 0)}
               value={forwarded}
+              color="secondary"
+              size="sm"
+              defaultSelected={forwarded === 1}
             >
               Sevket
             </Checkbox>
-          </Checkbox.Group>
+          </div>
           <Input
             type="number"
             min={0}
@@ -242,6 +332,7 @@ const WorkOrders = ({ data }) => {
             fullWidth
             bordered
             label="Adet"
+            value={quantity}
             onChange={(e) => {
               setQuantity(e.target.value)
             }}
@@ -251,6 +342,7 @@ const WorkOrders = ({ data }) => {
               fullWidth
               labelPlaceholder="İş Emri Açıklaması"
               status="secondary"
+              value={description}
               onChange={(e) => {
                 setDescription(e.target.value)
               }}
@@ -275,6 +367,8 @@ const WorkOrders = ({ data }) => {
             color="secondary"
             flat
             onClick={() => {
+              setPostType('add')
+              setProcessOrderId(null)
               setWorkOrderVisible(true)
             }}
           >
@@ -373,6 +467,7 @@ const WorkOrders = ({ data }) => {
                       <Tooltip content="Düzenle" color="success">
                         <FiEdit2
                           className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-green-500 hover:scale-125 ${s['scale-onhover']}`}
+                          onClick={() => edit(order)}
                         />
                       </Tooltip>
                       <Tooltip content="Sil" color="error">
