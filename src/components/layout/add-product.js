@@ -11,7 +11,6 @@ import Box from '@mui/material/Box'
 import { TabPanel } from '../modals/boxdef'
 import Criterias from './criterias'
 import { Table } from '@nextui-org/react'
-import { TableCtx } from '@/pages/musteri/urunler'
 
 const FORM_STEPS = [{ title: 'Genel Tanımlar' }, { title: 'Detaylar' }]
 
@@ -193,7 +192,6 @@ const StockStatus = ({ productId }) => {
 
 const CtxProvider = ({
   children,
-  isLoading,
   setLoading,
   nextStep,
   setProductId,
@@ -285,9 +283,7 @@ const CtxProvider = ({
   return (
     <FormContext.Provider value={formState}>
       <form
-        className={`${
-          isLoading ? 'opacity-40 pointer-events-none' : ''
-        }relative w-full px-2 pb-4 max-w-7xl mx-auto`}
+        className="relative w-full px-2 pb-4 max-w-7xl mx-auto"
         onSubmit={handleSubmit}
       >
         {children}

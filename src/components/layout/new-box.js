@@ -6,7 +6,18 @@ import axios from 'axios'
 import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 
-function SelectComponent({ data, label, stateKey, dispatch }) {
+function formatDate(inputDate) {
+  const date = new Date(inputDate)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
+function SelectComponent({ data, label, stateKey, dispatch, stateVal }) {
+  const defValue = data.find((i) => i.value === stateVal)?.label
+
   const handleChange = (e) => {
     const { textContent } = e.target
 
@@ -34,7 +45,10 @@ function SelectComponent({ data, label, stateKey, dispatch }) {
       options={data}
       color="purple"
       onChange={handleChange}
-      renderInput={(params) => <TextField {...params} label={label} />}
+      renderInput={(params) => (
+        <TextField {...params} label={label} color="secondary" />
+      )}
+      defaultValue={typeof defValue !== 'undefined' ? defValue : ''}
     />
   )
 }
@@ -55,6 +69,8 @@ const NewBoxLayout = ({ formState, details }) => {
     Weight: 0,
     Width: 0
   })
+
+  console.log('State: ', _formState, 'box info', pboxInfo)
 
   const [binaryData, setBinaryData] = useState(null)
   const [preview, setPreview] = useState(null)
@@ -78,7 +94,6 @@ const NewBoxLayout = ({ formState, details }) => {
     if (details?.BoxId && binaryData !== null) {
       postImageWithId(details.BoxId)
     }
-    console.log(details)
   }, [details])
 
   const handleRadioChange = (evt) => {
@@ -167,7 +182,7 @@ const NewBoxLayout = ({ formState, details }) => {
   }, [])
 
   useEffect(() => {
-    const selectedPhysicalBox = _formState.FBoxId
+    const selectedPhysicalBox = _formState?.FBoxId
     const findPBox = physicalBoxes.find((i) => i.FBoxId === selectedPhysicalBox)
 
     if (typeof findPBox !== 'undefined') {
@@ -180,7 +195,7 @@ const NewBoxLayout = ({ formState, details }) => {
       }
       setPboxInfo(properties)
     }
-  }, [_formState.FBoxId])
+  }, [_formState?.FBoxId])
 
   if (isLoading) {
     return (
@@ -212,6 +227,7 @@ const NewBoxLayout = ({ formState, details }) => {
                 BoxName: vl.length === 0 ? null : vl
               }))
             }}
+            defaultValue={_formState['BoxName']}
           />
           <SelectComponent
             data={projects.reduce((acc, val) => {
@@ -224,6 +240,7 @@ const NewBoxLayout = ({ formState, details }) => {
             label="Proje*"
             stateKey="ProjectId"
             dispatch={setFormState}
+            stateVal={_formState['ProjectId']}
           />
           <SelectComponent
             data={physicalBoxes.reduce((acc, val) => {
@@ -236,6 +253,7 @@ const NewBoxLayout = ({ formState, details }) => {
             label="Fiziksel Kutu"
             stateKey="FBoxId"
             dispatch={setFormState}
+            stateVal={_formState['FBoxId']}
           />
         </div>
         <div className="grid grid-cols-3 mt-5 gap-10">
@@ -246,6 +264,11 @@ const NewBoxLayout = ({ formState, details }) => {
             label="Seçim Başlangıç Tarihi*"
             type="date"
             onChange={(e) => handleDatePicker(e, 'SelectionStartDate')}
+            initialValue={
+              _formState['SelectionStartDate'] !== null
+                ? formatDate(_formState['SelectionStartDate'])
+                : ''
+            }
           />
           <Input
             color="secondary"
@@ -254,6 +277,11 @@ const NewBoxLayout = ({ formState, details }) => {
             label="Seçim Bitiş Tarihi*"
             type="date"
             onChange={(e) => handleDatePicker(e, 'SelectionEndDate')}
+            initialValue={
+              _formState['SelectionEndDate'] !== null
+                ? formatDate(_formState['SelectionEndDate'])
+                : ''
+            }
           />
           <Input
             color="secondary"
@@ -262,6 +290,11 @@ const NewBoxLayout = ({ formState, details }) => {
             label="Son Anket Tarihi*"
             type="date"
             onChange={(e) => handleDatePicker(e, 'LastSurveyDate')}
+            initialValue={
+              _formState['LastSurveyDate'] !== null
+                ? formatDate(_formState['LastSurveyDate'])
+                : ''
+            }
           />
         </div>
         <div className="grid grid-cols-5 mt-5 gap-10">
@@ -273,6 +306,9 @@ const NewBoxLayout = ({ formState, details }) => {
             bordered
             label="Adet*"
             onChange={handleInputChange}
+            initialValue={
+              _formState['Quantity'] !== -1 ? _formState['Quantity'] : ''
+            }
           />
           <Input
             color="secondary"
@@ -333,14 +369,15 @@ const NewBoxLayout = ({ formState, details }) => {
             label="Ön Kutu Anketi"
             stateKey="PreServeyId"
             dispatch={setFormState}
+            stateVal={_formState['PreServeyId']}
           />
           <div className="flex items-center justify-center">
             <Radio.Group
               color="secondary"
               label="Kutu Durumu"
-              defaultValue=""
               orientation="horizontal"
               onChange={handleRadioChange}
+              defaultValue={_formState['IsActive'] === 1 ? '1' : '0'}
             >
               <Radio value="1">Aktif</Radio>
               <Radio value="0">Pasif</Radio>

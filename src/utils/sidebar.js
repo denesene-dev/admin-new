@@ -175,7 +175,7 @@ export const sidebarItems = [
       },
       {
         name: 'Kutu Üretimi',
-        to: '/kutu'
+        to: '/kutu/kutu-uretimi'
       },
       {
         name: 'Kutu Sevk Takip',

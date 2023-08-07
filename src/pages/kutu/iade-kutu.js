@@ -3,7 +3,7 @@ import Container from '@/components/layout/content'
 import { Button, Table } from '@nextui-org/react'
 import { getServerSideData } from '@/utils/serverSideData'
 import { title } from '@/utils'
-import { HiOutlineViewGridAdd } from 'react-icons/hi'
+import { MdFormatListBulletedAdd } from 'react-icons/md'
 import { useState } from 'react'
 
 const ReturnedBoxes = ({ data }) => {
@@ -19,7 +19,7 @@ const ReturnedBoxes = ({ data }) => {
         title={t}
         endContent={
           <Button
-            icon={<HiOutlineViewGridAdd size={18} fill="currentColor" />}
+            icon={<MdFormatListBulletedAdd size={18} fill="currentColor" />}
             color="secondary"
             flat
           >
@@ -27,26 +27,39 @@ const ReturnedBoxes = ({ data }) => {
           </Button>
         }
       >
-        <Table
-          aria-label="Example table with static content"
-          css={{
-            height: 'auto',
-            minWidth: '100%'
-          }}
-        >
-          <Table.Header>
-            <Table.Column>İade Tarihi</Table.Column>
-            <Table.Column>Barkod</Table.Column>
-            <Table.Column>Kutu Adı</Table.Column>
-          </Table.Header>
-          <Table.Body>
-            <Table.Row key="1">
-              <Table.Cell>Tony Reichert</Table.Cell>
-              <Table.Cell>CEO</Table.Cell>
-              <Table.Cell>Active</Table.Cell>
-            </Table.Row>
-          </Table.Body>
-        </Table>
+        {data.length > 0 ? (
+          <Table
+            css={{
+              height: 'auto',
+              minWidth: '100%'
+            }}
+          >
+            <Table.Header>
+              <Table.Column align="center">İade Tarihi</Table.Column>
+              <Table.Column align="center">Barkod</Table.Column>
+              <Table.Column align="center">Kutu Adı</Table.Column>
+            </Table.Header>
+            <Table.Body>
+              {data.map((returned) => (
+                <Table.Row key={returned.BoxId}>
+                  <Table.Cell>
+                    <div className="text-center">DATE</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">BARCODE</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">BOXNAME</div>
+                  </Table.Cell>
+                </Table.Row>
+              ))}
+            </Table.Body>
+          </Table>
+        ) : (
+          <div className="text-center w-full text-slate-900 font-semibold my-10 border-2 border-dashed border-[#7408a6] p-12 rounded-2xl">
+            Henüz iade edilen kutu yok!
+          </div>
+        )}
       </Container>
     </>
   )

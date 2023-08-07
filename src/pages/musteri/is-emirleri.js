@@ -244,7 +244,6 @@ const WorkOrders = ({ data }) => {
             label="Adet"
             onChange={(e) => {
               setQuantity(e.target.value)
-              console.log(quantity)
             }}
           />
           <div className="mt-5 w-full">

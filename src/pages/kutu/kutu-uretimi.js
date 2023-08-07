@@ -1,0 +1,362 @@
+import Head from 'next/head'
+import Container from '@/components/layout/content'
+import {
+  Button,
+  Table,
+  Tooltip,
+  Badge,
+  Modal,
+  Text,
+  Input,
+  Checkbox
+} from '@nextui-org/react'
+import { getServerSideData } from '@/utils/serverSideData'
+import { title } from '@/utils'
+import { HiOutlineViewGridAdd } from 'react-icons/hi'
+import { MdOutlineDelete } from 'react-icons/md'
+import { apiUrl, findAuthToken } from '@/utils'
+import { FiEdit2 } from 'react-icons/fi'
+import { useState, useEffect, useLayoutEffect } from 'react'
+import s from '@/styles/table.module.css'
+import { Autocomplete, TextField } from '@mui/material'
+import Image from 'next/image'
+import axios from 'axios'
+import { hideSidebar } from '@/components/modals/helpers'
+
+export const formatDate = (dateTimeString) => {
+  const date = new Date(dateTimeString)
+  const day = date.getDate()
+  const month = date.getMonth() + 1 // Months are zero-based, so we add 1
+  const year = date.getFullYear()
+
+  return `${day}.${month}.${year}`
+}
+
+const ProducedBoxes = ({ data }) => {
+  const t = 'Kutu Üretimi'
+  const pageTitle = title(t)
+  const [token] = findAuthToken()
+  const [boxProdData, setBoxProdData] = useState([])
+  const [delVisible, setDelVisible] = useState(false)
+  const [produceVisible, setProduceVisible] = useState(false)
+  const [deletableProducedBoxID, setDeletableProducedBoxID] = useState(null)
+  const [selectedBoxID, setSelectedBoxID] = useState(null)
+  const [quantity, setQuantity] = useState(null)
+
+  const handleChange = (e) => {
+    const { textContent } = e.target
+
+    if (textContent.length > 0) {
+      let { BoxId } = data.find((i) => i.BoxName === event.target.textContent)
+      setSelectedBoxID(BoxId)
+
+      return
+    }
+    setSelectedBoxID(null)
+  }
+  useLayoutEffect(() => {
+    hideSidebar(delVisible)
+  }, [delVisible])
+
+  useLayoutEffect(() => {
+    hideSidebar(produceVisible)
+  }, [produceVisible])
+
+  const handleDatePicker = (e, key) => {
+    const inputDateString = e.target.value
+    let svalue = null
+
+    if (inputDateString.length > 0) {
+      const dateObject = new Date(inputDateString)
+
+      dateObject.setUTCHours(21)
+      dateObject.setUTCMinutes(0)
+      dateObject.setUTCSeconds(0)
+      dateObject.setUTCMilliseconds(0)
+
+      svalue = dateObject.toISOString()
+    }
+  }
+
+  const closeDelHandler = () => {
+    setDelVisible(false)
+  }
+  const closeProduceHandler = () => {
+    setProduceVisible(false)
+  }
+
+  useEffect(() => {
+    const getBoxProductionsData = async () => {
+      const fetchEndpoints = ['GetBoxProductions'].map((ep) =>
+        axios.get(apiUrl(ep), {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
+      )
+      const [boxProductions] = await Promise.all(fetchEndpoints)
+      setBoxProdData(boxProductions.data)
+    }
+
+    getBoxProductionsData()
+  }, [])
+
+  return (
+    <>
+      <Head>
+        <title>{pageTitle}</title>
+      </Head>
+
+      <Modal
+        closeButton
+        blur
+        aria-labelledby="modal-title"
+        open={delVisible}
+        onClose={closeDelHandler}
+      >
+        <Modal.Body className="flex items-center justify-center">
+          <Text id="modal-title" size={18}>
+            Silmek istediğinize emin misiniz?
+          </Text>
+        </Modal.Body>
+        <Modal.Footer className="flex items-center justify-center">
+          <Button auto flat color="error" onPress={closeDelHandler}>
+            Vazgeç
+          </Button>
+          <Button
+            auto
+            flat
+            color="warning"
+            onPress={async () => {
+              await axios.delete(
+                apiUrl(
+                  `/DeleteProcessOrder?processOrderId=${deletableProducedBoxID}`
+                ),
+                {
+                  headers: { Authorization: 'Bearer ' + token }
+                }
+              )
+
+              toast.success('DNSN Kutu başarıyla silindi!')
+              window.location.reload()
+            }}
+          >
+            Eminim
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      <Modal
+        closeButton
+        blur
+        aria-labelledby="modal-title"
+        open={produceVisible}
+        onClose={closeProduceHandler}
+      >
+        <Modal.Header>
+          <h4 className="text-[#7408a6]">Yeni Kutu Üret</h4>
+        </Modal.Header>
+        <Modal.Body className="flex items-center justify-center overflow-hidden">
+          <Autocomplete
+            fullWidth
+            disablePortal
+            options={data?.reduce((acc, val) => {
+              acc.push({
+                label: val?.BoxName,
+                value: val?.BoxtId
+              })
+              return acc
+            }, [])}
+            onChange={handleChange}
+            color="purple"
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label={'Kutu seçiniz.'}
+                color="secondary"
+              />
+            )}
+          />
+          <Input
+            color="secondary"
+            clearable
+            bordered
+            fullWidth
+            label="Başlangıç Tarihi"
+            type="date"
+            onChange={(e) => handleDatePicker(e, 'SelectionStartDate')}
+          />
+          <Input
+            color="secondary"
+            clearable
+            bordered
+            fullWidth
+            label="Bitiş Tarihi"
+            type="date"
+            onChange={(e) => handleDatePicker(e, 'SelectionEndDate')}
+          />
+          <Input
+            color="secondary"
+            clearable
+            bordered
+            fullWidth
+            label="Sevk Tarihi"
+            type="date"
+            onChange={(e) => handleDatePicker(e, 'LastSurveyDate')}
+          />
+          <div className="grid grid-cols-2 gap-4 items-center justify-center">
+            <Input
+              type="number"
+              min={0}
+              color="secondary"
+              clearable
+              fullWidth
+              bordered
+              label="Adet"
+              onChange={(e) => {
+                setQuantity(e.target.value)
+              }}
+            />
+            <div className="flex flex-col items-center justify-center">
+              <Text className="text-sm text-[#7408a6]">Kutu Durumu</Text>
+              <Checkbox color="secondary">Aktif</Checkbox>
+            </div>
+          </div>
+        </Modal.Body>
+        <Modal.Footer className="flex items-center justify-center">
+          <Button
+            auto
+            flat
+            className="w-full"
+            color="secondary"
+            onPress={async () => {
+              await axios.delete(
+                apiUrl(
+                  `/DeleteProcessOrder?processOrderId=${deletableProducedBoxID}`
+                ),
+                {
+                  headers: { Authorization: 'Bearer ' + token }
+                }
+              )
+
+              toast.success('İş Emri başarıyla silindi!')
+              window.location.reload()
+            }}
+          >
+            KUTU EKLE
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      <Container
+        title={t}
+        endContent={
+          <Button
+            icon={
+              <Image
+                src="/images/logobutton.svg"
+                alt="logo"
+                width={30}
+                height={30}
+              />
+            }
+            color="secondary"
+            flat
+            onClick={() => setProduceVisible(true)}
+          >
+            Kutu Üret
+          </Button>
+        }
+      >
+        {boxProdData.length > 0 ? (
+          <Table
+            css={{
+              height: 'auto',
+              minWidth: '100%'
+            }}
+          >
+            <Table.Header>
+              <Table.Column>Kutu</Table.Column>
+              <Table.Column align="center">Adet</Table.Column>
+              <Table.Column align="center">Başlama Zamanı</Table.Column>
+              <Table.Column align="center">Bitme Zamanı</Table.Column>
+              <Table.Column align="center">Sevk Tarihi</Table.Column>
+              <Table.Column align="center">Durum</Table.Column>
+              <Table.Column align="center">Aksiyonlar</Table.Column>
+            </Table.Header>
+            <Table.Body>
+              {boxProdData.map((returned) => (
+                <Table.Row key={returned?.BoxProductionId}>
+                  <Table.Cell>
+                    <div>{returned?.BoxName}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">{returned?.Quantity}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">
+                      {formatDate(returned?.SelectionStartDate)}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">
+                      {formatDate(returned?.SelectionEndDate)}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">
+                      {formatDate(returned?.ShipmentDate)}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">
+                      {returned?.IsActive === 1 ? (
+                        <Badge color="success" variant="flat">
+                          Aktif
+                        </Badge>
+                      ) : (
+                        <Badge color="error" variant="flat">
+                          Pasif
+                        </Badge>
+                      )}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div
+                      className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                    >
+                      <Tooltip content="Düzenle" color="primary">
+                        <FiEdit2
+                          className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                          onClick={() => setProduceVisible(true)}
+                        />
+                      </Tooltip>
+                      <Tooltip content="Sil" color="error">
+                        <MdOutlineDelete
+                          className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                          onClick={() => {
+                            setDelVisible(true)
+                          }}
+                        />
+                      </Tooltip>
+                    </div>
+                  </Table.Cell>
+                </Table.Row>
+              ))}
+            </Table.Body>
+          </Table>
+        ) : (
+          <div className="text-center w-full text-slate-900 font-semibold my-10 border-2 border-dashed border-[#7408a6] p-12 rounded-2xl">
+            Henüz üretilen kutu yok!
+          </div>
+        )}
+      </Container>
+    </>
+  )
+}
+
+export const getServerSideProps = async () => {
+  return await getServerSideData('GetBoxes')
+}
+
+export default ProducedBoxes

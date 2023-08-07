@@ -3,12 +3,12 @@ import Container from '@/components/layout/content'
 import { Button, Table, Tooltip, Badge, Modal, Text } from '@nextui-org/react'
 import { getServerSideData } from '@/utils/serverSideData'
 import s from '@/styles/table.module.css'
-import { apiUrl, title } from '@/utils'
+import { apiUrl, findAuthToken, title } from '@/utils'
 import { HiOutlineViewGridAdd } from 'react-icons/hi'
 import { MdOutlineDelete } from 'react-icons/md'
 import { FiEdit2 } from 'react-icons/fi'
 import BoxDefModal from '@/components/modals/boxdef'
-import { useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import Image from 'next/image'
 import axios from 'axios'
 import { hideSidebar } from '@/components/modals/helpers'
@@ -23,13 +23,23 @@ export const formatDate = (dateTimeString) => {
   return `${day}.${month}.${year}`
 }
 
-const BoxDefinitions = ({ data }) => {
+const BoxDefinitions = () => {
   const t = 'Tanımlanmış Kutular'
   const pageTitle = title(t)
   const modalState = useState(false)
   const [visible, setVisible] = useState(false)
+  const [boxDefType, setBoxDefType] = useState({ t: '', data: null })
   const [deletableBoxID, setDeletableBoxID] = useState('')
-  const handler = () => setVisible(true)
+  const [data, setData] = useState([])
+
+  useEffect(() => {
+    axios
+      .get(apiUrl('GetBoxes'))
+      .then((response) => response.data)
+      .then((boxes) => setData(boxes))
+  }, [])
+
+  const [token] = findAuthToken()
 
   const closeHandler = () => {
     setVisible(false)
@@ -40,12 +50,24 @@ const BoxDefinitions = ({ data }) => {
     hideSidebar(visible)
   }, [visible])
 
+  const onEdit = async (info) => {
+    const { data: getBoxInfo } = await axios.get(
+      apiUrl('GetBox/' + info.BoxId),
+      {
+        headers: { Authorization: 'Bearer ' + token }
+      }
+    )
+
+    setBoxDefType({ t: 'edit', data: getBoxInfo })
+    modalState[1](true)
+  }
+
   return (
     <>
       <Head>
         <title>{pageTitle}</title>
       </Head>
-      <BoxDefModal state={modalState} />
+      <BoxDefModal state={modalState} type={boxDefType} setData={setData} />
       <Modal
         closeButton
         blur
@@ -85,7 +107,10 @@ const BoxDefinitions = ({ data }) => {
             icon={<HiOutlineViewGridAdd size={24} fill="currentColor" />}
             color="secondary"
             flat
-            onClick={() => modalState[1](true)}
+            onClick={() => {
+              setBoxDefType({ t: 'add', data: null })
+              modalState[1](true)
+            }}
           >
             Kutu Tanımla
           </Button>
@@ -222,7 +247,7 @@ const BoxDefinitions = ({ data }) => {
                     <Tooltip content="Düzenle" color="primary">
                       <FiEdit2
                         className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                        onClick={() => onEdit(item)}
+                        onClick={() => onEdit(box)}
                       />
                     </Tooltip>
                     <Tooltip content="Sil" color="error">
@@ -251,10 +276,6 @@ const BoxDefinitions = ({ data }) => {
       </Container>
     </>
   )
-}
-
-export const getServerSideProps = async () => {
-  return await getServerSideData('GetBoxes')
 }
 
 export default BoxDefinitions

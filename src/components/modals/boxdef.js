@@ -1,6 +1,12 @@
 import { Button, Input, Modal, Text } from '@nextui-org/react'
 import { hideSidebar } from './helpers'
-import { Fragment, createContext, useLayoutEffect, useState } from 'react'
+import {
+  Fragment,
+  createContext,
+  useEffect,
+  useLayoutEffect,
+  useState
+} from 'react'
 import { BsArrowRightShort } from 'react-icons/bs'
 import {
   Box,
@@ -21,6 +27,11 @@ import { apiUrl, findAuthToken } from '@/utils'
 import NewBoxDetails from './new-box-details'
 
 const steps = ['Genel Tanımlar', 'Detaylar']
+
+const UI = {
+  add: 'Yeni Kutu Tanımla',
+  edit: 'Kutuyu Düzenle'
+}
 
 function SelectComponent({ data, label, stateKey, dispatch }) {
   const handleChange = (e) => {
@@ -74,19 +85,16 @@ export function TabPanel(props) {
   )
 }
 
-const BoxDefModal = ({ state }) => {
+const BoxDefModal = ({ state, type, setData }) => {
   const [authToken] = findAuthToken()
   const [isVisible, setIsVisible] = state
   const [activeStep, setActiveStep] = useState(0)
   const [skipped, setSkipped] = useState(new Set())
   const [details, setDetails] = useState(null)
-  const [tabIndex, setTabIndex] = useState(0)
 
-  const handleTab = (event, newValue) => {
-    setTabIndex(newValue)
-  }
+  const headerText = UI[type.t]
 
-  const FORM_STATE = useState({
+  const INITIAL_FORM_STATE = {
     BoxName: '',
     BoxId: null,
     BoxPhoto: null,
@@ -98,7 +106,24 @@ const BoxDefModal = ({ state }) => {
     Quantity: -1,
     SelectionEndDate: null,
     SelectionStartDate: null
-  })
+  }
+
+  const initialFormState = () => {
+    if (type.t === 'edit') {
+      return type.data
+    }
+    return INITIAL_FORM_STATE
+  }
+
+  const FORM_STATE = useState(initialFormState())
+
+  useEffect(() => {
+    if (type.t === 'edit' && type.data !== null) {
+      FORM_STATE[1](initialFormState())
+    } else {
+      FORM_STATE[1](INITIAL_FORM_STATE)
+    }
+  }, [type])
 
   const REQUIRED_FIELDS = [
     'ProjectId',
@@ -117,6 +142,11 @@ const BoxDefModal = ({ state }) => {
     // Set modal state to false
     setIsVisible(false)
     setActiveStep(0)
+
+    axios
+      .get(apiUrl('GetBoxes'))
+      .then((response) => response.data)
+      .then((boxes) => setData(boxes))
   }
 
   const isStepOptional = (step) => {
@@ -144,12 +174,22 @@ const BoxDefModal = ({ state }) => {
       return false
     }
 
+    let fetchUrl = ''
+    if (type.t === 'edit') {
+      fetchUrl = 'UpdateBox/' + type.data?.BoxId
+    } else {
+      fetchUrl = 'InsertBox'
+    }
+
     try {
-      const { data } = await axios.post(apiUrl('InsertBox'), FORM_STATE[0], {
+      const { data } = await axios.post(apiUrl(fetchUrl), FORM_STATE[0], {
         headers: { Authorization: 'Bearer ' + authToken }
       })
 
-      setDetails(data)
+      let isEdit = type.t === 'edit'
+
+      setDetails(isEdit ? type.data : data)
+
       return true
     } catch (e) {
       console.error(e)
@@ -188,9 +228,7 @@ const BoxDefModal = ({ state }) => {
       width="80vw"
     >
       <Modal.Header>
-        <Text id="modal-title" size={18}>
-          Yeni Kutu Tanımla
-        </Text>
+        <Text size={18}>{headerText}</Text>
       </Modal.Header>
 
       <Modal.Body>
