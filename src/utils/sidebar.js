@@ -191,7 +191,7 @@ export const sidebarItems = [
       },
       {
         name: 'İade Edilen Kutular',
-        to: '/kutuiade'
+        to: '/kutu/iade-kutu'
       }
     ],
     subUrl: '/box'
