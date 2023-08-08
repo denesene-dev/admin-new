@@ -12,7 +12,7 @@ import {
 } from '@nextui-org/react'
 import { getServerSideData } from '@/utils/serverSideData'
 import { title } from '@/utils'
-import { HiOutlineViewGridAdd } from 'react-icons/hi'
+import { toast } from 'react-toastify'
 import { MdOutlineDelete } from 'react-icons/md'
 import { apiUrl, findAuthToken } from '@/utils'
 import { FiEdit2 } from 'react-icons/fi'
@@ -22,6 +22,7 @@ import { Autocomplete, TextField } from '@mui/material'
 import Image from 'next/image'
 import axios from 'axios'
 import { hideSidebar } from '@/components/modals/helpers'
+import { nanoid } from 'nanoid'
 
 export const formatDate = (dateTimeString) => {
   const date = new Date(dateTimeString)
@@ -42,18 +43,37 @@ const ProducedBoxes = ({ data }) => {
   const [deletableProducedBoxID, setDeletableProducedBoxID] = useState(null)
   const [selectedBoxID, setSelectedBoxID] = useState(null)
   const [quantity, setQuantity] = useState(null)
+  const [active, setActive] = useState(false)
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
+  const [sevkDate, setSevkDate] = useState('')
 
-  const handleChange = (e) => {
-    const { textContent } = e.target
-
-    if (textContent.length > 0) {
-      let { BoxId } = data.find((i) => i.BoxName === event.target.textContent)
-      setSelectedBoxID(BoxId)
-
-      return
-    }
-    setSelectedBoxID(null)
+  const boxPayload = {
+    __KEY__: nanoid(),
+    BoxId: selectedBoxID,
+    Quantity: parseInt(quantity),
+    SelectionStartDate: startDate,
+    SelectionEndDate: endDate,
+    ShipmentDate: sevkDate,
+    IsActive: active ? 1 : 0
   }
+
+  const handleBoxSubmit = async () => {
+    try {
+      await axios.post(apiUrl(`/InsertBoxProduction`), boxPayload, {
+        headers: { Authorization: 'Bearer ' + token }
+      })
+
+      toast.success('DNSN Kutu başarıyla üretildi!')
+      window.location.reload()
+    } catch (e) {
+      toast.error(
+        'Bir sorunla karşılaştık, ne sen sör ne ben söylim. Ama konsola bakabilirizc'
+      )
+      console.error('Error details: ', e)
+    }
+  }
+
   useLayoutEffect(() => {
     hideSidebar(delVisible)
   }, [delVisible])
@@ -62,7 +82,7 @@ const ProducedBoxes = ({ data }) => {
     hideSidebar(produceVisible)
   }, [produceVisible])
 
-  const handleDatePicker = (e, key) => {
+  const handleStartDatePicker = (e, key) => {
     const inputDateString = e.target.value
     let svalue = null
 
@@ -76,6 +96,39 @@ const ProducedBoxes = ({ data }) => {
 
       svalue = dateObject.toISOString()
     }
+    setStartDate(svalue)
+  }
+  const handleEndDatePicker = (e, key) => {
+    const inputDateString = e.target.value
+    let svalue = null
+
+    if (inputDateString.length > 0) {
+      const dateObject = new Date(inputDateString)
+
+      dateObject.setUTCHours(21)
+      dateObject.setUTCMinutes(0)
+      dateObject.setUTCSeconds(0)
+      dateObject.setUTCMilliseconds(0)
+
+      svalue = dateObject.toISOString()
+    }
+    setEndDate(svalue)
+  }
+  const handleSevkDatePicker = (e, key) => {
+    const inputDateString = e.target.value
+    let svalue = null
+
+    if (inputDateString.length > 0) {
+      const dateObject = new Date(inputDateString)
+
+      dateObject.setUTCHours(21)
+      dateObject.setUTCMinutes(0)
+      dateObject.setUTCSeconds(0)
+      dateObject.setUTCMilliseconds(0)
+
+      svalue = dateObject.toISOString()
+    }
+    setSevkDate(svalue)
   }
 
   const closeDelHandler = () => {
@@ -130,7 +183,7 @@ const ProducedBoxes = ({ data }) => {
             onPress={async () => {
               await axios.delete(
                 apiUrl(
-                  `/DeleteProcessOrder?processOrderId=${deletableProducedBoxID}`
+                  `/DeleteBoxProduction?boxProductionId=${deletableProducedBoxID}`
                 ),
                 {
                   headers: { Authorization: 'Bearer ' + token }
@@ -167,7 +220,17 @@ const ProducedBoxes = ({ data }) => {
               })
               return acc
             }, [])}
-            onChange={handleChange}
+            onChange={(e) => {
+              const { textContent } = e.target
+
+              if (textContent.length > 0) {
+                let { BoxId } = data.find((b) => b.BoxName === textContent)
+
+                setSelectedBoxID(BoxId)
+              } else {
+                setSelectedBoxID(null)
+              }
+            }}
             color="purple"
             renderInput={(params) => (
               <TextField
@@ -184,7 +247,7 @@ const ProducedBoxes = ({ data }) => {
             fullWidth
             label="Başlangıç Tarihi"
             type="date"
-            onChange={(e) => handleDatePicker(e, 'SelectionStartDate')}
+            onChange={handleStartDatePicker}
           />
           <Input
             color="secondary"
@@ -193,7 +256,7 @@ const ProducedBoxes = ({ data }) => {
             fullWidth
             label="Bitiş Tarihi"
             type="date"
-            onChange={(e) => handleDatePicker(e, 'SelectionEndDate')}
+            onChange={handleEndDatePicker}
           />
           <Input
             color="secondary"
@@ -202,7 +265,7 @@ const ProducedBoxes = ({ data }) => {
             fullWidth
             label="Sevk Tarihi"
             type="date"
-            onChange={(e) => handleDatePicker(e, 'LastSurveyDate')}
+            onChange={handleSevkDatePicker}
           />
           <div className="grid grid-cols-2 gap-4 items-center justify-center">
             <Input
@@ -219,7 +282,15 @@ const ProducedBoxes = ({ data }) => {
             />
             <div className="flex flex-col items-center justify-center">
               <Text className="text-sm text-[#7408a6]">Kutu Durumu</Text>
-              <Checkbox color="secondary">Aktif</Checkbox>
+              <Checkbox
+                color="secondary"
+                onChange={(isChecked) => {
+                  setActive(isChecked)
+                }}
+                checked={active}
+              >
+                Aktif
+              </Checkbox>
             </div>
           </div>
         </Modal.Body>
@@ -229,19 +300,7 @@ const ProducedBoxes = ({ data }) => {
             flat
             className="w-full"
             color="secondary"
-            onPress={async () => {
-              await axios.delete(
-                apiUrl(
-                  `/DeleteProcessOrder?processOrderId=${deletableProducedBoxID}`
-                ),
-                {
-                  headers: { Authorization: 'Bearer ' + token }
-                }
-              )
-
-              toast.success('İş Emri başarıyla silindi!')
-              window.location.reload()
-            }}
+            onClick={handleBoxSubmit}
           >
             KUTU EKLE
           </Button>
@@ -256,15 +315,15 @@ const ProducedBoxes = ({ data }) => {
               <Image
                 src="/images/logobutton.svg"
                 alt="logo"
-                width={30}
-                height={30}
+                width={20}
+                height={20}
               />
             }
             color="secondary"
             flat
             onClick={() => setProduceVisible(true)}
           >
-            Kutu Üret
+            DNSN Kutu Üret
           </Button>
         }
       >
@@ -336,6 +395,7 @@ const ProducedBoxes = ({ data }) => {
                           className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
                           onClick={() => {
                             setDelVisible(true)
+                            setDeletableProducedBoxID(returned?.BoxProductionId)
                           }}
                         />
                       </Tooltip>
