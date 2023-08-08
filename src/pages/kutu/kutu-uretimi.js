@@ -23,6 +23,19 @@ import Image from 'next/image'
 import axios from 'axios'
 import { hideSidebar } from '@/components/modals/helpers'
 import { nanoid } from 'nanoid'
+import { formatDate as REFORMAT_DATE_FOR_PAYLOAD } from '@/components/layout/new-box'
+
+const UI = {
+  add: {
+    title: 'Yeni Kutu Üret',
+    button: 'Kutu Ekle'
+  },
+  edit: {
+    title: 'Kutuyu Düzenleme',
+    button: 'Değişiklikleri Kaydet'
+  },
+  empty: { title: '', button: '' }
+}
 
 export const formatDate = (dateTimeString) => {
   const date = new Date(dateTimeString)
@@ -37,16 +50,22 @@ const ProducedBoxes = ({ data }) => {
   const t = 'Kutu Üretimi'
   const pageTitle = title(t)
   const [token] = findAuthToken()
+  const [type, setType] = useState(null)
   const [boxProdData, setBoxProdData] = useState([])
   const [delVisible, setDelVisible] = useState(false)
   const [produceVisible, setProduceVisible] = useState(false)
   const [deletableProducedBoxID, setDeletableProducedBoxID] = useState(null)
   const [selectedBoxID, setSelectedBoxID] = useState(null)
   const [quantity, setQuantity] = useState(null)
-  const [active, setActive] = useState(false)
+  const [active, setActive] = useState(0)
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [sevkDate, setSevkDate] = useState('')
+  const [productionDate, setProductionDate] = useState(null)
+  const [boxName, setBoxName] = useState(null)
+  const [boxProdId, setBoxProdId] = useState(null)
+
+  const modalUI = UI[type === null ? 'empty' : type]
 
   const boxPayload = {
     __KEY__: nanoid(),
@@ -55,21 +74,37 @@ const ProducedBoxes = ({ data }) => {
     SelectionStartDate: startDate,
     SelectionEndDate: endDate,
     ShipmentDate: sevkDate,
-    IsActive: active ? 1 : 0
+    IsActive: active ? 1 : 0,
+    ProductionDate: productionDate,
+    BoxName: boxName,
+    BoxProductionId: boxProdId
   }
 
   const handleBoxSubmit = async () => {
+    const postWay = {
+      add: 'InsertBoxProduction',
+      edit: 'UpdateBoxProduction'
+    }
+
+    if (type === 'add') {
+      delete boxPayload.ProductionDate
+      delete boxPayload.BoxName
+      delete boxPayload.BoxProductionId
+    }
+
+    if (type === 'edit') {
+      delete boxPayload.__KEY__
+    }
+
     try {
-      await axios.post(apiUrl(`/InsertBoxProduction`), boxPayload, {
+      await axios.post(apiUrl(postWay[type]), boxPayload, {
         headers: { Authorization: 'Bearer ' + token }
       })
 
-      toast.success('DNSN Kutu başarıyla üretildi!')
+      toast.success('İşlem başarılı!')
       window.location.reload()
     } catch (e) {
-      toast.error(
-        'Bir sorunla karşılaştık, ne sen sör ne ben söylim. Ama konsola bakabilirizc'
-      )
+      toast.error('Bir sorunla karşılaştık.')
       console.error('Error details: ', e)
     }
   }
@@ -82,7 +117,7 @@ const ProducedBoxes = ({ data }) => {
     hideSidebar(produceVisible)
   }, [produceVisible])
 
-  const handleStartDatePicker = (e, key) => {
+  const handleDatePicker = (e, set) => {
     const inputDateString = e.target.value
     let svalue = null
 
@@ -96,39 +131,8 @@ const ProducedBoxes = ({ data }) => {
 
       svalue = dateObject.toISOString()
     }
-    setStartDate(svalue)
-  }
-  const handleEndDatePicker = (e, key) => {
-    const inputDateString = e.target.value
-    let svalue = null
 
-    if (inputDateString.length > 0) {
-      const dateObject = new Date(inputDateString)
-
-      dateObject.setUTCHours(21)
-      dateObject.setUTCMinutes(0)
-      dateObject.setUTCSeconds(0)
-      dateObject.setUTCMilliseconds(0)
-
-      svalue = dateObject.toISOString()
-    }
-    setEndDate(svalue)
-  }
-  const handleSevkDatePicker = (e, key) => {
-    const inputDateString = e.target.value
-    let svalue = null
-
-    if (inputDateString.length > 0) {
-      const dateObject = new Date(inputDateString)
-
-      dateObject.setUTCHours(21)
-      dateObject.setUTCMinutes(0)
-      dateObject.setUTCSeconds(0)
-      dateObject.setUTCMilliseconds(0)
-
-      svalue = dateObject.toISOString()
-    }
-    setSevkDate(svalue)
+    set(svalue)
   }
 
   const closeDelHandler = () => {
@@ -136,6 +140,13 @@ const ProducedBoxes = ({ data }) => {
   }
   const closeProduceHandler = () => {
     setProduceVisible(false)
+    setType(null)
+    setQuantity(null)
+    setActive(0)
+    setSevkDate(null)
+    setStartDate(null)
+    setEndDate(null)
+    setSelectedBoxID(null)
   }
 
   useEffect(() => {
@@ -160,13 +171,7 @@ const ProducedBoxes = ({ data }) => {
         <title>{pageTitle}</title>
       </Head>
 
-      <Modal
-        closeButton
-        blur
-        aria-labelledby="modal-title"
-        open={delVisible}
-        onClose={closeDelHandler}
-      >
+      <Modal closeButton blur open={delVisible} onClose={closeDelHandler}>
         <Modal.Body className="flex items-center justify-center">
           <Text id="modal-title" size={18}>
             Silmek istediğinize emin misiniz?
@@ -202,12 +207,11 @@ const ProducedBoxes = ({ data }) => {
       <Modal
         closeButton
         blur
-        aria-labelledby="modal-title"
         open={produceVisible}
         onClose={closeProduceHandler}
       >
         <Modal.Header>
-          <h4 className="text-[#7408a6]">Yeni Kutu Üret</h4>
+          <h4 className="text-[#7408a6]">{modalUI.title}</h4>
         </Modal.Header>
         <Modal.Body className="flex items-center justify-center overflow-hidden">
           <Autocomplete
@@ -220,13 +224,20 @@ const ProducedBoxes = ({ data }) => {
               })
               return acc
             }, [])}
+            defaultValue={
+              boxProdData?.find((box) => box?.BoxId === boxPayload?.BoxId)
+                ?.BoxName ?? ''
+            }
             onChange={(e) => {
               const { textContent } = e.target
 
               if (textContent.length > 0) {
-                let { BoxId } = data.find((b) => b.BoxName === textContent)
+                let { BoxId, BoxName } = data.find(
+                  (b) => b.BoxName === textContent
+                )
 
                 setSelectedBoxID(BoxId)
+                setBoxName(BoxName)
               } else {
                 setSelectedBoxID(null)
               }
@@ -247,7 +258,8 @@ const ProducedBoxes = ({ data }) => {
             fullWidth
             label="Başlangıç Tarihi"
             type="date"
-            onChange={handleStartDatePicker}
+            initialValue={REFORMAT_DATE_FOR_PAYLOAD(startDate)}
+            onChange={(e) => handleDatePicker(e, setStartDate)}
           />
           <Input
             color="secondary"
@@ -256,7 +268,8 @@ const ProducedBoxes = ({ data }) => {
             fullWidth
             label="Bitiş Tarihi"
             type="date"
-            onChange={handleEndDatePicker}
+            initialValue={REFORMAT_DATE_FOR_PAYLOAD(endDate)}
+            onChange={(e) => handleDatePicker(e, setEndDate)}
           />
           <Input
             color="secondary"
@@ -265,7 +278,8 @@ const ProducedBoxes = ({ data }) => {
             fullWidth
             label="Sevk Tarihi"
             type="date"
-            onChange={handleSevkDatePicker}
+            initialValue={REFORMAT_DATE_FOR_PAYLOAD(sevkDate)}
+            onChange={(e) => handleDatePicker(e, setSevkDate)}
           />
           <div className="grid grid-cols-2 gap-4 items-center justify-center">
             <Input
@@ -276,18 +290,15 @@ const ProducedBoxes = ({ data }) => {
               fullWidth
               bordered
               label="Adet"
-              onChange={(e) => {
-                setQuantity(e.target.value)
-              }}
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
             />
             <div className="flex flex-col items-center justify-center">
               <Text className="text-sm text-[#7408a6]">Kutu Durumu</Text>
               <Checkbox
                 color="secondary"
-                onChange={(isChecked) => {
-                  setActive(isChecked)
-                }}
-                checked={active}
+                onChange={(isChecked) => setActive(isChecked ? 1 : 0)}
+                defaultSelected={active === 1}
               >
                 Aktif
               </Checkbox>
@@ -302,7 +313,7 @@ const ProducedBoxes = ({ data }) => {
             color="secondary"
             onClick={handleBoxSubmit}
           >
-            KUTU EKLE
+            {modalUI.button}
           </Button>
         </Modal.Footer>
       </Modal>
@@ -321,7 +332,10 @@ const ProducedBoxes = ({ data }) => {
             }
             color="secondary"
             flat
-            onClick={() => setProduceVisible(true)}
+            onClick={() => {
+              setType('add')
+              setProduceVisible(true)
+            }}
           >
             DNSN Kutu Üret
           </Button>
@@ -387,7 +401,27 @@ const ProducedBoxes = ({ data }) => {
                       <Tooltip content="Düzenle" color="primary">
                         <FiEdit2
                           className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                          onClick={() => setProduceVisible(true)}
+                          onClick={() => {
+                            console.log(returned)
+                            setType('edit')
+
+                            setSelectedBoxID(returned?.BoxId)
+                            setStartDate(returned?.SelectionStartDate)
+                            setEndDate(returned?.SelectionEndDate)
+                            setSevkDate(returned?.ShipmentDate)
+                            setQuantity(returned?.Quantity)
+                            setActive(returned?.IsActive ? 1 : 0)
+                            setProductionDate(returned?.ProductionDate)
+                            setBoxProdId(returned?.BoxProductionId)
+
+                            const findBoxName =
+                              boxProdData?.find(
+                                (box) => box?.BoxId === returned?.BoxId
+                              )?.BoxName ?? ''
+
+                            setBoxName(findBoxName)
+                            setProduceVisible(true)
+                          }}
                         />
                       </Tooltip>
                       <Tooltip content="Sil" color="error">
