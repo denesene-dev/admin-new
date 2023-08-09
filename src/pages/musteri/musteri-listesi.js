@@ -16,7 +16,7 @@ import { FaUserPlus } from 'react-icons/fa'
 import { MdOutlineDelete } from 'react-icons/md'
 import { FiEdit2 } from 'react-icons/fi'
 import { TbUserSearch } from 'react-icons/tb'
-import { useState } from 'react'
+import { useState, useEffect, useLayoutEffect } from 'react'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 
@@ -72,14 +72,14 @@ const CustomerList = ({ data }) => {
         title={t}
         endContent={
           <>
-            <div>
+            {/* <div>
               <Input
                 underlined
                 contentLeft={<TbUserSearch className="text-[#7408a6]" />}
                 placeholder="Müşteri Arayın"
                 type="search"
               />
-            </div>
+            </div> */}
 
             <Button
               icon={<FaUserPlus size={20} fill="currentColor" />}

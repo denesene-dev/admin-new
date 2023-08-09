@@ -235,7 +235,7 @@ export const sidebarItems = [
       },
       {
         name: 'Fiziksel Kutular',
-        to: '/info'
+        to: '/operasyon/fiziksel-kutu'
       },
       {
         name: 'Tedarikçiler',

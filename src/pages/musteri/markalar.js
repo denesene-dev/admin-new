@@ -4,14 +4,32 @@ import { Button, Input, Table, Tooltip, Modal, Text } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import { getServerSideData } from '@/utils/serverSideData'
 import { apiUrl, findAuthToken, title } from '@/utils'
-import { BiMessageSquareAdd } from 'react-icons/bi'
+import { BiMessageSquareAdd, BiSave } from 'react-icons/bi'
+import { BsPatchPlusFill } from 'react-icons/bs'
 import { MdOutlineDelete } from 'react-icons/md'
 import { FiEdit2 } from 'react-icons/fi'
-import { TbBrandComedyCentral } from 'react-icons/tb'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useLayoutEffect } from 'react'
 import { Autocomplete, TextField } from '@mui/material'
 import axios from 'axios'
 import { toast } from 'react-toastify'
+import { hideSidebar } from '@/components/modals/helpers'
+
+const UI = {
+  add: {
+    title: 'Marka Ekle',
+    button: {
+      icon: BsPatchPlusFill,
+      text: 'Ekle'
+    }
+  },
+  edit: {
+    title: 'Markayı Düzenle',
+    button: {
+      icon: BiSave,
+      text: 'Değişiklikleri Kaydet'
+    }
+  }
+}
 
 const BrandList = ({ data }) => {
   const t = 'Markalar'
@@ -24,6 +42,14 @@ const BrandList = ({ data }) => {
 
   const [visible, setVisible] = useState(false)
   const [delVisible, setDelVisible] = useState(false)
+  const [type, setType] = useState('add')
+
+  const ui = UI[type]
+
+  useLayoutEffect(() => {
+    hideSidebar(visible)
+  }, [visible])
+
   const handleFileChange = (event) => {
     const file = event.target.files[0]
 
@@ -50,23 +76,36 @@ const BrandList = ({ data }) => {
     Name: brandName,
     BrandPhoto: null
   }
+
   const handleBrandSubmit = async () => {
     try {
-      await axios.post(apiUrl(`Brand/`), payload, {
+      const { data } = await axios.post(apiUrl(`Brand/`), payload, {
         headers: { Authorization: 'Bearer ' + token }
       })
+
+      const brandId = data?.Id
+
+      if (binaryData && typeof brandId !== 'undefined') {
+        await axios.post(apiUrl(`UploadBrandPhoto?id=${brandId}`), binaryData, {
+          headers: { Authorization: 'Bearer ' + token }
+        })
+      }
 
       toast.success('Değişiklikleriniz başarıyla kaydedildi')
       window.location.reload()
     } catch (e) {
       toast.error(
-        'Bir sorunla karşılaştık, ne sen sör ne ben söylim. Ama konsola bakabilirizc'
+        'Bir sorunla karşılaştık, ne sen sör ne ben söylim. Ama konsola bakabiliriz!'
       )
       console.error('Error details: ', e)
     }
   }
 
   const closeHandler = () => {
+    setCustomerID(null)
+    setBrandName(null)
+    setBinaryData(null)
+    setPreview(null)
     setVisible(false)
   }
   const closeDelHandler = () => {
@@ -111,7 +150,7 @@ const BrandList = ({ data }) => {
         title={t}
         endContent={
           <>
-            <div>
+            {/* <div>
               <Input
                 underlined
                 contentLeft={
@@ -120,13 +159,16 @@ const BrandList = ({ data }) => {
                 placeholder="Marka Arayın"
                 type="search"
               />
-            </div>
+            </div> */}
 
             <Button
               icon={<BiMessageSquareAdd size={20} fill="currentColor" />}
               color="secondary"
               flat
-              onClick={() => setVisible(true)}
+              onClick={() => {
+                setType('add')
+                setVisible(true)
+              }}
             >
               Marka Ekle
             </Button>
@@ -166,14 +208,10 @@ const BrandList = ({ data }) => {
             </Button>
           </Modal.Footer>
         </Modal>
-        <Modal
-          closeButton
-          blur
-          aria-labelledby="modal-title"
-          open={visible}
-          onClose={closeHandler}
-        >
-          <Modal.Header></Modal.Header>
+        <Modal onClose={closeHandler} open={visible} closeButton blur>
+          <Modal.Header>
+            <h4 className="text-[#7408a6]">{ui.title}</h4>
+          </Modal.Header>
           <Modal.Body>
             <Autocomplete
               fullWidth
@@ -192,17 +230,22 @@ const BrandList = ({ data }) => {
                   setCustomerID(null)
                 }
               }}
+              defaultValue={
+                customers.find((i) => i.value === customerID)?.label ?? ''
+              }
               color="purple"
               renderInput={(params) => (
-                <TextField {...params} label={'Müşteri'} />
+                <TextField {...params} label={'Müşteri'} color="secondary" />
               )}
             />
             <Input
               bordered
               placeholder="Marka Adı"
               color="secondary"
+              value={brandName}
               onChange={(e) => setBrandName(e.target.value)}
             />
+            <Text className="text-[#7408a6]">Marka Resmi (Opsiyonel)</Text>
             <div
               className="flex justify-between w-full"
               style={{
@@ -222,8 +265,12 @@ const BrandList = ({ data }) => {
                 </div>
               )}
             </div>
-            <Button color="secondary" onClick={handleBrandSubmit}>
-              KAYDET
+            <Button
+              color="secondary"
+              onClick={handleBrandSubmit}
+              icon={<ui.button.icon size={20} />}
+            >
+              {ui.button.text}
             </Button>
           </Modal.Body>
           <Modal.Footer></Modal.Footer>
@@ -257,6 +304,12 @@ const BrandList = ({ data }) => {
                       <Tooltip content="Düzenle" color="primary">
                         <FiEdit2
                           className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                          onClick={() => {
+                            setCustomerID(brand?.CustomerId)
+                            setBrandName(brand?.Name)
+                            setType('edit')
+                            setVisible(true)
+                          }}
                         />
                       </Tooltip>
                       <Tooltip content="Sil" color="error">
@@ -281,7 +334,26 @@ const BrandList = ({ data }) => {
 }
 
 export const getServerSideProps = async () => {
-  return await getServerSideData('GetBrandsWithCustomer')
+  const ssrData = await getServerSideData('GetBrandsWithCustomer')
+  const data = ssrData.props?.data
+  const { data: brands } = await axios.get(apiUrl('Brand'))
+
+  const _prop = data.reduce((acc, val) => {
+    const findById = brands?.find((i) => i?.Id === val?.Id)
+    const brandPhoto = findById?.BrandPhoto
+
+    if (typeof brandPhoto !== 'undefined') {
+      acc.push({ ...val, BrandPhoto: brandPhoto })
+    }
+
+    return acc
+  }, [])
+
+  return {
+    props: {
+      data: _prop
+    }
+  }
 }
 
 export default BrandList

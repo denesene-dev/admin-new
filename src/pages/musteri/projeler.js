@@ -164,14 +164,14 @@ const Projects = ({ data }) => {
         title={t}
         endContent={
           <>
-            <div>
+            {/* <div>
               <Input
                 underlined
                 contentLeft={<MdQueryStats className="text-[#7408a6]" />}
                 placeholder="Proje Arayın"
                 type="search"
               />
-            </div>
+            </div> */}
 
             <Button
               icon={<BiStats size={20} fill="currentColor" />}
