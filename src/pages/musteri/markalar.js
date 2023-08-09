@@ -70,6 +70,8 @@ const BrandList = ({ data }) => {
   const [binaryData, setBinaryData] = useState(null)
   const [preview, setPreview] = useState(null)
 
+  const [extra, setExtra] = useState(null)
+
   const payload = {
     Id: null,
     CustomerId: customerID,
@@ -78,10 +80,18 @@ const BrandList = ({ data }) => {
   }
 
   const handleBrandSubmit = async () => {
+    if (extra !== null) {
+      payload.Id = extra.id
+      payload.BrandPhoto = extra.photo
+    }
     try {
-      const { data } = await axios.post(apiUrl(`Brand/`), payload, {
-        headers: { Authorization: 'Bearer ' + token }
-      })
+      const { data } = await axios[extra !== null ? 'put' : 'post'](
+        apiUrl(`Brand/${extra?.id ?? ''}`),
+        payload,
+        {
+          headers: { Authorization: 'Bearer ' + token }
+        }
+      )
 
       const brandId = data?.Id
 
@@ -106,6 +116,7 @@ const BrandList = ({ data }) => {
     setBrandName(null)
     setBinaryData(null)
     setPreview(null)
+    setExtra(null)
     setVisible(false)
   }
   const closeDelHandler = () => {
@@ -307,6 +318,10 @@ const BrandList = ({ data }) => {
                           onClick={() => {
                             setCustomerID(brand?.CustomerId)
                             setBrandName(brand?.Name)
+                            setExtra({
+                              photo: brand?.BrandPhoto,
+                              id: brand?.Id
+                            })
                             setType('edit')
                             setVisible(true)
                           }}
