@@ -196,7 +196,7 @@ const modal = ({ state, setState, item, modalType = 'add' }) => {
               onChange={(e) => setOptionPopUpText(e.target.value)}
             />
           </div>
-          <h4 className="py-2 text-[#7408a6] text-semibold text-lg">
+          <h4 className="py-2 text-[#7408a6] font-semibold text-lg">
             Alt Soru Seçenekleri
           </h4>
           <div className="grid grid-cols-2 gap-6 pb-6">

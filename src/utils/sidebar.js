@@ -178,6 +178,10 @@ export const sidebarItems = [
         to: '/kutu/kutu-uretimi'
       },
       {
+        name: 'Fiziksel Kutular',
+        to: '/kutu/fiziksel-kutu'
+      },
+      {
         name: 'Kutu Sevk Takip',
         to: '/kutueslestirme'
       },
@@ -231,11 +235,7 @@ export const sidebarItems = [
     links: [
       {
         name: 'Stok İşlemleri',
-        to: '/info'
-      },
-      {
-        name: 'Fiziksel Kutular',
-        to: '/operasyon/fiziksel-kutu'
+        to: '/operasyon/stok-islemleri'
       },
       {
         name: 'Tedarikçiler',

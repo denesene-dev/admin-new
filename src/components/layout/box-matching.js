@@ -457,7 +457,7 @@ export default function BoxMatcing({ boxId, type }) {
               {matches?.BoxMatchingDetails?.length > 0 ? (
                 <MatcingDetails matches={matches} />
               ) : (
-                <p className="py-2 px-5 text-semibold tracking-tighter">
+                <p className="py-2 px-5 font-semibold tracking-tighter">
                   Herhangi bir detay bulunamadı..
                 </p>
               )}

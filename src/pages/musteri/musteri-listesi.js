@@ -22,6 +22,10 @@ import {
 } from '@mui/material'
 import { TabPanel } from '@/components/modals/boxdef'
 import { useEffect } from 'react'
+import LokasyonBilgileri from '@/components/layout/lokasyon-bilgiler'
+import CalisanBilgileri from '@/components/layout/calisan-bilgileri'
+import CustomerProducts from '@/components/layout/customer-products'
+import StockCards from '@/components/layout/stock-cards'
 
 const CustomerList = ({ data, cities }) => {
   const t = 'Müşteri Listesi'
@@ -96,8 +100,8 @@ const CustomerList = ({ data, cities }) => {
     }
   }, [city])
 
-  const closeHandler = () => {
-    setVisible(false)
+  const clearStates = () => {
+    setValue(0)
     setActive(false)
     setNote('')
     setInfoMail('')
@@ -115,6 +119,11 @@ const CustomerList = ({ data, cities }) => {
     setCity(null)
     setTown(null)
     setCustomerId(null)
+  }
+
+  const closeHandler = () => {
+    clearStates()
+    setVisible(false)
   }
 
   const handleSubmit = async (evt) => {
@@ -192,6 +201,8 @@ const CustomerList = ({ data, cities }) => {
 
       if (type === 'add') {
         setTableData((prevData) => [...prevData, formResult])
+        setCustomerId(formResult?.CustomerId)
+        setType('edit')
         toast.success('Yeni Müşteri Başarıyla Eklendi!')
       }
 
@@ -202,8 +213,6 @@ const CustomerList = ({ data, cities }) => {
         })
         toast.success('Müşteri bilgileri başarıyla değiştirildi!')
       }
-
-      closeHandler()
     } catch (e) {
       console.error(e)
       toast.error('Müşteri eklenemedi!')
@@ -248,7 +257,13 @@ const CustomerList = ({ data, cities }) => {
           </Button>
         </Modal.Footer>
       </Modal>
-      <Modal width="80%" closeButton open={visible} onClose={closeHandler}>
+      <Modal
+        width="80%"
+        closeButton
+        open={visible}
+        onClose={closeHandler}
+        preventClose
+      >
         <Modal.Header>
           <Text
             b
@@ -265,8 +280,13 @@ const CustomerList = ({ data, cities }) => {
             indicatorColor="secondary"
             value={value}
             onChange={(_, v) => setValue(v)}
+            centered
           >
             <Tab label="Genel Bilgiler" />
+            <Tab label="Lokasyon Bilgileri" disabled={customerId === null} />
+            <Tab label="Çalışan Bilgileri" disabled={customerId === null} />
+            <Tab label="Marka/Ürün Bilgileri" disabled={customerId === null} />
+            <Tab label="Stok Kartları" disabled={customerId === null} />
           </Tabs>
           <TabPanel value={value} index={0}>
             <form onSubmit={handleSubmit}>
@@ -423,6 +443,18 @@ const CustomerList = ({ data, cities }) => {
                 KAYDET
               </Button>
             </form>
+          </TabPanel>
+          <TabPanel value={value} index={1}>
+            <LokasyonBilgileri customerId={customerId} cities={cities} />
+          </TabPanel>
+          <TabPanel value={value} index={2}>
+            <CalisanBilgileri customerId={customerId} />
+          </TabPanel>
+          <TabPanel value={value} index={3}>
+            <CustomerProducts customerId={customerId} />
+          </TabPanel>
+          <TabPanel value={value} index={4}>
+            <StockCards customerId={customerId} />
           </TabPanel>
         </Modal.Body>
       </Modal>

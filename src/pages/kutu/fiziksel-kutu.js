@@ -32,17 +32,6 @@ const PhysicalBoxes = ({ data }) => {
           Authorization: 'Bearer ' + token
         }
       })
-
-      setCustomers(
-        desi?.reduce((acc, { CustomerName, CustomerId }) => {
-          acc.push({
-            label: CustomerName,
-            value: CustomerId
-          })
-
-          return acc
-        }, [])
-      )
     } catch (e) {
       // handle error
       toast.error('Fetch atılamadı')
