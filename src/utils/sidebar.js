@@ -207,7 +207,7 @@ export const sidebarItems = [
     links: [
       {
         name: 'Puan Yönetimi',
-        to: '/settings'
+        to: '/uye-yonetimi/puan-yonetimi'
       },
       {
         name: 'Anket Yorum Takip',
