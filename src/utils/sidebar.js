@@ -239,7 +239,7 @@ export const sidebarItems = [
       },
       {
         name: 'Tedarikçiler',
-        to: '/info'
+        to: '/operasyon/tedarikciler'
       },
       {
         name: 'Ürün Alım Emirleri',

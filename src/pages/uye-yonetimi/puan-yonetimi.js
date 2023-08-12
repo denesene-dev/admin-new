@@ -5,7 +5,7 @@ import { apiUrl, findAuthToken } from '@/utils'
 import { toast } from 'react-toastify'
 import axios from 'axios'
 import s from '@/styles/table.module.css'
-import { FiEdit2 } from 'react-icons/fi'
+import { FiSave, FiEdit2 } from 'react-icons/fi'
 import {
   Table,
   Tooltip,
@@ -203,9 +203,9 @@ const ScoreManagement = () => {
       </Head>
       <Modal closeButton width="75%" open={visible} onClose={closeHandler}>
         <Modal.Header>
-          <Text size={18}>
+          <Text color="secondary" size={18}>
             Puan Tipini{' '}
-            <Text b size={18}>
+            <Text b color="secondary" size={18}>
               Düzenleme
             </Text>
           </Text>
@@ -233,12 +233,16 @@ const ScoreManagement = () => {
             <div className="grid grid-cols-2 gap-4 mt-6">
               <div className="flex flex-col gap-4">
                 <Input
+                  bordered
+                  color="secondary"
                   placeholder="Puan Tipi Açıklaması"
                   size="lg"
                   value={scoreTypeDesc}
                   onChange={(e) => setScoreTypeDesc(e.target.value)}
                 />
                 <Input
+                  bordered
+                  color="secondary"
                   placeholder="Puan Tipi Raporu"
                   size="lg"
                   value={scoreTypeReportDesc}
@@ -246,6 +250,8 @@ const ScoreManagement = () => {
                 />
                 <div className="grid grid-cols-2 gap-4">
                   <Input
+                    bordered
+                    color="secondary"
                     placeholder="Negatif Puan Tipi Raporu"
                     size="lg"
                     value={negativeScoreTypeReportDesc}
@@ -254,6 +260,8 @@ const ScoreManagement = () => {
                     }
                   />
                   <Input
+                    bordered
+                    color="secondary"
                     placeholder="Puan"
                     size="lg"
                     value={defaultScore}
@@ -262,12 +270,16 @@ const ScoreManagement = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <Input
+                    bordered
+                    color="secondary"
                     placeholder="Puan Tamamlama Yönergesi"
                     size="lg"
                     value={scoreCompletionLinkText}
                     onChange={(e) => setScoreCompletionLinkText(e.target.value)}
                   />
                   <Input
+                    bordered
+                    color="secondary"
                     placeholder="Puan Tamamlama Linki"
                     size="lg"
                     value={scoreCompletionLink}
@@ -275,15 +287,18 @@ const ScoreManagement = () => {
                   />
                 </div>
                 <Input
+                  bordered
+                  color="secondary"
                   placeholder="Neden Puanınız Eksik"
                   size="lg"
                   value={poorScoreReportDesc}
                   onChange={(e) => setPoorScoreReportDesc(e.target.value)}
                 />
                 <Input
+                  bordered
+                  color="secondary"
                   placeholder="Sıra No"
                   size="lg"
-                  color="secondary"
                   value={orderNo}
                   onChange={(e) => setOrderNo(e.target.value)}
                 />
@@ -326,11 +341,12 @@ const ScoreManagement = () => {
             </div>
             <Button
               type="submit"
-              className="w-full mt-8"
+              className="w-full mt-8 mb-4"
               color="secondary"
               size="lg"
-              bordered
+              flat
             >
+              <FiSave className="mr-2" size={24} />
               KAYDET
             </Button>
           </form>
@@ -348,9 +364,9 @@ const ScoreManagement = () => {
             color="secondary"
           >
             <Table.Header>
-              <Table.Column align="center">Puan Tipi Açıklaması</Table.Column>
+              <Table.Column>Puan Tipi Açıklaması</Table.Column>
+              <Table.Column>Puan Tipi Raporu</Table.Column>
               <Table.Column align="center">Puan Grubu</Table.Column>
-              <Table.Column align="center">Puan Tipi Raporu</Table.Column>
               <Table.Column align="center">Puan</Table.Column>
               <Table.Column align="center">Sıra</Table.Column>
               <Table.Column align="center">Durum</Table.Column>
@@ -360,18 +376,16 @@ const ScoreManagement = () => {
               {scoreTypes.map((type, idx) => (
                 <Table.Row key={idx}>
                   <Table.Cell>
-                    <div className="text-center font-semibold">
-                      {type?.ScoreTypeDesc}
+                    <div className="font-semibold">{type?.ScoreTypeDesc}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="font-semibold">
+                      {type?.ScoreTypeReportDesc}
                     </div>
                   </Table.Cell>
                   <Table.Cell>
                     <div className="text-center font-semibold">
                       {type?.ScoreGroupDesc}
-                    </div>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <div className="text-center font-semibold">
-                      {type?.ScoreTypeReportDesc}
                     </div>
                   </Table.Cell>
                   <Table.Cell>
