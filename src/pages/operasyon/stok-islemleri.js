@@ -1,7 +1,14 @@
 import Head from 'next/head'
 import Container from '@/components/layout/content'
-import { Button, Table, Tooltip, Modal, Text, Input } from '@nextui-org/react'
-import Image from 'next/image'
+import {
+  Button,
+  Table,
+  Tooltip,
+  Modal,
+  Text,
+  Input,
+  Textarea
+} from '@nextui-org/react'
 import { getServerSideData } from '@/utils/serverSideData'
 import { apiUrl, findAuthToken, title } from '@/utils'
 import s from '@/styles/table.module.css'
@@ -26,26 +33,105 @@ export const formatDate = (dateTimeString) => {
 
 const Stock = ({ data }) => {
   const t = 'Stok İşlemleri'
+
   const pageTitle = title(t)
   const [delVisible, setDelVisible] = useState(false)
   const [addVisible, setAddVisible] = useState(false)
   const [stockDate, setStockDate] = useState('')
   const [fromTos, setFromTos] = useState([])
+  const [actorTos, setActorTos] = useState([])
+  const [actorTosAct, setActorTosAct] = useState([])
+  const [fromTosActs, setFromTosActs] = useState([])
   const [deletableStockHeadID, setDeletableStockHeadID] = useState(null)
   const [selectedStockID, setSelectedStockID] = useState(null)
+  const [selectedActorID, setSelectedActorID] = useState(null)
+  const [selectedActorActID, setSelectedActorActID] = useState(null)
+  const [selectedStockActorID, setSelectedStockActorID] = useState(null)
   const [token] = findAuthToken()
-  const closeDelHandler = () => {
+
+  const closeHandler = () => {
     setDelVisible(false)
-  }
-  const closeAddHandler = () => {
     setAddVisible(false)
   }
+
   useLayoutEffect(() => {
     hideSidebar(delVisible)
   }, [delVisible])
+
   useLayoutEffect(() => {
     hideSidebar(addVisible)
   }, [addVisible])
+
+  useEffect(() => {
+    if (selectedStockID !== null) {
+      const getActors = async () => {
+        try {
+          const { data: actorTos } = await axios.get(
+            apiUrl(`GetToActorTypes?fromTypeId=${selectedStockID}`),
+            {
+              headers: {
+                Authorization: 'Bearer ' + token
+              }
+            }
+          )
+          setActorTos(actorTos)
+        } catch (e) {
+          // handle error
+          toast.error('Fetch atılamadı')
+          console.error(e)
+        }
+      }
+
+      const getFromTosActs = async () => {
+        try {
+          const { data: fromTosActs } = await axios.get(
+            apiUrl(`GetFromToActors?fromToTypeId=${selectedStockID}`),
+            {
+              headers: {
+                Authorization: 'Bearer ' + token
+              }
+            }
+          )
+          setFromTosActs(fromTosActs)
+        } catch (e) {
+          // handle error
+          toast.error('Fetch atılamadı')
+          console.error(e)
+        }
+      }
+
+      getActors()
+      getFromTosActs()
+    } else {
+      setFromTosActs([])
+      setActorTos([])
+    }
+  }, [selectedStockID])
+
+  useEffect(() => {
+    if (selectedActorID !== null) {
+      const getActorAct = async () => {
+        try {
+          const { data: actorTosAct } = await axios.get(
+            apiUrl(`GetFromToActors?fromToTypeId=${selectedActorID}`),
+            {
+              headers: {
+                Authorization: 'Bearer ' + token
+              }
+            }
+          )
+          setActorTosAct(actorTosAct)
+        } catch (e) {
+          // handle error
+          toast.error('Fetch atılamadı')
+          console.error(e)
+        }
+      }
+      getActorAct()
+    } else {
+      setActorTosAct([])
+    }
+  }, [selectedActorID])
 
   const fetchData = async () => {
     try {
@@ -74,6 +160,30 @@ const Stock = ({ data }) => {
     return acc
   }, [])
 
+  const options2 = actorTos?.reduce((acc, val) => {
+    acc.push({
+      label: val?.FromToTypeName,
+      value: val?.ToTypeId
+    })
+    return acc
+  }, [])
+
+  const options3 = fromTosActs?.reduce((acc, val) => {
+    acc.push({
+      label: val?.ActorName,
+      value: val?.ActorId
+    })
+    return acc
+  }, [])
+
+  const options4 = actorTosAct?.reduce((acc, val) => {
+    acc.push({
+      label: val?.ActorName,
+      value: val?.ActorId
+    })
+    return acc
+  }, [])
+
   const handleDatePicker = (e) => {
     const inputDateString = e.target.value
     let svalue = null
@@ -96,14 +206,56 @@ const Stock = ({ data }) => {
     const { textContent } = e.target
 
     if (textContent.length > 0) {
-      let { FromToTypeId } = data.find(
-        (i) => i.FromToTypeName === event.target.textContent
+      let { FromToTypeId } = fromTos?.find(
+        (i) => i.FromToTypeName === e.target.textContent
       )
       setSelectedStockID(FromToTypeId)
 
       return
     }
     setSelectedStockID(null)
+  }
+
+  const handleChange2 = (e) => {
+    const { textContent } = e.target
+
+    if (textContent.length > 0) {
+      let { ToTypeId } = actorTos?.find(
+        (i) => i.FromToTypeName === e.target.textContent
+      )
+      setSelectedActorID(ToTypeId)
+
+      return
+    }
+    setSelectedActorID(null)
+  }
+
+  const handleChange3 = (e) => {
+    const { textContent } = e.target
+
+    if (textContent.length > 0) {
+      let { ActorId } = fromTosActs?.find(
+        (i) => i.ActorName === e.target.textContent
+      )
+      setSelectedStockActorID(ActorId)
+
+      return
+    }
+    setSelectedStockActorID(null)
+  }
+
+  const handleChange4 = (e) => {
+    const { textContent } = e.target
+
+    if (textContent.length > 0) {
+      let { ActorId } = actorTosAct?.find(
+        (i) => i.ActorName === e.target.textContent
+      )
+      setSelectedActorActID(ActorId)
+
+      return
+    }
+    setSelectedActorActID(null)
   }
 
   return (
@@ -116,7 +268,7 @@ const Stock = ({ data }) => {
         blur
         aria-labelledby="modal-title"
         open={delVisible}
-        onClose={closeDelHandler}
+        onClose={closeHandler}
       >
         <Modal.Body className="flex items-center justify-center">
           <Text id="modal-title" size={18}>
@@ -124,7 +276,7 @@ const Stock = ({ data }) => {
           </Text>
         </Modal.Body>
         <Modal.Footer className="flex items-center justify-center">
-          <Button auto flat color="error" onPress={closeDelHandler}>
+          <Button auto flat color="error" onPress={closeHandler}>
             Vazgeç
           </Button>
           <Button
@@ -155,7 +307,8 @@ const Stock = ({ data }) => {
         blur
         aria-labelledby="modal-title"
         open={addVisible}
-        onClose={closeAddHandler}
+        width="800px"
+        onClose={closeHandler}
       >
         <Modal.Header>
           <h4 className="text-[#7408a6]">Stok İşlemi Ekle</h4>
@@ -171,7 +324,13 @@ const Stock = ({ data }) => {
             initialValue={stockDate}
             onChange={handleDatePicker}
           />
-          <div className="grid grid-cols-2">
+          <div className="grid grid-cols-2 w-full gap-4">
+            <div className="text-[#7408a6] text-center font-semibold">
+              Nereden
+            </div>
+            <div className="text-[#7408a6] text-center font-semibold">
+              Nereye
+            </div>
             <Autocomplete
               fullWidth
               disablePortal
@@ -179,7 +338,7 @@ const Stock = ({ data }) => {
               onChange={handleChange}
               color="purple"
               renderInput={(params) => (
-                <TextField {...params} label={'Nereden'} color="secondary" />
+                <TextField {...params} label={'Aktör Tipi'} color="secondary" />
               )}
               defaultValue={
                 options?.find((i) => i.value === selectedStockID)?.label ?? ''
@@ -188,46 +347,61 @@ const Stock = ({ data }) => {
             <Autocomplete
               fullWidth
               disablePortal
-              options={options}
-              onChange={handleChange}
+              options={options2}
+              onChange={handleChange2}
+              disabled={options2.length === 0}
               color="purple"
               renderInput={(params) => (
-                <TextField {...params} label={'Nereden'} color="secondary" />
+                <TextField {...params} label={'Aktör Tipi'} color="secondary" />
               )}
               defaultValue={
-                options?.find((i) => i.value === selectedStockID)?.label ?? ''
+                options2?.find((i) => i.value === selectedActorID)?.label ?? ''
               }
             />
             <Autocomplete
               fullWidth
               disablePortal
-              options={options}
-              onChange={handleChange}
+              options={options3}
+              disabled={options3.length === 0}
+              onChange={handleChange3}
               color="purple"
               renderInput={(params) => (
-                <TextField {...params} label={'Nereden'} color="secondary" />
+                <TextField {...params} label={'Aktör'} color="secondary" />
               )}
               defaultValue={
-                options?.find((i) => i.value === selectedStockID)?.label ?? ''
+                options3?.find((i) => i.value === selectedStockActorID)
+                  ?.label ?? ''
               }
             />
             <Autocomplete
               fullWidth
               disablePortal
-              options={options}
-              onChange={handleChange}
+              disabled={selectedActorID === null}
+              options={options4}
+              onChange={handleChange4}
               color="purple"
               renderInput={(params) => (
-                <TextField {...params} label={'Nereden'} color="secondary" />
+                <TextField {...params} label={'Aktör'} color="secondary" />
               )}
               defaultValue={
-                options?.find((i) => i.value === selectedStockID)?.label ?? ''
+                options4?.find((i) => i.value === selectedActorActID)?.label ??
+                ''
               }
             />
           </div>
+          <Textarea
+            bordered
+            fullWidth
+            color="secondary"
+            status="secondary"
+            helperColor="secondary"
+            helperText="Stok işlem notu"
+            label="Not"
+            placeholder="Stok işlemi notu girin..."
+          />
         </Modal.Body>
         <Modal.Footer className="flex items-center justify-center">
-          <Button auto flat color="error" onPress={closeAddHandler}>
+          <Button auto flat color="error" onPress={closeHandler}>
             Vazgeç
           </Button>
           <Button
