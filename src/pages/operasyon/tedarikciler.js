@@ -302,7 +302,7 @@ const Suppliers = ({ data }) => {
         </Modal.Header>
         <Modal.Body className="mb-4">
           {suppLocDetail.map((suppLoca) => (
-            <Text>{suppLoca?.SupplierName}</Text>
+            <Text key={suppLoca?.SupplierId}>{suppLoca?.SupplierName}</Text>
           ))}
           <Table
             css={{
@@ -312,10 +312,10 @@ const Suppliers = ({ data }) => {
           >
             <Table.Header>
               <Table.Column>Lokasyon Adı</Table.Column>
-              <Table.Column>Telefon</Table.Column>
-              <Table.Column>Yetkili Kişi</Table.Column>
-              <Table.Column>Yetkili Kişi Telefon</Table.Column>
-              <Table.Column>Aktif</Table.Column>
+              <Table.Column align="center">Telefon</Table.Column>
+              <Table.Column align="center">Yetkili Kişi</Table.Column>
+              <Table.Column align="center">Yetkili Kişi Telefon</Table.Column>
+              <Table.Column align="center">Aktif</Table.Column>
               <Table.Column align="center">Aksiyonlar</Table.Column>
             </Table.Header>
             <Table.Body>
