@@ -37,7 +37,9 @@ const Stock = ({ data }) => {
   const pageTitle = title(t)
   const [delVisible, setDelVisible] = useState(false)
   const [addVisible, setAddVisible] = useState(false)
+  const [stockVisible, setStockVisible] = useState(false)
   const [stockDate, setStockDate] = useState('')
+  const [stockNote, setStockNote] = useState('')
   const [fromTos, setFromTos] = useState([])
   const [actorTos, setActorTos] = useState([])
   const [actorTosAct, setActorTosAct] = useState([])
@@ -45,6 +47,7 @@ const Stock = ({ data }) => {
   const [deletableStockHeadID, setDeletableStockHeadID] = useState(null)
   const [selectedStockID, setSelectedStockID] = useState(null)
   const [selectedActorID, setSelectedActorID] = useState(null)
+  const [transactionHeaderId, setTransactionHeaderId] = useState(null)
   const [selectedActorActID, setSelectedActorActID] = useState(null)
   const [selectedStockActorID, setSelectedStockActorID] = useState(null)
   const [token] = findAuthToken()
@@ -52,6 +55,7 @@ const Stock = ({ data }) => {
   const closeHandler = () => {
     setDelVisible(false)
     setAddVisible(false)
+    setStockVisible(false)
   }
 
   useLayoutEffect(() => {
@@ -61,6 +65,10 @@ const Stock = ({ data }) => {
   useLayoutEffect(() => {
     hideSidebar(addVisible)
   }, [addVisible])
+
+  useLayoutEffect(() => {
+    hideSidebar(stockVisible)
+  }, [stockVisible])
 
   useEffect(() => {
     if (selectedStockID !== null) {
@@ -258,6 +266,33 @@ const Stock = ({ data }) => {
     setSelectedActorActID(null)
   }
 
+  const payload = {
+    TransactionHeaderId: null,
+    TransactionDate: stockDate,
+    FromTypeId: selectedStockID,
+    FromType: null,
+    FromId: selectedStockActorID,
+    ToTypeId: selectedActorID,
+    ToId: selectedActorActID,
+    Memo: stockNote
+  }
+
+  const handleStockSubmit = async () => {
+    try {
+      await axios.post(apiUrl(`/Stock/PostStockTransactionHeader`), payload, {
+        headers: { Authorization: 'Bearer ' + token }
+      })
+
+      toast.success('Stok işlemi başarıyla eklendi!')
+      window.location.reload()
+    } catch (e) {
+      toast.error(
+        'Bir sorunla karşılaştık, ne sen sör ne ben söylim. Ama konsola bakabiliriz'
+      )
+      console.error('Error details: ', e)
+    }
+  }
+
   return (
     <>
       <Head>
@@ -306,8 +341,20 @@ const Stock = ({ data }) => {
         closeButton
         blur
         aria-labelledby="modal-title"
+        open={stockVisible}
+        width="900px"
+        onClose={closeHandler}
+      >
+        <Modal.Body className="flex items-center justify-center"></Modal.Body>
+        <Modal.Footer className="flex items-center justify-center"></Modal.Footer>
+      </Modal>
+
+      <Modal
+        closeButton
+        blur
+        aria-labelledby="modal-title"
         open={addVisible}
-        width="800px"
+        width="900px"
         onClose={closeHandler}
       >
         <Modal.Header>
@@ -398,31 +445,12 @@ const Stock = ({ data }) => {
             helperText="Stok işlem notu"
             label="Not"
             placeholder="Stok işlemi notu girin..."
+            onChange={(e) => setStockNote(e.target.value)}
           />
         </Modal.Body>
         <Modal.Footer className="flex items-center justify-center">
-          <Button auto flat color="error" onPress={closeHandler}>
-            Vazgeç
-          </Button>
-          <Button
-            auto
-            flat
-            color="warning"
-            onPress={async () => {
-              await axios.delete(
-                apiUrl(
-                  `/Stock/DeleteStockTransactionHeader?transactionHeaderId=${deletableStockHeadID}`
-                ),
-                {
-                  headers: { Authorization: 'Bearer ' + token }
-                }
-              )
-
-              toast.success('Stok İşlemi başarıyla silindi!')
-              //window.location.reload()
-            }}
-          >
-            Eminim
+          <Button auto flat color="secondary" onPress={handleStockSubmit}>
+            KAYDET
           </Button>
         </Modal.Footer>
       </Modal>
@@ -458,6 +486,11 @@ const Stock = ({ data }) => {
               {data.map((stock) => (
                 <Table.Row key={stock?.TransactionHeaderId}>
                   <Table.Cell>
+                    <div className="text-center">
+                      {formatDate(stock?.TransactionDate)}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
                     <div className="text-center">{stock?.FromActorName}</div>
                   </Table.Cell>
                   <Table.Cell>
@@ -468,17 +501,16 @@ const Stock = ({ data }) => {
                   </Table.Cell>
                   <Table.Cell>
                     <div className="text-center">
-                      {formatDate(stock?.TransactionDate)}
-                    </div>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <div className="text-center">
                       <div
                         className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
                       >
                         <Tooltip content="Stok" color="success">
                           <RxCube
                             className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-green-500 hover:scale-125 ${s['scale-onhover']}`}
+                            onClick={() => {
+                              setStockVisible(true)
+                              setTransactionHeaderId(stock?.TransactionHeaderId)
+                            }}
                           />
                         </Tooltip>
                         <Tooltip content="Düzenle" color="primary">

@@ -40,6 +40,7 @@ const Suppliers = ({ data }) => {
   const [locVisible, setLocVisible] = useState(false)
   const [editVisible, setEditVisible] = useState(false)
   const [supplierName, setSupplierName] = useState('')
+  const [supplierShowName, setSupplierShowName] = useState('')
   const [supplierEditName, setSupplierEditName] = useState('')
   const [supplierEditInitialName, setSupplierEditInitialName] = useState('')
   const [supplierEditInitialAddress, setSupplierEditInitialAddress] =
@@ -424,9 +425,10 @@ const Suppliers = ({ data }) => {
         </Modal.Header>
         <Modal.Body className="mb-4">
           <div className="flex justify-between items-center py-2">
-            {suppLocDetail?.length > 0 && (
-              <Text h4>Tedarikçi: {suppLocDetail[0]?.SupplierName}</Text>
-            )}
+            <Text h4>
+              Tedarikçi:{'   '}
+              <span className="text-[#7408a6]">{supplierShowName}</span>
+            </Text>
             <Button
               onClick={
                 isNewLocation ? () => setIsNewLocation(false) : addNewLocation
@@ -586,81 +588,93 @@ const Suppliers = ({ data }) => {
               </Button>
             </form>
           ) : (
-            <Table
-              css={{
-                height: 'auto',
-                minWidth: '100%'
-              }}
-            >
-              <Table.Header>
-                <Table.Column>Lokasyon Adı</Table.Column>
-                <Table.Column align="center">Telefon</Table.Column>
-                <Table.Column align="center">Yetkili Kişi</Table.Column>
-                <Table.Column align="center">Yetkili Kişi Telefon</Table.Column>
-                <Table.Column align="center">Aktif</Table.Column>
-                <Table.Column align="center">Aksiyonlar</Table.Column>
-              </Table.Header>
-              <Table.Body>
-                {suppLocDetail.map((suppLoc) => (
-                  <Table.Row key={suppLoc?.SupplierId}>
-                    <Table.Cell>
-                      <div>{suppLoc?.LocationName}</div>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <div>{suppLoc?.Phone1}</div>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <div>{suppLoc?.AuthorizedPerson1}</div>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <div>{suppLoc?.GSM1}</div>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <div className="text-center">
-                        {suppLoc?.IsActive === 1 ? (
-                          <>
-                            <Badge color="success" variant="flat">
-                              Aktif
-                            </Badge>
-                          </>
-                        ) : (
-                          <>
-                            <Badge color="error" variant="flat">
-                              Pasif
-                            </Badge>
-                          </>
-                        )}
-                      </div>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <div className="text-center">
-                        <div className="text-center">
-                          <div
-                            className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
-                          >
-                            <Tooltip content="Düzenle" color="success">
-                              <FiEdit2
-                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-green-500 hover:scale-125 ${s['scale-onhover']}`}
-                                onClick={() => setEditData(suppLoc)}
-                              />
-                            </Tooltip>
-                            <Tooltip content="Sil" color="error">
-                              <MdOutlineDelete
-                                className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
-                                onClick={() => {
-                                  setDelVisible(true)
-                                  setDelSuppID(suppLoc?.SupplierId)
-                                }}
-                              />
-                            </Tooltip>
+            <>
+              {suppLocDetail.length > 0 ? (
+                <Table
+                  css={{
+                    height: 'auto',
+                    minWidth: '100%'
+                  }}
+                >
+                  <Table.Header>
+                    <Table.Column>Lokasyon Adı</Table.Column>
+                    <Table.Column align="center">Telefon</Table.Column>
+                    <Table.Column align="center">Yetkili Kişi</Table.Column>
+                    <Table.Column align="center">
+                      Yetkili Kişi Telefon
+                    </Table.Column>
+                    <Table.Column align="center">Aktif</Table.Column>
+                    <Table.Column align="center">Aksiyonlar</Table.Column>
+                  </Table.Header>
+                  <Table.Body>
+                    {suppLocDetail.map((suppLoc) => (
+                      <Table.Row key={suppLoc?.SupplierId}>
+                        <Table.Cell>
+                          <div>{suppLoc?.LocationName}</div>
+                        </Table.Cell>
+                        <Table.Cell>
+                          <div>{suppLoc?.Phone1}</div>
+                        </Table.Cell>
+                        <Table.Cell>
+                          <div>{suppLoc?.AuthorizedPerson1}</div>
+                        </Table.Cell>
+                        <Table.Cell>
+                          <div>{suppLoc?.GSM1}</div>
+                        </Table.Cell>
+                        <Table.Cell>
+                          <div className="text-center">
+                            {suppLoc?.IsActive === 1 ? (
+                              <>
+                                <Badge color="success" variant="flat">
+                                  Aktif
+                                </Badge>
+                              </>
+                            ) : (
+                              <>
+                                <Badge color="error" variant="flat">
+                                  Pasif
+                                </Badge>
+                              </>
+                            )}
                           </div>
-                        </div>
-                      </div>
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table>
+                        </Table.Cell>
+                        <Table.Cell>
+                          <div className="text-center">
+                            <div className="text-center">
+                              <div
+                                className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                              >
+                                <Tooltip content="Düzenle" color="success">
+                                  <FiEdit2
+                                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-green-500 hover:scale-125 ${s['scale-onhover']}`}
+                                    onClick={() => setEditData(suppLoc)}
+                                  />
+                                </Tooltip>
+                                <Tooltip content="Sil" color="error">
+                                  <MdOutlineDelete
+                                    className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                                    onClick={() => {
+                                      setDelVisible(true)
+                                      setDelSuppID(suppLoc?.SupplierId)
+                                    }}
+                                  />
+                                </Tooltip>
+                              </div>
+                            </div>
+                          </div>
+                        </Table.Cell>
+                      </Table.Row>
+                    ))}
+                  </Table.Body>
+                </Table>
+              ) : (
+                <div className="border-2 border-dashed border-[#7408a6] text-center rounded-3xl py-6">
+                  <Text className="font-semibold text-slate-900 italic">
+                    Eklenmiş Lokasyon bilgisi bulunamadı!
+                  </Text>
+                </div>
+              )}
+            </>
           )}
         </Modal.Body>
         <Modal.Footer></Modal.Footer>
@@ -712,6 +726,7 @@ const Suppliers = ({ data }) => {
                               onClick={() => {
                                 setLocVisible(true)
                                 fetchData(supplier?.SupplierId)
+                                setSupplierShowName(supplier?.SupplierName)
                               }}
                             />
                           </Tooltip>

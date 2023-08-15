@@ -153,7 +153,7 @@ const Sidebar = () => {
     head: (
       <Link href="/" className={styles['app_sidebar__head_branding']}>
         <Image
-          src="/logo.png"
+          src="/images/logobutton.svg"
           width={30}
           height={30}
           alt="logo"
