@@ -15,9 +15,10 @@ import { apiUrl, findAuthToken, title } from '@/utils'
 import s from '@/styles/table.module.css'
 import { MdOutlineDelete } from 'react-icons/md'
 import { useState, useEffect, useLayoutEffect } from 'react'
-import { FiEdit2, FiSearch } from 'react-icons/fi'
+import { FiEdit2 } from 'react-icons/fi'
+import { TbPaperBag } from 'react-icons/tb'
+import { AiOutlineAppstoreAdd } from 'react-icons/ai'
 import { SiWebpack } from 'react-icons/si'
-import { TbCubeSend } from 'react-icons/tb'
 import { Autocomplete, TextField } from '@mui/material'
 import { hideSidebar } from '@/components/modals/helpers'
 import axios from 'axios'
@@ -30,16 +31,26 @@ const ProductReceive = ({ data }) => {
   const [token] = findAuthToken()
   const [delVisible, setDelVisible] = useState(false)
   const [addVisible, setAddVisible] = useState(false)
+  const [showVisible, setShowVisible] = useState(false)
   const [receiver, setReceiver] = useState([])
   const [receiverLocs, setReceiverLocs] = useState([])
+  const [statuses, setStatuses] = useState([])
+  const [status, setStatus] = useState(null)
   const [receiverID, setReceiverID] = useState(null)
+  const [orderId, setOrderId] = useState('')
   const [receiverLocID, setReceiverLocID] = useState(null)
   const [deletableOrderID, setDeletableOrderID] = useState(null)
   const [date, setDate] = useState('')
+  const [description, setDescription] = useState('')
+  const [type, setType] = useState('add')
 
   useLayoutEffect(() => {
     hideSidebar(delVisible)
   }, [delVisible])
+
+  useLayoutEffect(() => {
+    hideSidebar(showVisible)
+  }, [showVisible])
 
   useLayoutEffect(() => {
     hideSidebar(addVisible)
@@ -48,7 +59,14 @@ const ProductReceive = ({ data }) => {
   const closeHandler = () => {
     setDelVisible(false)
     setAddVisible(false)
+    setShowVisible(false)
     setDeletableOrderID(null)
+    setOrderId(null)
+    setReceiverLocID(null)
+    setDescription('')
+    setStatus(null)
+    setReceiverID(null)
+    setType('add')
   }
 
   const badgeColors = {
@@ -56,6 +74,35 @@ const ProductReceive = ({ data }) => {
     'Alım Yapıldı': 'primary',
     'Alım Yapılmadı': 'warning',
     'Alım İptal Edildi': 'error'
+  }
+
+  const handleSubmit = async () => {
+    const payload = {
+      ReceiveOrderId: orderId,
+      OrderDate: date,
+      CustomerId: receiverID,
+      LocationId: receiverLocID,
+      Memo: description,
+      ReceiveOrderStatusId: status
+    }
+
+    try {
+      await axios[type === 'add' ? 'post' : 'put'](
+        apiUrl(`${type === 'add' ? 'Post' : 'Put'}ProductReceiveOrder`),
+        payload,
+        {
+          headers: {
+            Authorization: 'Bearer ' + token
+          }
+        }
+      )
+
+      toast.success('Başarılı!')
+
+      window.location.reload()
+    } catch (e) {
+      toast.error('Bir hadise var !')
+    }
   }
 
   const handleDatePicker = (e) => {
@@ -87,8 +134,19 @@ const ProductReceive = ({ data }) => {
       setReceiver(data)
     }
 
+    const fetchStatuses = async () => {
+      const { data } = await axios.get(apiUrl('GetReceiveOrderStatues'), {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      })
+
+      setStatuses(data)
+    }
+
     if (addVisible === true) {
       fetchReceiver()
+      fetchStatuses()
     }
   }, [addVisible])
 
@@ -138,6 +196,20 @@ const ProductReceive = ({ data }) => {
     setReceiverLocID(null)
   }
 
+  const handleChange3 = (e) => {
+    const { textContent } = e.target
+
+    if (textContent.length > 0) {
+      let { ReceiveOrderStatusId } = statuses?.find(
+        (i) => i.Description === e.target.textContent
+      )
+      setStatus(ReceiveOrderStatusId)
+
+      return
+    }
+    setStatus(null)
+  }
+
   const options = receiver?.reduce((acc, val) => {
     acc.push({
       label: val?.ActorName,
@@ -150,6 +222,14 @@ const ProductReceive = ({ data }) => {
     acc.push({
       label: val?.Name,
       value: val?.LocationId
+    })
+    return acc
+  }, [])
+
+  const options3 = statuses?.reduce((acc, val) => {
+    acc.push({
+      label: val?.Description,
+      value: val?.ReceiveOrderStatusId
     })
     return acc
   }, [])
@@ -193,6 +273,11 @@ const ProductReceive = ({ data }) => {
         </Modal.Footer>
       </Modal>
 
+      <Modal closeButton blur open={showVisible} onClose={closeHandler}>
+        <Modal.Body className="flex items-center justify-center"></Modal.Body>
+        <Modal.Footer className="flex items-center justify-center"></Modal.Footer>
+      </Modal>
+
       <Modal
         width="600px"
         closeButton
@@ -202,7 +287,9 @@ const ProductReceive = ({ data }) => {
       >
         <Modal.Header>
           <Text className="text-[#7408a6] font-semibold">
-            Ürün Alım Emri Ekle
+            {type === 'add'
+              ? 'Ürün Alım Emri Ekle'
+              : 'Ürün Alım Emrini Düzenle'}
           </Text>
         </Modal.Header>
         <Modal.Body className="flex items-center justify-center">
@@ -245,6 +332,30 @@ const ProductReceive = ({ data }) => {
             initialValue={date}
             onChange={handleDatePicker}
           />
+          <Autocomplete
+            fullWidth
+            disablePortal
+            options={options3}
+            onChange={handleChange3}
+            color="purple"
+            renderInput={(params) => (
+              <TextField {...params} label={'Statü'} color="secondary" />
+            )}
+            defaultValue={
+              options3?.find((i) => i.value === status)?.label ?? ''
+            }
+          />
+          <Textarea
+            bordered
+            color="secondary"
+            status="secondary"
+            helperColor="secondary"
+            fullWidth
+            label="Alım Emri Notu"
+            placeholder="Alım Emri Notu"
+            onChange={(e) => setDescription(e.target.value)}
+            value={description}
+          />
         </Modal.Body>
         <Modal.Footer className="flex items-center justify-center">
           <Button
@@ -252,21 +363,9 @@ const ProductReceive = ({ data }) => {
             flat
             color="secondary"
             className="w-full"
-            onPress={async () => {
-              await axios.delete(
-                apiUrl(
-                  `DeleteProductReceiveOrder?receiveOrderId=${deletableOrderID}`
-                ),
-                {
-                  headers: { Authorization: 'Bearer ' + token }
-                }
-              )
-
-              toast.success('Ürün Alım Emri başarıyla silindi!')
-              window.location.reload()
-            }}
+            onPress={handleSubmit}
           >
-            EKLE
+            {type === 'add' ? 'Ekle' : 'Düzenle'}
           </Button>
         </Modal.Footer>
       </Modal>
@@ -327,9 +426,33 @@ const ProductReceive = ({ data }) => {
                     <div
                       className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
                     >
+                      <Tooltip content="Ürünler" color="secondary">
+                        <TbPaperBag
+                          className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-purple-500 hover:scale-125 ${s['scale-onhover']}`}
+                          onClick={() => {
+                            setShowVisible(true)
+                          }}
+                        />
+                      </Tooltip>
                       <Tooltip content="Düzenle" color="primary">
                         <FiEdit2
                           className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                          onClick={async () => {
+                            const { data: rowData } = await axios.get(
+                              apiUrl(
+                                `GetProductReceiveOrder?receiveOrderId=${order?.ReceiveOrderId}`
+                              )
+                            )
+
+                            setDate(rowData?.OrderDate)
+                            setOrderId(rowData?.ReceiveOrderId)
+                            setReceiverLocID(rowData?.LocationId)
+                            setDescription(rowData?.Memo)
+                            setStatus(rowData?.ReceiveOrderStatusId)
+                            setReceiverID(rowData?.CustomerId)
+                            setType('edit')
+                            setAddVisible(true)
+                          }}
                         />
                       </Tooltip>
                       <Tooltip content="Sil" color="error">
