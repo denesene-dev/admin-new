@@ -243,11 +243,11 @@ export const sidebarItems = [
       },
       {
         name: 'Ürün Alım Emirleri',
-        to: '/info'
+        to: '/operasyon/urun-alim-emirleri'
       },
       {
         name: 'Diğer Alım Emirleri',
-        to: '/info'
+        to: '/operasyon/diger-alim-emirleri'
       }
     ],
     subUrl: '/stock'

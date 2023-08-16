@@ -14,7 +14,7 @@ import { apiUrl, findAuthToken, title } from '@/utils'
 import s from '@/styles/table.module.css'
 import { MdOutlineDelete } from 'react-icons/md'
 import { useState, useEffect, useLayoutEffect } from 'react'
-import { FiEdit2 } from 'react-icons/fi'
+import { FiEdit2, FiSearch } from 'react-icons/fi'
 import { RxCube } from 'react-icons/rx'
 import { TbCubeSend } from 'react-icons/tb'
 import { Autocomplete, TextField } from '@mui/material'
@@ -25,7 +25,7 @@ import { toast } from 'react-toastify'
 export const formatDate = (dateTimeString) => {
   const date = new Date(dateTimeString)
   const day = date.getDate()
-  const month = date.getMonth() + 1 // Months are zero-based, so we add 1
+  const month = date.getMonth() + 1
   const year = date.getFullYear()
 
   return `${day}.${month}.${year}`
@@ -36,7 +36,9 @@ const Stock = ({ data }) => {
 
   const pageTitle = title(t)
   const [delVisible, setDelVisible] = useState(false)
+  const [delProductVisible, setDelProductVisible] = useState(false)
   const [addVisible, setAddVisible] = useState(false)
+  const [addProduct, setAddProduct] = useState(false)
   const [stockVisible, setStockVisible] = useState(false)
   const [stockDate, setStockDate] = useState('')
   const [stockNote, setStockNote] = useState('')
@@ -44,20 +46,43 @@ const Stock = ({ data }) => {
   const [actorTos, setActorTos] = useState([])
   const [actorTosAct, setActorTosAct] = useState([])
   const [fromTosActs, setFromTosActs] = useState([])
+  const [stockDetails, setStockDetails] = useState([])
+  const [types, setTypes] = useState([])
+  const [stockFormDetails, setStockFormDetails] = useState([])
+  const [stockFormDetails2, setStockFormDetails2] = useState([])
   const [deletableStockHeadID, setDeletableStockHeadID] = useState(null)
   const [selectedStockID, setSelectedStockID] = useState(null)
   const [selectedActorID, setSelectedActorID] = useState(null)
   const [transactionHeaderId, setTransactionHeaderId] = useState(null)
   const [selectedActorActID, setSelectedActorActID] = useState(null)
   const [selectedStockActorID, setSelectedStockActorID] = useState(null)
+  const [selectedFromTypeID, setSelectedFromTypeID] = useState(null)
+  const [selectedToTypeID, setSelectedToTypeID] = useState(null)
+  const [selectedProductTypeID, setSelectedProductTypeID] = useState(null)
+  const [selectedProductID, setSelectedProductID] = useState(null)
+  const [deletableProductID, setDeletableProductID] = useState(null)
+  const [productQuantity, setProductQuantity] = useState(null)
   const [token] = findAuthToken()
+
+  const handleAddProduct = async () => {
+    const { data } = await axios.get(
+      apiUrl(
+        `GetStockItemTypesByFromToTypeId?fromTypeId=${selectedFromTypeID}&toTypeId=${selectedToTypeID}`,
+        { headers: { Authorization: 'Bearer ' + token } }
+      )
+    )
+    setStockFormDetails(data)
+  }
 
   const closeHandler = () => {
     setDelVisible(false)
     setAddVisible(false)
     setStockVisible(false)
   }
-
+  const closeAddProduct = () => {
+    setAddProduct(false)
+    setDelProductVisible(false)
+  }
   useLayoutEffect(() => {
     hideSidebar(delVisible)
   }, [delVisible])
@@ -67,8 +92,53 @@ const Stock = ({ data }) => {
   }, [addVisible])
 
   useLayoutEffect(() => {
+    hideSidebar(addProduct)
+  }, [addProduct])
+
+  useLayoutEffect(() => {
     hideSidebar(stockVisible)
   }, [stockVisible])
+
+  useLayoutEffect(() => {
+    hideSidebar(delProductVisible)
+  }, [delProductVisible])
+
+  useEffect(() => {
+    const fetchTypes = async () => {
+      const { data } = await axios.get(apiUrl('GetStockItemTypes'), {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      })
+
+      setTypes(data)
+    }
+
+    fetchTypes()
+  }, [])
+
+  useEffect(() => {
+    const fetchStockDetails = async () => {
+      const { data } = await axios.get(
+        apiUrl(
+          `Stock/GetStockTransactions?transactionHeaderId=${transactionHeaderId}`
+        ),
+        {
+          headers: {
+            Authorization: 'Bearer ' + token
+          }
+        }
+      )
+
+      setStockDetails(data)
+    }
+
+    if (transactionHeaderId !== null) {
+      fetchStockDetails()
+    } else {
+      setStockDetails(null)
+    }
+  }, [transactionHeaderId])
 
   useEffect(() => {
     if (selectedStockID !== null) {
@@ -117,6 +187,30 @@ const Stock = ({ data }) => {
   }, [selectedStockID])
 
   useEffect(() => {
+    if (selectedProductTypeID !== null) {
+      const getFormDetails = async () => {
+        try {
+          const { data } = await axios.get(
+            apiUrl(`GetStockItems?itemTypeId=${selectedProductTypeID}`),
+            {
+              headers: {
+                Authorization: 'Bearer ' + token
+              }
+            }
+          )
+          setStockFormDetails2(data)
+        } catch (e) {
+          // handle error
+          toast.error('Fetch atılamadı')
+          console.error(e)
+        }
+      }
+
+      getFormDetails()
+    }
+  }, [selectedProductTypeID])
+
+  useEffect(() => {
     if (selectedActorID !== null) {
       const getActorAct = async () => {
         try {
@@ -148,6 +242,7 @@ const Stock = ({ data }) => {
           Authorization: 'Bearer ' + token
         }
       })
+
       setFromTos(fromTos)
     } catch (e) {
       // handle error
@@ -188,6 +283,22 @@ const Stock = ({ data }) => {
     acc.push({
       label: val?.ActorName,
       value: val?.ActorId
+    })
+    return acc
+  }, [])
+
+  const options5 = stockFormDetails?.reduce((acc, val) => {
+    acc.push({
+      label: val?.ItemTypeName,
+      value: val?.ItemTypeId
+    })
+    return acc
+  }, [])
+
+  const options6 = stockFormDetails2?.reduce((acc, val) => {
+    acc.push({
+      label: val?.ItemName,
+      value: val?.ItemId
     })
     return acc
   }, [])
@@ -266,6 +377,32 @@ const Stock = ({ data }) => {
     setSelectedActorActID(null)
   }
 
+  const handleChange5 = (e) => {
+    const { textContent } = e.target
+
+    if (textContent.length > 0) {
+      let { ItemTypeId } = stockFormDetails?.find(
+        (i) => i.ItemTypeName === e.target.textContent
+      )
+      setSelectedProductTypeID(ItemTypeId)
+
+      return
+    }
+    setSelectedProductTypeID(null)
+  }
+  const handleChange6 = (e) => {
+    const { textContent } = e.target
+
+    if (textContent.length > 0) {
+      let { ItemId } = stockFormDetails2?.find(
+        (i) => i.ItemName === e.target.textContent
+      )
+      setSelectedProductID(ItemId)
+
+      return
+    }
+    setSelectedProductID(null)
+  }
   const payload = {
     TransactionHeaderId: null,
     TransactionDate: stockDate,
@@ -275,6 +412,14 @@ const Stock = ({ data }) => {
     ToTypeId: selectedActorID,
     ToId: selectedActorActID,
     Memo: stockNote
+  }
+
+  const addPayload = {
+    TransactionId: '',
+    TransactinHeaderId: transactionHeaderId,
+    ItemTypeId: selectedProductTypeID,
+    ItemId: selectedProductID,
+    Quantity: productQuantity
   }
 
   const handleStockSubmit = async () => {
@@ -329,7 +474,7 @@ const Stock = ({ data }) => {
               )
 
               toast.success('Stok İşlemi başarıyla silindi!')
-              //window.location.reload()
+              window.location.reload()
             }}
           >
             Eminim
@@ -341,11 +486,206 @@ const Stock = ({ data }) => {
         closeButton
         blur
         aria-labelledby="modal-title"
+        open={delProductVisible}
+        onClose={closeAddProduct}
+      >
+        <Modal.Body className="flex items-center justify-center">
+          <Text id="modal-title" size={18}>
+            Ürünü silmek istediğinize emin misiniz?
+          </Text>
+        </Modal.Body>
+        <Modal.Footer className="flex items-center justify-center">
+          <Button auto flat color="error" onPress={closeAddProduct}>
+            Vazgeç
+          </Button>
+          <Button
+            auto
+            flat
+            color="warning"
+            onPress={async () => {
+              await axios.delete(
+                apiUrl(
+                  `/Stock/DeleteStockTransaction?transactionId=${deletableProductID}`
+                ),
+                {
+                  headers: { Authorization: 'Bearer ' + token }
+                }
+              )
+
+              toast.success('Ürün başarıyla silindi!')
+              window.location.reload()
+            }}
+          >
+            Eminim
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      <Modal
+        closeButton
+        blur
+        width="500px"
+        aria-labelledby="modal-title"
+        open={addProduct}
+        onClose={closeAddProduct}
+      >
+        <Modal.Header>
+          <Text className="text-[#7408a6] font-semibold">Ürün Ekle</Text>
+        </Modal.Header>
+        <Modal.Body className="flex mt-4 items-center justify-center">
+          <Autocomplete
+            fullWidth
+            disablePortal
+            options={options5}
+            onChange={handleChange5}
+            color="purple"
+            renderInput={(params) => (
+              <TextField {...params} label={'Ürün Tipi'} color="secondary" />
+            )}
+            defaultValue={
+              options?.find((i) => i.value === selectedProductTypeID)?.label ??
+              ''
+            }
+          />
+          <Autocomplete
+            fullWidth
+            disablePortal
+            options={options6}
+            onChange={handleChange6}
+            color="purple"
+            renderInput={(params) => (
+              <TextField {...params} label={'Ürün'} color="secondary" />
+            )}
+            defaultValue={
+              options?.find((i) => i.value === selectedProductID)?.label ?? ''
+            }
+          />
+          <Input
+            clearable
+            bordered
+            fullWidth
+            color="secondary"
+            label="Adet"
+            type="number"
+            onChange={(e) => setProductQuantity(e.target.value)}
+          />
+        </Modal.Body>
+        <Modal.Footer className="flex mb-4 items-center justify-center">
+          <Button
+            auto
+            className="w-full"
+            flat
+            color="secondary"
+            onPress={async () => {
+              await axios.post(
+                apiUrl(`/Stock/PostStockTransaction`),
+                addPayload,
+                {
+                  headers: { Authorization: 'Bearer ' + token }
+                }
+              )
+
+              toast.success('Ürün başarıyla stoğa eklendi!')
+              window.location.reload()
+            }}
+          >
+            EKLE
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      <Modal
+        closeButton
+        blur
         open={stockVisible}
         width="900px"
         onClose={closeHandler}
       >
-        <Modal.Body className="flex items-center justify-center"></Modal.Body>
+        <Modal.Header>
+          <Text className="text-[#7408a6] font-semibold">
+            Ürün Stok İşlemleri
+          </Text>
+        </Modal.Header>
+        <Modal.Body className="flex items-center justify-center">
+          <div className="flex w-full justify-between items-center py-2">
+            <Input
+              clearable
+              bordered
+              color="secondary"
+              label="Ürün Ara"
+              placeholder="Örn: Ülker Gofret"
+              contentRight={<FiSearch className="text-[#7408a6]" size={18} />}
+            />
+            <Button
+              color="secondary"
+              className="ml-auto"
+              flat
+              onClick={() => {
+                setAddProduct(true)
+                handleAddProduct()
+              }}
+            >
+              Yeni Ürün Ekle
+            </Button>
+          </div>
+          {stockDetails?.length > 0 ? (
+            <div className="w-full">
+              <Table
+                css={{
+                  height: 'auto',
+                  minWidth: '100%'
+                }}
+              >
+                <Table.Header>
+                  <Table.Column align="center">Ürün</Table.Column>
+                  <Table.Column align="center">Ürün Tipi</Table.Column>
+                  <Table.Column align="center">Miktar</Table.Column>
+                  <Table.Column align="center">Aksiyonlar</Table.Column>
+                </Table.Header>
+                <Table.Body>
+                  {stockDetails.map((stock) => (
+                    <Table.Row key={stock?.ItemId}>
+                      <Table.Cell>
+                        <div className="text-center">{stock?.ItemName}</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-center">
+                          {types?.find(
+                            (i) => i?.ItemTypeId === stock?.ItemTypeId
+                          )?.ItemTypeName ?? 'Bulunamadı!'}
+                        </div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-center">{stock?.Quantity}</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-center">
+                          <div
+                            className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                          >
+                            <Tooltip content="Sil" color="error">
+                              <MdOutlineDelete
+                                className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                                onClick={() => {
+                                  setDelProductVisible(true)
+                                  setDeletableProductID(stock?.TransactionId)
+                                }}
+                              />
+                            </Tooltip>
+                          </div>
+                        </div>
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table>
+            </div>
+          ) : (
+            <div className="text-center w-full text-slate-900 font-semibold my-10 border-2 border-dashed border-[#7408a6] p-12 rounded-2xl">
+              Hiç Ürün Stoğu bulunamadı!
+            </div>
+          )}
+        </Modal.Body>
         <Modal.Footer className="flex items-center justify-center"></Modal.Footer>
       </Modal>
 
@@ -510,6 +850,8 @@ const Stock = ({ data }) => {
                             onClick={() => {
                               setStockVisible(true)
                               setTransactionHeaderId(stock?.TransactionHeaderId)
+                              setSelectedFromTypeID(stock?.FromTypeId)
+                              setSelectedToTypeID(stock?.ToTypeId)
                             }}
                           />
                         </Tooltip>
