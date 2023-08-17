@@ -16,14 +16,15 @@ import s from '@/styles/table.module.css'
 import { MdOutlineDelete } from 'react-icons/md'
 import { useState, useEffect, useLayoutEffect } from 'react'
 import { FiEdit2 } from 'react-icons/fi'
-import { TbPaperBag } from 'react-icons/tb'
 import { AiOutlineAppstoreAdd } from 'react-icons/ai'
+import { TbPaperBag } from 'react-icons/tb'
 import { SiWebpack } from 'react-icons/si'
 import { Autocomplete, TextField } from '@mui/material'
 import { hideSidebar } from '@/components/modals/helpers'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import { formatDate } from './stok-islemleri'
+import { nanoid } from 'nanoid'
 
 const ProductReceive = ({ data }) => {
   const t = 'Ürün Alım Emirleri'
@@ -43,6 +44,11 @@ const ProductReceive = ({ data }) => {
   const [date, setDate] = useState('')
   const [description, setDescription] = useState('')
   const [type, setType] = useState('add')
+  const [tableData, setTableData] = useState([])
+  const [newDetail, setNewDetail] = useState(false)
+  const [products, setProducts] = useState([])
+  const [quantity, setQuantity] = useState('')
+  const [selectedProduct, setSelectedProduct] = useState(null)
 
   useLayoutEffect(() => {
     hideSidebar(delVisible)
@@ -67,6 +73,7 @@ const ProductReceive = ({ data }) => {
     setStatus(null)
     setReceiverID(null)
     setType('add')
+    setNewDetail(false)
   }
 
   const badgeColors = {
@@ -210,6 +217,31 @@ const ProductReceive = ({ data }) => {
     setStatus(null)
   }
 
+  const handleChange4 = (e) => {
+    const { textContent } = e.target
+
+    if (textContent.length > 0) {
+      let { value } = products?.find((p) => p.label === e.target.textContent)
+      setSelectedProduct(value)
+
+      return
+    }
+    setSelectedProduct < null
+  }
+
+  useEffect(() => {
+    axios.get(apiUrl('Product')).then((res) => {
+      const pro = res.data?.reduce((acc, val) => {
+        acc.push({
+          label: val?.ProductName,
+          value: val?.ProductId
+        })
+        return acc
+      }, [])
+      setProducts(pro)
+    })
+  }, [])
+
   const options = receiver?.reduce((acc, val) => {
     acc.push({
       label: val?.ActorName,
@@ -273,9 +305,156 @@ const ProductReceive = ({ data }) => {
         </Modal.Footer>
       </Modal>
 
-      <Modal closeButton blur open={showVisible} onClose={closeHandler}>
-        <Modal.Body className="flex items-center justify-center"></Modal.Body>
-        <Modal.Footer className="flex items-center justify-center"></Modal.Footer>
+      <Modal
+        width="40%"
+        closeButton
+        blur
+        open={showVisible}
+        onClose={closeHandler}
+      >
+        <Modal.Header>
+          <Text h3>Ürün Bilgileri</Text>
+        </Modal.Header>
+        <Modal.Body className="pb-8">
+          {!newDetail && (
+            <Button
+              color={'secondary'}
+              size="sm"
+              flat
+              className="inline-flex ml-auto"
+              onClick={() => {
+                setNewDetail(true)
+              }}
+            >
+              Ürün Ekle
+            </Button>
+          )}
+          {newDetail ? (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault()
+                const pl = {
+                  ProductId: selectedProduct,
+                  Quantity: quantity,
+                  ReceiveOrderId: orderId,
+                  __KEY__: nanoid()
+                }
+
+                await axios.post(apiUrl('PostProductReceiveOrderDetail'), pl, {
+                  headers: { Authorization: 'Bearer ' + token }
+                })
+
+                toast.success('Başarıyla eklendi!')
+                window.location.reload()
+              }}
+            >
+              <div className="flex justify-between items-center w-full mb-4">
+                <Text h3 className="text-[#7408a6] font-bold">
+                  Yeni Detay Ekle
+                </Text>
+                <Button
+                  color={'error'}
+                  size="sm"
+                  flat
+                  className="inline-flex ml-auto"
+                  onClick={() => {
+                    setQuantity(null)
+                    setSelectedProduct(null)
+                    setNewDetail(false)
+                  }}
+                >
+                  Formu Kapat
+                </Button>
+              </div>
+              <div className="flex flex-col gap-4 mb-4">
+                <Autocomplete
+                  fullWidth
+                  disablePortal
+                  options={products}
+                  onChange={handleChange4}
+                  color="purple"
+                  renderInput={(params) => (
+                    <TextField {...params} label="Ürün" color="secondary" />
+                  )}
+                />
+                <TextField
+                  type="number"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  color="secondary"
+                  label="Miktar"
+                />
+              </div>
+              <Button
+                type="submit"
+                className="w-full text-lg mt-2"
+                color="secondary"
+                flat
+                disabled={selectedProduct === null || quantity === null}
+              >
+                EKLE
+              </Button>
+            </form>
+          ) : (
+            <>
+              {tableData?.length > 0 ? (
+                <Table
+                  css={{
+                    height: 'auto',
+                    width: '100%'
+                  }}
+                >
+                  <Table.Header>
+                    <Table.Column>Ürün</Table.Column>
+                    <Table.Column align="center">Miktar</Table.Column>
+                    <Table.Column align="center">Sil</Table.Column>
+                  </Table.Header>
+                  <Table.Body>
+                    {tableData?.length > 0 &&
+                      tableData.map((item, idx) => (
+                        <Table.Row key={idx}>
+                          <Table.Cell>{item?.ProductName}</Table.Cell>
+                          <Table.Cell>
+                            <div className="text-center">{item?.Quantity}</div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="flex items-center justify-center">
+                              <Tooltip content="Sil" color="error">
+                                <MdOutlineDelete
+                                  className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                                  onClick={async () => {
+                                    await axios.delete(
+                                      apiUrl(
+                                        `DeleteProductReceiveOrderDetail?receiveOrderDetailId=${item?.DetailId}`
+                                      ),
+                                      {
+                                        headers: {
+                                          Authorization: 'Bearer ' + token
+                                        }
+                                      }
+                                    )
+
+                                    toast.success('Başarıyla silindi!')
+                                    window.location.reload()
+                                  }}
+                                />
+                              </Tooltip>
+                            </div>
+                          </Table.Cell>
+                        </Table.Row>
+                      ))}
+                  </Table.Body>
+                </Table>
+              ) : (
+                <div className="border-2 border-dashed border-[#7408a6] rounded-3xl text-center p-8">
+                  <Text className="font-semibold italic">
+                    Herhangi bir ürün bulunamadı!
+                  </Text>
+                </div>
+              )}
+            </>
+          )}
+        </Modal.Body>
       </Modal>
 
       <Modal
@@ -287,9 +466,7 @@ const ProductReceive = ({ data }) => {
       >
         <Modal.Header>
           <Text className="text-[#7408a6] font-semibold">
-            {type === 'add'
-              ? 'Ürün Alım Emri Ekle'
-              : 'Ürün Alım Emrini Düzenle'}
+            {type === 'add' ? 'ÜRÜN ALIM EMRİ EKLE' : 'ÜRÜN ALIM EMRİ DÜZENLE'}
           </Text>
         </Modal.Header>
         <Modal.Body className="flex items-center justify-center">
@@ -364,8 +541,15 @@ const ProductReceive = ({ data }) => {
             color="secondary"
             className="w-full"
             onPress={handleSubmit}
+            icon={
+              type === 'add' ? (
+                <AiOutlineAppstoreAdd size={18} />
+              ) : (
+                <FiEdit2 size={18} />
+              )
+            }
           >
-            {type === 'add' ? 'Ekle' : 'Düzenle'}
+            {type === 'add' ? 'EKLE' : 'DÜZENLE'}
           </Button>
         </Modal.Footer>
       </Modal>
@@ -385,8 +569,9 @@ const ProductReceive = ({ data }) => {
       >
         {data.length > 0 ? (
           <Table
-            aria-label="Example table with static content"
-            css={{
+            cs
+            width="100px"
+            s={{
               height: 'auto',
               minWidth: '100%'
             }}
@@ -429,7 +614,27 @@ const ProductReceive = ({ data }) => {
                       <Tooltip content="Ürünler" color="secondary">
                         <TbPaperBag
                           className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-purple-500 hover:scale-125 ${s['scale-onhover']}`}
-                          onClick={() => {
+                          onClick={async () => {
+                            const promises = [
+                              'Product',
+                              `GetProductReceiveOrderDetails?receiveOrderId=${order?.ReceiveOrderId}`
+                            ].map((p) => axios.get(apiUrl(p)))
+
+                            const [products, productDetails] = (
+                              await Promise.all(promises)
+                            ).map((d) => d?.data)
+
+                            const tableInfo = productDetails.map((d) => {
+                              const id = d?.ProductId
+                              const findProduct = products.find(
+                                (p) => p?.ProductId === id
+                              )
+
+                              return Object.assign(findProduct, d)
+                            })
+
+                            setTableData(tableInfo)
+                            setOrderId(order?.ReceiveOrderId)
                             setShowVisible(true)
                           }}
                         />

@@ -63,6 +63,7 @@ const Stock = ({ data }) => {
   const [deletableProductID, setDeletableProductID] = useState(null)
   const [productQuantity, setProductQuantity] = useState(null)
   const [token] = findAuthToken()
+  const [type, setType] = useState('add')
 
   const handleAddProduct = async () => {
     const { data } = await axios.get(
@@ -78,6 +79,7 @@ const Stock = ({ data }) => {
     setDelVisible(false)
     setAddVisible(false)
     setStockVisible(false)
+    setType('add')
   }
   const closeAddProduct = () => {
     setAddProduct(false)
@@ -404,7 +406,7 @@ const Stock = ({ data }) => {
     setSelectedProductID(null)
   }
   const payload = {
-    TransactionHeaderId: null,
+    TransactionHeaderId: transactionHeaderId,
     TransactionDate: stockDate,
     FromTypeId: selectedStockID,
     FromType: null,
@@ -424,9 +426,15 @@ const Stock = ({ data }) => {
 
   const handleStockSubmit = async () => {
     try {
-      await axios.post(apiUrl(`/Stock/PostStockTransactionHeader`), payload, {
-        headers: { Authorization: 'Bearer ' + token }
-      })
+      await axios[type === 'add' ? 'post' : 'put'](
+        apiUrl(
+          `/Stock/${type === 'add' ? 'Post' : 'Put'}StockTransactionHeader`
+        ),
+        payload,
+        {
+          headers: { Authorization: 'Bearer ' + token }
+        }
+      )
 
       toast.success('Stok işlemi başarıyla eklendi!')
       window.location.reload()
@@ -567,6 +575,7 @@ const Stock = ({ data }) => {
             color="secondary"
             label="Adet"
             type="number"
+            value={productQuantity}
             onChange={(e) => setProductQuantity(e.target.value)}
           />
         </Modal.Body>
@@ -698,7 +707,9 @@ const Stock = ({ data }) => {
         onClose={closeHandler}
       >
         <Modal.Header>
-          <h4 className="text-[#7408a6]">Stok İşlemi Ekle</h4>
+          <h4 className="text-[#7408a6]">
+            {`Stok İşlemi${type === 'add' ? ' Ekle' : 'ni Düzenle'}`}
+          </h4>
         </Modal.Header>
         <Modal.Body className="flex items-center justify-center">
           <Input
@@ -782,14 +793,20 @@ const Stock = ({ data }) => {
             color="secondary"
             status="secondary"
             helperColor="secondary"
-            helperText="Stok işlem notu"
             label="Not"
+            value={stockNote}
             placeholder="Stok işlemi notu girin..."
             onChange={(e) => setStockNote(e.target.value)}
           />
         </Modal.Body>
         <Modal.Footer className="flex items-center justify-center">
-          <Button auto flat color="secondary" onPress={handleStockSubmit}>
+          <Button
+            auto
+            flat
+            color="secondary"
+            className="w-full mb-4"
+            onPress={handleStockSubmit}
+          >
             KAYDET
           </Button>
         </Modal.Footer>
@@ -858,6 +875,22 @@ const Stock = ({ data }) => {
                         <Tooltip content="Düzenle" color="primary">
                           <FiEdit2
                             className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                            onClick={async () => {
+                              const { data } = await axios.get(
+                                apiUrl(
+                                  `Stock/GetStockTransactionHeader?transactionHeaderId=${stock?.TransactionHeaderId}`
+                                )
+                              )
+                              setStockDate(stock?.TransactionDate)
+                              setTransactionHeaderId(stock?.TransactionHeaderId)
+                              setStockNote(data[0]?.Memo)
+                              setSelectedStockID(stock?.FromTypeId)
+                              setSelectedStockActorID(stock?.FromId)
+                              setSelectedActorID(stock?.ToTypeId)
+                              setSelectedActorActID(stock?.ToId)
+                              setType('edit')
+                              setAddVisible(true)
+                            }}
                           />
                         </Tooltip>
                         <Tooltip content="Sil" color="error">
