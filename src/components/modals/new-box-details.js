@@ -38,7 +38,7 @@ function TabPanel(props) {
   )
 }
 
-export default function NewBoxDetails({ id }) {
+export default function NewBoxDetails({ formState, id }) {
   const [authToken] = findAuthToken()
 
   const [tabIndex, setTabIndex] = useState(0)
@@ -92,7 +92,6 @@ export default function NewBoxDetails({ id }) {
 
   const closeHandler = () => {
     setVisible(false)
-    console.log('closed')
   }
 
   useLayoutEffect(() => {
@@ -118,8 +117,6 @@ export default function NewBoxDetails({ id }) {
         `${process.env.NEXT_PUBLIC_API_URL}/GetBrandPreSurveys?brandId=undefined`
       )
       .then(({ data }) => {
-        console.log(data)
-        // prepare for select
         const $preSurveys = data?.reduce((acc, val) => {
           acc.push({
             label: val?.Name,
@@ -136,8 +133,6 @@ export default function NewBoxDetails({ id }) {
         `${process.env.NEXT_PUBLIC_API_URL}/GetBrandProductSurveys?brandId=undefined`
       )
       .then(({ data }) => {
-        console.log(data)
-        // prepare for select
         const $productSurveys = data?.reduce((acc, val) => {
           acc.push({
             label: val?.Name,
@@ -361,7 +356,7 @@ export default function NewBoxDetails({ id }) {
         <Criterias type={2} $id={id} />
       </TabPanel>
       <TabPanel value={tabIndex} index={2}>
-        <SurveyVars />
+        <SurveyVars formState={formState} />
       </TabPanel>
       <TabPanel value={tabIndex} index={3}>
         <BoxMatcing boxId={id} type="pre-match" />

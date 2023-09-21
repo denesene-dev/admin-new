@@ -2,14 +2,55 @@ import * as React from 'react'
 import Tabs from '@mui/material/Tabs'
 import Tab from '@mui/material/Tab'
 import Box from '@mui/material/Box'
+import { Text } from '@nextui-org/react'
 import { TabPanel } from '../modals/boxdef'
+import axios from 'axios'
 
-export default function SurveyVars() {
+const getNodeApiData = async (ep) => {
+  const { data } = await axios.get('https://dene-sene.net/api' + ep)
+  return data
+}
+
+export default function SurveyVars({ formState }) {
   const [value, setValue] = React.useState(0)
+  const [interestID, setInterestID] = React.useState(0)
+  const [personalQs, setPersonalQs] = React.useState([])
+  const [interestQs, setInterestQs] = React.useState([])
+  const [interests, setInterests] = React.useState([])
+  const [surveyQs, setSurveyQs] = React.useState([])
+
+  const { PreServeyId: surveyId } = formState
 
   const handleChange = (event, newValue) => {
     setValue(newValue)
   }
+
+  React.useEffect(() => {
+    const endPoints = ['GetInterestHeaders', 'GetPersonalInterestQuestions']
+
+    const allFetches = endPoints.map((e) => getNodeApiData(e))
+
+    Promise.all(allFetches).then(([headers, personalQuestions]) => {
+      setPersonalQs(personalQuestions)
+      setInterests(headers)
+    })
+  }, [])
+
+  React.useEffect(() => {
+    if (surveyId !== null) {
+      getNodeApiData(`/criteria/GetQuestionsByInterestId/${surveyId}`).then(
+        (response) => setSurveyQs(response)
+      )
+    }
+  }, [surveyId])
+
+  React.useEffect(() => {
+    if (interestID !== null) {
+      getNodeApiData(`/criteria/GetQuestionsByInterestId/${interestID}`).then(
+        (response) => setInterestQs(response)
+      )
+    }
+  }, [interestID])
 
   return (
     <div id="survey-vars">
@@ -42,7 +83,14 @@ export default function SurveyVars() {
             İlgi Alanları
           </TabPanel>
           <TabPanel value={value} index={2}>
-            Ön Anket
+            {typeof surveyId === 'number' ? (
+              <></>
+            ) : (
+              <Text h4>
+                Filtrelemek istediğini DNSN Kutu için herhangi bir Ön Anket
+                seçimi yapılmamıştır!
+              </Text>
+            )}
           </TabPanel>
         </Box>
       </div>
