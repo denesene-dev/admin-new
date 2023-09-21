@@ -49,6 +49,10 @@ div[data-overlay-container='true'] {
   border-color: #f9f9f9;
 }
 
+button {
+  @apply cursor-pointer;
+}
+
 .MuiButton-contained {
   @apply bg-purple-950 hover:bg-purple-900;
 }
@@ -168,6 +172,30 @@ html.dark-theme .table-actions:hover {
 
 .nextui-table-cell {
   padding-right: 0 !important;
+}
+
+#survey-vars {
+  display: grid;
+  grid-template: 1fr / repeat(3, 1fr);
+  gap: 16px;
+  grid-template-areas: 'a a b';
+}
+
+#survey-vars > div:first-child {
+  grid-area: a;
+  border-right: 1px solid #7408a6;
+}
+
+#survey-vars > div:last-child {
+  grid-area: b;
+}
+
+#survey-vars > div {
+  @apply p-4;
+}
+
+.styled-tab-btn {
+  @apply bg-[#7408a6]/70 text-white font-semibold border-0 px-4 py-1 rounded-2xl cursor-pointer hover:bg-[#7408a6] transition-all select-none;
 }
 
 @media screen and (max-width: 1068px) {

@@ -136,7 +136,7 @@ const BoxDefModal = ({ state, type, setData }) => {
 
   useLayoutEffect(() => {
     hideSidebar(isVisible)
-  }, [isVisible])
+  }, [isVisible, activeStep])
 
   const closeHandler = () => {
     // Set modal state to false

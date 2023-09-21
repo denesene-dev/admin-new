@@ -16,6 +16,7 @@ import { MdOutlineDelete } from 'react-icons/md'
 import { toast } from 'react-toastify'
 import Criterias from '@/components/layout/criterias'
 import BoxMatcing from '../layout/box-matching'
+import SurveyVars from '../layout/survey-vars'
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props
@@ -211,8 +212,9 @@ export default function NewBoxDetails({ id }) {
       >
         <Tab value={0} label="KUTU İÇERİĞİ" />
         <Tab value={1} label="PROFİL KRİTERLERİ" />
-        <Tab value={2} label="ÖN EŞLEŞME" />
-        <Tab value={3} label="SON EŞLEŞME" />
+        <Tab value={2} label="ANKET KRİTERLERİ" />
+        <Tab value={3} label="ÖN EŞLEŞME" />
+        <Tab value={4} label="SON EŞLEŞME" />
       </Tabs>
       <TabPanel value={tabIndex} index={0}>
         <div className="border-2 rounded-xl border-dashed border-[#7408a6] p-10">
@@ -359,9 +361,12 @@ export default function NewBoxDetails({ id }) {
         <Criterias type={2} $id={id} />
       </TabPanel>
       <TabPanel value={tabIndex} index={2}>
-        <BoxMatcing boxId={id} type="pre-match" />
+        <SurveyVars />
       </TabPanel>
       <TabPanel value={tabIndex} index={3}>
+        <BoxMatcing boxId={id} type="pre-match" />
+      </TabPanel>
+      <TabPanel value={tabIndex} index={4}>
         <BoxMatcing boxId={id} type="final-match" />
       </TabPanel>
     </Box>

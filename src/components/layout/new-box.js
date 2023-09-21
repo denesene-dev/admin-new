@@ -70,8 +70,6 @@ const NewBoxLayout = ({ formState, details }) => {
     Width: 0
   })
 
-  console.log('State: ', _formState, 'box info', pboxInfo)
-
   const [binaryData, setBinaryData] = useState(null)
   const [preview, setPreview] = useState(null)
 
