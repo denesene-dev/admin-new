@@ -3,9 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { APP_URL } from '@/utils'
 
-import { useCookies } from 'react-cookie'
 import { useImmer } from 'use-immer'
-import { isMobile } from 'react-device-detect'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 
 import { WithTooltip } from '@/utils/sidebar'
@@ -23,27 +21,14 @@ import {
 } from '@/utils/sidebar'
 
 const Sidebar = () => {
-  const [cookies, setCookies] = useCookies(['sidebar_open'])
   const [menuItems, setMenuItems] = React.useState(sidebarItems)
-  const [open, setOpen] = React.useState(null)
+  const [open, setOpen] = React.useState(false)
   const [search, setSearch] = useImmer({
     key: '',
     results: [],
     status: null
   })
   const [animateRef] = useAutoAnimate()
-
-  React.useEffect(() => {
-    setTimeout(() => {
-      if (typeof cookies.sidebar_open !== 'undefined' && !isMobile) {
-        setOpen(JSON.parse(cookies.sidebar_open))
-      }
-    }, 1000)
-  }, [])
-
-  React.useEffect(() => {
-    open !== null && setCookies('sidebar_open', open.toString())
-  }, [open])
 
   React.useEffect(() => {
     const { results, status } = search

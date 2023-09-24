@@ -38,7 +38,7 @@ function TabPanel(props) {
   )
 }
 
-export default function NewBoxDetails({ formState, id }) {
+export default function NewBoxDetails({ formState, id, type }) {
   const [authToken] = findAuthToken()
 
   const [tabIndex, setTabIndex] = useState(0)
@@ -356,7 +356,7 @@ export default function NewBoxDetails({ formState, id }) {
         <Criterias type={2} $id={id} />
       </TabPanel>
       <TabPanel value={tabIndex} index={2}>
-        <SurveyVars formState={formState} />
+        <SurveyVars formState={formState} boxId={id} type={type} />
       </TabPanel>
       <TabPanel value={tabIndex} index={3}>
         <BoxMatcing boxId={id} type="pre-match" />

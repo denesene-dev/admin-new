@@ -268,7 +268,11 @@ const BoxDefModal = ({ state, type, setData }) => {
               <NewBoxLayout formState={FORM_STATE} details={details} />
             ) : null}
             {activeStep === 1 ? (
-              <NewBoxDetails formState={FORM_STATE[0]} id={details?.BoxId} />
+              <NewBoxDetails
+                formState={FORM_STATE[0]}
+                id={details?.BoxId}
+                type={type}
+              />
             ) : null}
           </Fragment>
         )}
