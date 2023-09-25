@@ -373,7 +373,9 @@ export default function SurveyVars({ formState, boxId, type }) {
                             if (iqs.options?.length > 0) {
                               return (
                                 <div key={i}>
-                                  <Text h5>{iqs.Question}</Text>
+                                  <Text h5>
+                                    {i + 1}. {iqs.Question}
+                                  </Text>
 
                                   <Radio.Group
                                     orientation="vertical"
@@ -435,7 +437,9 @@ export default function SurveyVars({ formState, boxId, type }) {
                     if (sqs.options?.length > 0) {
                       return (
                         <div key={i}>
-                          <Text h5>{sqs.Question}</Text>
+                          <Text h5>
+                            {i + 1}. {sqs.Question}
+                          </Text>
 
                           <Radio.Group
                             orientation="vertical"
