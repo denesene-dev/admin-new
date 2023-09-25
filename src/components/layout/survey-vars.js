@@ -243,7 +243,7 @@ export default function SurveyVars({ formState, boxId, type }) {
 
   return (
     <div id="survey-vars">
-      <div className="overflow-x-auto">
+      <div className="overflow-auto">
         <Box
           sx={{
             flexGrow: 1,
@@ -267,8 +267,8 @@ export default function SurveyVars({ formState, boxId, type }) {
           </Tabs>
           <TabPanel value={value} index={0}>
             {personalQs.length > 0 ? (
-              <div>
-                <div className="mb-4 -mt-6">
+              <div className="max-h-[500px] overflow-y-auto">
+                <div className="mb-4">
                   <Text h3 className="text-[#7408a6]">
                     Kişisel Özellik Kriteri Seçimi
                   </Text>
@@ -279,12 +279,14 @@ export default function SurveyVars({ formState, boxId, type }) {
                   </Text>
                 </div>
 
-                <div className="flex flex-col gap-2 max-w-2xl">
+                <div className="flex flex-col gap-2 max-w-xl">
                   {personalQs.map((qs, i) => {
                     if (qs.options?.length > 0) {
                       return (
                         <div key={i}>
-                          <Text h5>{qs.Question}</Text>
+                          <Text h5>
+                            {i + 1}. {qs.Question}
+                          </Text>
 
                           <Radio.Group
                             orientation="vertical"
@@ -365,7 +367,7 @@ export default function SurveyVars({ formState, boxId, type }) {
                     </div>
 
                     {interestQs.length > 0 ? (
-                      <div className="mt-2 max-w-lg">
+                      <div className="mt-2 max-h-[500px] overflow-y-auto">
                         <div className="flex flex-col gap-2 max-w-2xl">
                           {interestQs.map((iqs, i) => {
                             if (iqs.options?.length > 0) {
@@ -428,7 +430,7 @@ export default function SurveyVars({ formState, boxId, type }) {
                   </Text>
                 </div>
 
-                <div className="flex flex-col gap-2 max-w-2xl">
+                <div className="flex flex-col gap-2 max-w-xl max-h-[500px] overflow-y-auto">
                   {surveyQs.map((sqs, i) => {
                     if (sqs.options?.length > 0) {
                       return (
@@ -469,43 +471,45 @@ export default function SurveyVars({ formState, boxId, type }) {
       {/* # QUESTION_POOL */}
       <div>
         <Text h3>Soru Havuzu</Text>
-        {answeredQuestions.length > 0 ? (
-          <>
-            <p className="text-gray-500 text-sm mb-1">
-              Aşağıda kutu eşleştirilmesinde kullanılması için soru-cevap bazlı
-              kriter seçimleriniz listelenmektedir.
-            </p>
+        <div>
+          {answeredQuestions.length > 0 ? (
+            <>
+              <p className="text-gray-500 text-sm mb-1">
+                Aşağıda kutu eşleştirilmesinde kullanılması için soru-cevap
+                bazlı kriter seçimleriniz listelenmektedir.
+              </p>
 
-            <ul>
-              {answeredQuestions.map((i, idx) => (
-                <li className="list-disc tracking-tighter" key={idx}>
-                  <strong>
-                    &quot;{i.details.questionText.limitText(50)}&quot;
-                  </strong>{' '}
-                  sorusuna{' '}
-                  <span className="text-[#7408a6] font-bold">
-                    {i.value.limitText(50)}
-                  </span>{' '}
-                  cevabını veren üyeler ile eşleştirilsin.
-                </li>
-              ))}
-            </ul>
+              <ul className="overflow-y-auto overflow-x-hidden max-h-[400px]">
+                {answeredQuestions.map((i, idx) => (
+                  <li className="list-disc tracking-tighter" key={idx}>
+                    <strong>
+                      &quot;{i.details.questionText.limitText(50)}&quot;
+                    </strong>{' '}
+                    sorusuna{' '}
+                    <span className="text-[#7408a6] font-bold">
+                      {i.value.limitText(50)}
+                    </span>{' '}
+                    cevabını veren üyeler ile eşleştirilsin.
+                  </li>
+                ))}
+              </ul>
 
-            <Button
-              icon={<FiSave size={20} />}
-              color="secondary"
-              className="w-full mt-4"
-              onClick={postSurvetVars}
-              flat
-            >
-              Kaydet
-            </Button>
-          </>
-        ) : (
-          <Text className="text-gray-600" p>
-            Filtreleme için henüz soru seçimi yapmadınız..
-          </Text>
-        )}
+              <Button
+                icon={<FiSave size={20} />}
+                color="secondary"
+                className="w-full mt-4"
+                onClick={postSurvetVars}
+                flat
+              >
+                Kaydet
+              </Button>
+            </>
+          ) : (
+            <Text className="text-gray-600" p>
+              Filtreleme için henüz soru seçimi yapmadınız..
+            </Text>
+          )}
+        </div>
       </div>
     </div>
   )
