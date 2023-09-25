@@ -295,8 +295,8 @@ export default function SurveyVars({ formState, boxId, type }) {
                               qs.InterestQuestionId
                             )}
                           >
-                            {qs.options.map((option) => (
-                              <Radio value={option.OptionText}>
+                            {qs.options.map((option, idx) => (
+                              <Radio key={idx} value={option.OptionText}>
                                 {option.OptionText}
                               </Radio>
                             ))}
@@ -384,8 +384,11 @@ export default function SurveyVars({ formState, boxId, type }) {
                                       iqs.InterestQuestionId
                                     )}
                                   >
-                                    {iqs.options.map((option) => (
-                                      <Radio value={option.OptionText}>
+                                    {iqs.options.map((option, idx) => (
+                                      <Radio
+                                        value={option.OptionText}
+                                        key={idx}
+                                      >
                                         {option.OptionText}
                                       </Radio>
                                     ))}
@@ -441,8 +444,8 @@ export default function SurveyVars({ formState, boxId, type }) {
                               sqs.InterestQuestionId
                             )}
                           >
-                            {sqs.options.map((soption) => (
-                              <Radio value={soption.OptionText}>
+                            {sqs.options.map((soption, idx) => (
+                              <Radio value={soption.OptionText} key={idx}>
                                 {soption.OptionText}
                               </Radio>
                             ))}
@@ -474,8 +477,8 @@ export default function SurveyVars({ formState, boxId, type }) {
             </p>
 
             <ul>
-              {answeredQuestions.map((i) => (
-                <li className="list-disc tracking-tighter">
+              {answeredQuestions.map((i, idx) => (
+                <li className="list-disc tracking-tighter" key={idx}>
                   <strong>
                     &quot;{i.details.questionText.limitText(50)}&quot;
                   </strong>{' '}
