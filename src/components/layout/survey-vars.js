@@ -19,9 +19,7 @@ String.prototype.limitText = function (maxLen = 100) {
 }
 
 const getNodeApiData = async (ep) => {
-  // !!
-  //const { data } = await axios.get('https://dene-sene.net/api/criteria' + ep)
-  const { data } = await axios.get('http://localhost:8000/api/criteria' + ep)
+  const { data } = await axios.get('https://dene-sene.net/api/criteria' + ep)
   return data
 }
 
@@ -92,6 +90,8 @@ export default function SurveyVars({ formState, boxId, type }) {
 
   React.useEffect(() => {
     const waitForRequest = async (callbackFnc) => {
+      await callbackFnc()
+
       const endPoints = ['/GetInterestHeaders', '/GetPersonalInterestQuestions']
 
       const allFetches = endPoints.map((e) => getNodeApiData(e))
@@ -143,8 +143,6 @@ export default function SurveyVars({ formState, boxId, type }) {
         const __data = await Promise.all(surveyQues)
         setSurveyQs(__data)
       }
-
-      callbackFnc()
     }
 
     waitForRequest(async () => {
@@ -191,7 +189,7 @@ export default function SurveyVars({ formState, boxId, type }) {
 
   const getDefaultValue = React.useCallback(
     (id) => {
-      console.log(id, answeredQuestions)
+      console.log('id:', id)
       const find = answeredQuestions.find((q) => q.questionId === id)
 
       return find?.value
@@ -483,7 +481,7 @@ export default function SurveyVars({ formState, boxId, type }) {
                   </strong>{' '}
                   sorusuna{' '}
                   <span className="text-[#7408a6] font-bold">
-                    {i.value.toLocaleUpperCase('tr-TR').limitText(50)}
+                    {i.value.limitText(50)}
                   </span>{' '}
                   cevabını veren üyeler ile eşleştirilsin.
                 </li>
