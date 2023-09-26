@@ -1,7 +1,6 @@
 import * as React from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
-import { checkCookie } from '@/utils'
 import { Text } from '@nextui-org/react'
 import Image from 'next/image'
 
@@ -76,8 +75,4 @@ export default function Home() {
       </div>
     </React.Fragment>
   )
-}
-
-export async function getServerSideProps(ctx) {
-  return checkCookie(ctx)
 }

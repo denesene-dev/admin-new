@@ -65,17 +65,7 @@ export default function LoginPage() {
       <div
         className={`h-screen w-full flex items-center justify-center ${styles['animated-bg']} overflow-hidden`}
       >
-        <div className="fixed top-0 left-0 bg-black/10 w-full h-full z-10"></div>
-        <div className="fixed top-0 left-0 z-20 w-full flex items-start justify-start p-4">
-          <Link
-            href="/"
-            className="text-white/70 transition-colors hover:text-white/90 leading-6 text-[15px] inline-flex items-center justify-center"
-            onClick={goHomeAction}
-          >
-            <BackIcon className="text-[15px] mr-2" />
-            <span className="underline tracking-tigher">Ana Sayfaya Dön</span>
-          </Link>
-        </div>
+        <div className="fixed top-0 left-0 w-full h-full z-10"></div>
         <div
           className="fixed bottom-[120px] -right-14 text-xs text-white/60 font-semibold tracking-widest"
           style={{
@@ -87,7 +77,7 @@ export default function LoginPage() {
         <div
           className={`${
             loading ? styles.loading : ''
-          } bg-white/90 p-10 rounded w-[384px] shadow-2xl z-[99] relative overflow-hidden transition-all`}
+          } bg-white/95 p-10 sm:rounded-3xl w-full sm:w-[384px] h-full sm:h-auto shadow-2xl z-[99] relative overflow-hidden transition-all`}
           id="animated-bg"
         >
           {loading && (
@@ -99,17 +89,19 @@ export default function LoginPage() {
             </>
           )}
           <div className="py-4 mb-4 flex items-center justify-center flex-col gap-4">
-            <Image
-              src="/logo.png"
-              alt="app_logo"
-              width={120}
-              height={120}
-              priority={true}
-            />
+            <Link href="https://dene-sene.com">
+              <Image
+                src="/logo.png"
+                alt="app_logo"
+                width={100}
+                height={100}
+                priority={true}
+              />
+            </Link>
             <h1 className="text-slate-900 font-bold text-2xl tracking-tighter">
               Admin Girişi
             </h1>
-            <p className="text-slate-700 text-center text-xs">
+            <p className="text-slate-700 text-center text-sm font-medium">
               Kullanıcı adınız ve şifrenizi kullanarak admin paneline
               erişebilirsiniz.
             </p>
@@ -117,11 +109,11 @@ export default function LoginPage() {
           <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
             <label
               htmlFor="username"
-              className="relative rounded-t overflow-hidden"
+              className="relative rounded-lg overflow-hidden"
             >
               <div
-                className={`${styles['animated-bg']} w-full h-full absolute top-0 left-0 z-99 opacity-10 pointer-events-none`}
-              ></div>
+                className={`${styles['animated-bg']} w-full h-full absolute top-0 left-0 z-99 opacity-20 pointer-events-none`}
+              />
               <TextField
                 id="username"
                 label="Admin ID"
@@ -142,11 +134,11 @@ export default function LoginPage() {
             </label>
             <label
               htmlFor="password"
-              className="relative rounded-t overflow-hidden"
+              className="relative rounded-lg overflow-hidden"
             >
               <div
-                className={`${styles['animated-bg']} w-full h-full absolute top-0 left-0 z-99 opacity-10 pointer-events-none`}
-              ></div>
+                className={`${styles['animated-bg']} w-full h-full absolute top-0 left-0 z-99 opacity-20 pointer-events-none`}
+              />
               <TextField
                 id="password"
                 label="Şifreniz"
@@ -170,12 +162,13 @@ export default function LoginPage() {
               type="submit"
               color="secondary"
               variant="contained"
+              style={{ borderRadius: "10px" }}
               disabled={!username || !password}
             >
-              Giriş Yap
+              GİRİŞ YAP
             </Button>
           </form>
-          <p className="mt-4 text-slate-600 text-xs">
+          <p className="mt-4 text-slate-500 text-xs font-medium">
             &copy; {new Date().getFullYear()} - Tüm Hakları Saklıdır.
           </p>
         </div>

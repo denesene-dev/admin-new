@@ -8,7 +8,7 @@ import ThemeChanger from '@/components/widgets/ThemeChanger'
 
 const Header = () => {
   const router = useRouter()
-  const removeCookie = useCookies(['admin_user'])[2]
+  const removeCookie = useCookies(['adminUser'])[2];
   const [showModal, setShowModal] = useState(false)
 
   const handleDropdownAction = (key) => {
@@ -18,7 +18,9 @@ const Header = () => {
   }
 
   const handleLogout = () => {
-    removeCookie(['adminUser'])
+    removeCookie(['adminUser'], {
+      path: "/"
+    })
     router.reload()
   }
 
