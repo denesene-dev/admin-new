@@ -301,8 +301,8 @@ export default function MarkaAnketleri() {
                   color="secondary"
                   onChange={handleChange}
                 >
-                  {customers.map((customerInfo) => (
-                    <MenuItem value={customerInfo.CustomerId}>
+                  {customers.map((customerInfo, index) => (
+                    <MenuItem value={customerInfo.CustomerId} key={index}>
                       {customerInfo.CustomerName}
                     </MenuItem>
                   ))}
@@ -326,8 +326,8 @@ export default function MarkaAnketleri() {
                   color="secondary"
                   onChange={(event) => setSelectedBrand(event.target.value)}
                 >
-                  {brands.map((brandInfo) => (
-                    <MenuItem value={brandInfo.Id}>{brandInfo.Name}</MenuItem>
+                  {brands.map((brandInfo, index) => (
+                    <MenuItem value={brandInfo.Id} key={index}>{brandInfo.Name}</MenuItem>
                   ))}
                 </Select>
               </FormControl>
