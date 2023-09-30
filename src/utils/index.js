@@ -107,3 +107,13 @@ export const redirectUrl = (slug = null, prefixes = []) => {
   const prefix = prefixes.join('/')
   return `${baseUrl}/${prefix}/${slug}`
 }
+
+/**
+ * 
+ * @param {string} uri 
+ * @returns {string} This function returns manipulated uri for images.
+ */
+export const manipulateURL = (uri) => {
+  const path = uri.slice(24);
+  return 'https://api.dnsn.com.tr' + path;
+}

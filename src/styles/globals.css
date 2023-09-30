@@ -237,3 +237,9 @@ html.dark-theme .table-actions:hover {
 .Mui-active {
   color: #7408a6 !important;
 }
+
+#image-picker {
+  display: grid;
+  grid-template: 1fr / repeat(3, 1fr);
+  grid-template-areas: "image controllers controllers";
+}
