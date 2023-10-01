@@ -80,7 +80,22 @@ button {
   width: 100%;
 }
 
-.zoom-in {
+.grid-card {
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  border: 1px solid #cfcccc;
+}
+
+.grid-card.active {
+  background-color: #7408a650;
+  border-color: #7408a6;
+}
+
+.grid-card:hover {
+  border-radius: 3.5rem;
+}
+
+/*.zoom-in {
   transform: scale(1);
   border: 1px solid transparent;
 }
@@ -88,14 +103,12 @@ button {
 .zoom-in:hover {
   transform: scale(1.1) !important;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
-}
+}*/
 
 ._grid-home {
   display: grid;
   --grid-number: 3;
   grid-template: auto / repeat(var(--grid-number), 1fr);
-  /* box-shadow: 0 10px 20px 3px rgba(0,0,0,.25);
-  border: 1px solid rgba(0,0,0,.1) */
 }
 
 html.dark-theme #sidebar {
@@ -242,4 +255,54 @@ html.dark-theme .table-actions:hover {
   display: grid;
   grid-template: 1fr / repeat(3, 1fr);
   grid-template-areas: "image controllers controllers";
+}
+
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.gradient-wrapper {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+  scale: .85;
+}
+
+.bg-gradient {
+  --size: 250px;
+  --speed: 50s;
+  --easing: cubic-bezier(0.8, 0.2, 0.2, 0.8);
+
+  width: var(--size);
+  height: var(--size);
+  filter: blur(calc(var(--size) / 5));
+  background-image: linear-gradient(#99FFCC, #7408a6);
+  animation: rotate var(--speed) var(--easing) alternate infinite;
+  transition: all 0.25s ease-out;
+  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+}
+
+@media (min-width: 720px) {
+  .bg-gradient {
+    --size: 500px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .bg-gradient {
+    background-image: linear-gradient(#1a7045, #7408a6);
+  }
+}
+
+img {
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
 }

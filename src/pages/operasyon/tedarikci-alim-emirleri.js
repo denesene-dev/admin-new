@@ -11,7 +11,7 @@ import {
   Textarea
 } from '@nextui-org/react'
 import { getServerSideData } from '@/utils/serverSideData'
-import { apiUrl, findAuthToken, title } from '@/utils'
+import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
 import s from '@/styles/table.module.css'
 import { MdOutlineDelete } from 'react-icons/md'
 import { useState, useEffect, useLayoutEffect } from 'react'
@@ -27,7 +27,7 @@ import { nanoid } from 'nanoid'
 import { AiOutlineAppstoreAdd } from 'react-icons/ai'
 
 const ProductReceive = ({ data }) => {
-  const t = 'Diğer Alım Emirleri'
+  const t = 'Tedarikçi Alım Emirleri'
   const pageTitle = title(t)
   const [token] = findAuthToken()
   const [delVisible, setDelVisible] = useState(false)
@@ -296,7 +296,7 @@ const ProductReceive = ({ data }) => {
                 }
               )
 
-              toast.success('Diğer Alım Emri başarıyla silindi!')
+              toast.success('Tedarikçi Alım Emri başarıyla silindi!')
               window.location.reload()
             }}
           >
@@ -685,7 +685,10 @@ const ProductReceive = ({ data }) => {
   )
 }
 
-export const getServerSideProps = async () => {
+export const getServerSideProps = async (ctx) => {
+  const isAuthorized = await checkCookie(ctx);
+  if (!isAuthorized) return { props: {} };
+
   return await getServerSideData('GetOtherReceiveOrders')
 }
 

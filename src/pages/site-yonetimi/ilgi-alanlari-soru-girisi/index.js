@@ -4,7 +4,7 @@ import { HiOutlineViewGridAdd } from 'react-icons/hi'
 import { FiEdit3 } from 'react-icons/fi'
 import { MdOutlineDeleteOutline } from 'react-icons/md'
 import { Button } from '@nextui-org/react'
-import { $fetch, redirectUrl, title } from '@/utils'
+import { $fetch, checkCookie, redirectUrl, title } from '@/utils'
 import { Grid, Card, Text } from '@nextui-org/react'
 import Container from '@/components/layout/content'
 import { useState } from 'react'
@@ -240,7 +240,11 @@ const InterestsPage = ({ data, interests }) => {
   )
 }
 
-export const getServerSideProps = async () => {
+export const getServerSideProps = async (ctx) => {
+  const isAuthorized = await checkCookie(ctx);
+
+  if (!isAuthorized) return { props: {} };
+
   const data = await getServerSideData('InterestQuestion/GetQuestionTree/false')
 
   const filteredData = data.props.data

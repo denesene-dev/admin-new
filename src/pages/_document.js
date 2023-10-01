@@ -13,7 +13,7 @@ class AppDocument extends Document {
 
   render() {
     return (
-      <Html lang="en">
+      <Html lang="tr">
         <Head>{CssBaseline.flush()}</Head>
         <body className='overflow-hidden'>
           <Main />

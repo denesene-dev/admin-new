@@ -17,11 +17,16 @@ import {
 import Image from 'next/image'
 import s from '@/styles/table.module.css'
 import { hideSidebar } from '@/components/modals/helpers'
-import { apiUrl, findAuthToken, manipulateURL } from '@/utils'
+import { apiUrl, checkCookie, findAuthToken, manipulateURL } from '@/utils'
 import { toast } from 'react-toastify'
 import { useImageStore } from '@/store'
 import ImagePicker from '@/components/custom/ImagePicker'
 import Link from 'next/link'
+
+export const getServerSideProps = async (ctx) => {
+  await checkCookie(ctx);
+  return { props: {} }; 
+}
 
 String.prototype.textLimit = function (maxLen = 24) {
   const val = this.trim()

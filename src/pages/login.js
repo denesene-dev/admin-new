@@ -9,7 +9,6 @@ import { $fetch, checkCookie } from '@/utils'
 import { Button, TextField } from '@mui/material'
 import AccountIcon from '@mui/icons-material/AccountCircle'
 import PasswordIcon from '@mui/icons-material/KeyRounded'
-import BackIcon from '@mui/icons-material/ArrowBackIos'
 import InputAdornment from '@mui/material/InputAdornment'
 import LinearProgress from '@mui/material/LinearProgress'
 import styles from '@/styles/login.module.css'
@@ -177,6 +176,7 @@ export default function LoginPage() {
   )
 }
 
-export async function getServerSideProps(ctx) {
-  return checkCookie(ctx, false)
-}
+export const getServerSideProps = async (ctx) => {
+  await checkCookie(ctx, false);
+  return { props: {} }
+};

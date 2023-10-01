@@ -1,7 +1,7 @@
 import CustomTable from '@/components/custom/table'
 import Head from 'next/head'
 import Container from '@/components/layout/content'
-import { $fetch } from '@/utils'
+import { $fetch, checkCookie } from '@/utils'
 import { Button } from '@nextui-org/react'
 import { HiOutlineViewGridAdd } from 'react-icons/hi'
 import { useEffect, useState } from 'react'
@@ -12,6 +12,14 @@ import { toast } from 'react-toastify'
 import { useRouter } from 'next/router'
 
 export async function getServerSideProps(ctx) {
+  const isAuthorized = await checkCookie(ctx)
+
+  if (!isAuthorized) {
+    return {
+      props: {}
+    }
+  }
+
   const itemId = ctx.query.id
 
   const data = await $fetch('InterestQuestion/GetBonusQuestionTree')

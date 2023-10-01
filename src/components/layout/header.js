@@ -1,7 +1,7 @@
 import styles from '@/styles/header.module.css'
 import { Avatar, Text, Dropdown, Modal, Button, Grid } from '@nextui-org/react'
 import { useCookies } from 'react-cookie'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/router'
 import WeatherWidget from '@/components/widgets/weatherService'
 import ThemeChanger from '@/components/widgets/ThemeChanger'
@@ -24,11 +24,9 @@ const Header = () => {
     router.reload()
   }
 
-  useEffect(() => {
-    // modal helper ---/-- sidebar zIndex
-    const Sidebar = document.getElementById('sidebar')
-    Sidebar.style.zIndex = showModal === true ? '999' : '999999'
-  }, [showModal])
+  if (router.pathname === '/404' || router.pathname === '/500') {
+    return <div className={styles.app_header} />
+  }
 
   return (
     <div className={styles.app_header}>

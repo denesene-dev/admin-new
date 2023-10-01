@@ -19,6 +19,7 @@ import {
   CgDanger,
   CloseIcon
 } from '@/utils/sidebar'
+import { useSidebarStore } from '@/store'
 
 const Sidebar = () => {
   const [menuItems, setMenuItems] = React.useState(sidebarItems)
@@ -29,6 +30,30 @@ const Sidebar = () => {
     status: null
   })
   const [animateRef] = useAutoAnimate()
+
+  const { filter } = useSidebarStore()
+
+  React.useEffect(() => {}, [])
+
+  React.useEffect(() => {
+    if (filter.length > 0 && !open) {
+      setOpen(true)
+    }
+
+    setMenuItems((prevState) =>
+      [...prevState].map((i) => {
+        if (filter.includes(i.id)) {
+          i.expanded = true
+        } else {
+          if (i?.type !== 'button' && i.expanded) {
+            delete i.expanded
+          }
+        }
+
+        return i
+      })
+    )
+  }, [filter])
 
   React.useEffect(() => {
     const { results, status } = search
@@ -44,6 +69,25 @@ const Sidebar = () => {
       setMenuItems([])
     }
   }, [search])
+
+  const handleMainGroupChange = React.useCallback(
+    (item) => {
+      const MENU_ITEMS = [...menuItems]
+
+      const itemIndex = MENU_ITEMS.findIndex((i) => i.id === item.id)
+
+      const clickedItem = menuItems[itemIndex]
+
+      if (!clickedItem.expanded) {
+        clickedItem.expanded = true
+      } else {
+        delete clickedItem.expanded
+      }
+
+      setMenuItems(menuItems)
+    },
+    [menuItems]
+  )
 
   const handleOpenState = () => {
     setOpen(!open)
@@ -136,7 +180,7 @@ const Sidebar = () => {
 
   const whenSidebarOpen = {
     head: (
-      <Link href="/" className={styles['app_sidebar__head_branding']}>
+      <div href="/" className={styles['app_sidebar__head_branding']}>
         <Image
           src="/images/logobutton.svg"
           width={30}
@@ -144,10 +188,10 @@ const Sidebar = () => {
           alt="logo"
           className="-mt-0.5"
         />
-        <Text className="whitespace-nowrap font-bold tracking-tigher hover:text-[#7d7d7d]">
+        <Text className="whitespace-nowrap font-bold tracking-tigher select-none">
           DNSN ADMIN
         </Text>
-      </Link>
+      </div>
     ),
     content: (
       <Grid.Container className="py-4">
@@ -198,8 +242,7 @@ const Sidebar = () => {
                             className="text-xl ml-2"
                           />
                         }
-                        color="gradient"
-                        className="w-full mb-2 text-base"
+                        className="w-full mb-2 text-base bg-purple-950"
                       >
                         {item.name}
                       </Button>
@@ -212,8 +255,11 @@ const Sidebar = () => {
                     key={item.id}
                     contentLeft={<item.icon size={22} />}
                     title={<Text h5>{item.name}</Text>}
-                    expanded={item?.expanded}
                     arrowIcon={<IoIosArrowBack />}
+                    onChange={() => handleMainGroupChange(item)}
+                    expanded={
+                      menuItems.find((i) => i.id === item.id)?.expanded ?? false
+                    }
                   >
                     <Button.Group
                       className="w-full overflow-hidden "
@@ -330,16 +376,10 @@ const Sidebar = () => {
       className={styles['app_sidebar']}
       style={{
         '--sidebar-width': `${open ? '365' : '60'}px`,
-        transform: `scale(${open ? '0.95' : '1'})`,
-        borderRadius: `${open ? '1.5em' : '0 1.5em 1.5em 0'}`,
-        marginLeft: open ? '15px' : '0'
+        borderRadius: `${open ? '0' : '0 1.5em 1.5em 0'}`
       }}
       id="sidebar"
     >
-      <div
-        className={styles['app_sidebar__overlay']}
-        id="sidebar_overlay"
-      ></div>
       <div
         className={styles['app_sidebar__head']}
         id="sidebar-heading"
@@ -408,7 +448,7 @@ const Sidebar = () => {
             style={
               open
                 ? {
-                    padding: '10px 2.5rem 10px 38px'
+                    padding: '6.5px 2.5rem 6.5px 38px'
                   }
                 : {
                     boxShadow: '0 5px 10px 0 #7408a663',

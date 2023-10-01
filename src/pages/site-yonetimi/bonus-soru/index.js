@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
-import { apiUrl, findAuthToken } from '@/utils'
+import { apiUrl, checkCookie, findAuthToken } from '@/utils'
 import { HiOutlineViewGridAdd } from 'react-icons/hi'
 import axios from 'axios'
 import { Button, Modal, Input, Text } from '@nextui-org/react'
@@ -11,6 +11,11 @@ import { toast } from 'react-toastify'
 import FlipCard from '@/components/custom/flip-card'
 import Image from 'next/image'
 import { BonusContext } from '@/context/BonusContext'
+
+export const getServerSideProps = async (ctx) => {
+  await checkCookie(ctx);
+  return { props: {} };
+}
 
 const inputProps = {
   clearable: true,

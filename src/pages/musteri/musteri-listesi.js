@@ -3,7 +3,7 @@ import Container from '@/components/layout/content'
 import { Button, Table, Tooltip, Modal, Text, Badge } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import { getServerSideData } from '@/utils/serverSideData'
-import { apiUrl, findAuthToken, title } from '@/utils'
+import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
 import { FaUserCog, FaUserPlus } from 'react-icons/fa'
 import { MdOutlineDelete } from 'react-icons/md'
 import { FiEdit2 } from 'react-icons/fi'
@@ -580,7 +580,10 @@ const CustomerList = ({ data, cities }) => {
   )
 }
 
-export const getServerSideProps = async () => {
+export const getServerSideProps = async (ctx) => {
+  const isAuthorized = await checkCookie(ctx);
+  if (!isAuthorized) return { props: {} }; 
+
   const customerData = (await getServerSideData('Customer')).props.data
   const { data: cities } = await axios.get(apiUrl('City'))
 

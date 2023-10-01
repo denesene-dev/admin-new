@@ -2,9 +2,8 @@ import Head from 'next/head'
 import Container from '@/components/layout/content'
 import { Button, Table } from '@nextui-org/react'
 import { getServerSideData } from '@/utils/serverSideData'
-import { title } from '@/utils'
+import { checkCookie, title } from '@/utils'
 import { MdFormatListBulletedAdd } from 'react-icons/md'
-import { useState } from 'react'
 
 const ReturnedBoxes = ({ data }) => {
   const t = 'İade Edilen Kutular'
@@ -65,7 +64,11 @@ const ReturnedBoxes = ({ data }) => {
   )
 }
 
-export const getServerSideProps = async () => {
+export const getServerSideProps = async (ctx) => {
+  const isAuthorized = await checkCookie(ctx);
+
+  if (!isAuthorized) return { props: {} };
+  
   return await getServerSideData('GetAllDamagedCargo')
 }
 

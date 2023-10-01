@@ -3,7 +3,7 @@ import Container from '@/components/layout/content'
 import { Button, Table, Tooltip, Modal, Text } from '@nextui-org/react'
 import Image from 'next/image'
 import { getServerSideData } from '@/utils/serverSideData'
-import { apiUrl, findAuthToken, title } from '@/utils'
+import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
 import s from '@/styles/table.module.css'
 import { MdOutlineDelete } from 'react-icons/md'
 import { useState, useEffect, useLayoutEffect } from 'react'
@@ -176,8 +176,14 @@ const PhysicalBoxes = ({ data }) => {
   )
 }
 
-export const getServerSideProps = async () => {
-  return await getServerSideData('GetPhysicalBoxes')
+export const getServerSideProps = async (ctx) => {
+  const isAuthorized = await checkCookie(ctx);
+
+  if (!isAuthorized) {
+    return { props: {} }
+  }
+
+  return await getServerSideData('GetPhysicalBoxes');
 }
 
 export default PhysicalBoxes

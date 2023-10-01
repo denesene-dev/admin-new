@@ -39,7 +39,6 @@ const TextEditor = () => {
 
   React.useEffect(() => {
     $fetch('GetWhatIsDnsnsAdminTexts').then((res) => {
-      console.log(res)
       setAdminTexts(res)
     })
   }, [trigger])
@@ -161,5 +160,10 @@ const TextEditor = () => {
   )
 }
 
-export const getServerSideProps = async (ctx) => checkCookie(ctx)
+export const getServerSideProps = async (ctx) => {
+  await checkCookie(ctx);
+  
+  return { props: {} }
+};
+
 export default TextEditor

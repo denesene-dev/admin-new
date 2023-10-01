@@ -15,7 +15,7 @@ import {
 } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import { getServerSideData } from '@/utils/serverSideData'
-import { apiUrl, findAuthToken, title } from '@/utils'
+import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
 import { MdOutlineDelete } from 'react-icons/md'
 import { FiEdit2 } from 'react-icons/fi'
 import { useState, useLayoutEffect } from 'react'
@@ -491,7 +491,9 @@ const WorkOrders = ({ data }) => {
   )
 }
 
-export const getServerSideProps = async () => {
+export const getServerSideProps = async (ctx) => {
+  const isAuthorized = await checkCookie(ctx);
+  if (!isAuthorized) return { props: {} }; 
   return await getServerSideData('GetProcessOrders')
 }
 

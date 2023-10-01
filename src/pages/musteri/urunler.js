@@ -7,7 +7,7 @@ import s from '@/styles/table.module.css'
 import { FiEdit2 } from 'react-icons/fi'
 import { toast } from 'react-toastify'
 import Head from 'next/head'
-import { apiUrl, findAuthToken, title } from '@/utils'
+import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
 import {
   Fragment,
   createContext,
@@ -21,6 +21,11 @@ import axios from 'axios'
 import { Alert } from '@mui/material'
 import AddProduct from '@/components/layout/add-product'
 import EditProduct from '@/components/layout/edit-product'
+
+export const getServerSideProps = async (ctx) => {
+  await checkCookie(ctx);
+  return { props: {} }; 
+}
 
 const HEADER_ITEMS = [
   'Ürün Adı',

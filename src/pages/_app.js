@@ -16,10 +16,6 @@ import {
   ThemeProvider as MdThemeProvider,
   createTheme as mdCreateTheme
 } from '@mui/material/styles'
-import { Cookies } from 'react-cookie'
-import { useLayoutEffect } from 'react'
-
-const cookies = new Cookies();
 
 export default function App({ Component, pageProps }) {
   const router = useRouter()
@@ -52,16 +48,6 @@ export default function App({ Component, pageProps }) {
       {children}
     </>
   )
-
-  useLayoutEffect(() => {
-    
-    if (
-      router && router.pathname !== "login"
-      && typeof cookies.get('adminUser') === "undefined") {
-      router.push("/login");
-    }
-
-  }, [router.pathname]);
 
   if (router?.pathname === '/login') {
     return (

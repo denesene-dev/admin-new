@@ -3,7 +3,7 @@ import Container from '@/components/layout/content'
 import { Button, Input, Table, Tooltip, Modal, Text } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import { getServerSideData } from '@/utils/serverSideData'
-import { apiUrl, findAuthToken, title } from '@/utils'
+import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
 import { BiMessageSquareAdd, BiSave } from 'react-icons/bi'
 import { BsPatchPlusFill } from 'react-icons/bs'
 import { MdOutlineDelete } from 'react-icons/md'
@@ -348,7 +348,10 @@ const BrandList = ({ data }) => {
   )
 }
 
-export const getServerSideProps = async () => {
+export const getServerSideProps = async (ctx) => {
+  const isAuthorized = await checkCookie(ctx);
+  if (!isAuthorized) return { props: {} }; 
+
   const ssrData = await getServerSideData('GetBrandsWithCustomer')
   const data = ssrData.props?.data
   const { data: brands } = await axios.get(apiUrl('Brand'))

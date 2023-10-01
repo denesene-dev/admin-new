@@ -3,7 +3,7 @@ import Container from '@/components/layout/content'
 import { Button } from '@nextui-org/react'
 import CustomTable from '@/components/custom/table'
 import { getServerSideData } from '@/utils/serverSideData'
-import { title } from '@/utils'
+import { checkCookie, title } from '@/utils'
 import { HiOutlineViewGridAdd } from 'react-icons/hi'
 import { KisiselOzelliklerSoru } from '@/components/modals/kisisel-ozellikler-soru'
 import { useState } from 'react'
@@ -82,7 +82,9 @@ const PersonalPreferences = ({ data }) => {
   )
 }
 
-export const getServerSideProps = async () => {
+export const getServerSideProps = async (ctx) => {
+  const isAuthorized = await checkCookie(ctx);
+  if (!isAuthorized) return { props: {} };
   return await getServerSideData('InterestQuestion/GetQuestionTree/true')
 }
 

@@ -1,9 +1,8 @@
 import Head from 'next/head'
 import Container from '@/components/layout/content'
 import { Button, Table, Tooltip, Badge, Modal, Text } from '@nextui-org/react'
-import { getServerSideData } from '@/utils/serverSideData'
 import s from '@/styles/table.module.css'
-import { apiUrl, findAuthToken, title } from '@/utils'
+import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
 import { HiOutlineViewGridAdd } from 'react-icons/hi'
 import { MdOutlineDelete } from 'react-icons/md'
 import { FiEdit2 } from 'react-icons/fi'
@@ -13,6 +12,11 @@ import Image from 'next/image'
 import axios from 'axios'
 import { hideSidebar } from '@/components/modals/helpers'
 import { toast } from 'react-toastify'
+
+export const getServerSideProps = async (ctx) => {
+  await checkCookie(ctx);
+  return { props: {} };
+}
 
 export const formatDate = (dateTimeString) => {
   const date = new Date(dateTimeString)

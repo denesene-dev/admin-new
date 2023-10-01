@@ -1,7 +1,7 @@
 import Head from 'next/head'
 import Container from '@/components/layout/content'
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { apiUrl, findAuthToken } from '@/utils'
+import { apiUrl, checkCookie, findAuthToken } from '@/utils'
 import { toast } from 'react-toastify'
 import axios from 'axios'
 import s from '@/styles/table.module.css'
@@ -19,6 +19,11 @@ import {
 } from '@nextui-org/react'
 import { hideSidebar } from '@/components/modals/helpers'
 import { Autocomplete, TextField } from '@mui/material'
+
+export const getServerSideProps = async (ctx) => {
+  await checkCookie(ctx);
+  return { props: {} };
+}
 
 const ScoreManagement = () => {
   const [scoreTypes, setScoreTypes] = useState([])

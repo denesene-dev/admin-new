@@ -11,7 +11,7 @@ import {
   Checkbox
 } from '@nextui-org/react'
 import { getServerSideData } from '@/utils/serverSideData'
-import { title } from '@/utils'
+import { checkCookie, title } from '@/utils'
 import { toast } from 'react-toastify'
 import { MdOutlineDelete } from 'react-icons/md'
 import { apiUrl, findAuthToken } from '@/utils'
@@ -35,6 +35,12 @@ const UI = {
     button: 'Değişiklikleri Kaydet'
   },
   empty: { title: '', button: '' }
+}
+
+export const getServerSideProps = async (ctx) => {
+  const isAuthorized = await checkCookie(ctx);
+  if (!isAuthorized) return { props: {} };
+  return await getServerSideData('GetBoxes')
 }
 
 export const formatDate = (dateTimeString) => {
@@ -447,10 +453,6 @@ const ProducedBoxes = ({ data }) => {
       </Container>
     </>
   )
-}
-
-export const getServerSideProps = async () => {
-  return await getServerSideData('GetBoxes')
 }
 
 export default ProducedBoxes

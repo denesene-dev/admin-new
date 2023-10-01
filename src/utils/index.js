@@ -41,34 +41,33 @@ export const $fetch = async (
 }
 
 /**
- * @param ctx
- * @param mustLogin
- * @returns {{props: {}}}
+ * 
+ * @param {*} ctx 
+ * @param {boolean} mustLogin 
+ * @returns 
  */
 export const checkCookie = (ctx, mustLogin = true) => {
-  const { req, res } = ctx
-  const { adminUser } = req.cookies
+  return new Promise((resolve, reject) => {
+    const { req, res } = ctx
+    const { adminUser } = req.cookies
 
-  const redirect = (location) => {
-    res.setHeader('Location', location)
-    res.statusCode = 302
-    res.end()
-  }
-
-  if ((mustLogin && !adminUser) || (!mustLogin && adminUser)) {
-    if (adminUser && !mustLogin) {
-      redirect('/')
-    } else {
-      redirect('/login')
+    const redirect = (location) => {
+      res.setHeader('Location', location)
+      res.statusCode = 302
+      res.end()
     }
-    return {
-      props: {}
-    }
-  }
 
-  return {
-    props: {}
-  }
+    if ((mustLogin && !adminUser) || (!mustLogin && adminUser)) {
+      if (adminUser && !mustLogin) {
+        redirect('/')
+      } else {
+        redirect('/login')
+      }
+      reject(false);
+    }
+
+    resolve(true);
+  })
 }
 
 /**
@@ -109,11 +108,11 @@ export const redirectUrl = (slug = null, prefixes = []) => {
 }
 
 /**
- * 
- * @param {string} uri 
+ *
+ * @param {string} uri
  * @returns {string} This function returns manipulated uri for images.
  */
 export const manipulateURL = (uri) => {
-  const path = uri.slice(24);
-  return 'https://api.dnsn.com.tr' + path;
+  const path = uri.slice(24)
+  return 'https://api.dnsn.com.tr' + path
 }

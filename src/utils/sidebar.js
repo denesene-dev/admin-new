@@ -264,8 +264,8 @@ export const sidebarItems = [
         to: '/operasyon/urun-alim-emirleri'
       },
       {
-        name: 'Diğer Alım Emirleri',
-        to: '/operasyon/diger-alim-emirleri'
+        name: 'Tedarikçi Alım Emirleri',
+        to: '/operasyon/tedarikci-alim-emirleri'
       }
     ],
     subUrl: '/stock'
@@ -280,7 +280,7 @@ export const WithTooltip = (props) => {
       color={props.color ?? 'primary'}
       placement="right"
       className={`${props.className} inline-flex items-center justify-center w-full h-[40px] rounded-[10px] cursor-pointer`}
-      style={{ border: '1px solid var(--border-color)', color: 'currentcolor' }}
+      style={{ border: `1px solid ${typeof props.external === 'undefined' ? 'var(--border-color)' : 'transparent'}`, color: 'currentcolor' }}
     >
       {props.children}
     </Tooltip>

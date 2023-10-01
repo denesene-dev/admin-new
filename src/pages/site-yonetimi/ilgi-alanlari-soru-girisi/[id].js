@@ -2,7 +2,7 @@ import CustomTable from '@/components/custom/table'
 import { getServerSideData } from '@/utils/serverSideData'
 import Head from 'next/head'
 import Container from '@/components/layout/content'
-import { $fetch } from '@/utils'
+import { $fetch, checkCookie } from '@/utils'
 import { Button } from '@nextui-org/react'
 import { HiOutlineViewGridAdd } from 'react-icons/hi'
 import { useState } from 'react'
@@ -10,6 +10,10 @@ import { KisiselOzelliklerSoru } from '@/components/modals/kisisel-ozellikler-so
 import NewOptionModal from '@/components/modals/kisisel-ozellikler-secenek'
 
 export async function getServerSideProps(ctx) {
+  const isAuthorized = await checkCookie(ctx);
+
+  if (!isAuthorized) return { props: {} };
+
   const itemId = ctx.query.id
   const fetchEndp = 'InterestQuestion/GetQuestionTree/false'
 
