@@ -2,7 +2,7 @@ import { Modal, Box } from '@mui/material'
 import { FiCopy } from 'react-icons/fi'
 import { useState, useEffect } from 'react'
 import { Button } from '@nextui-org/react'
-import { CloseIcon, hideSidebar, modalStyle } from './helpers'
+import { CloseIcon, modalStyle } from './helpers'
 import { useMemo } from 'react'
 import ListOptions from '../custom/list'
 import { toast } from 'react-toastify'
@@ -63,8 +63,6 @@ export const KisiselOzelliklerSoru = ({
       console.error('Failed to copy array to clipboard:', error)
     }
   }
-
-  useEffect(() => hideSidebar(state), [state])
 
   return (
     <>

@@ -10,7 +10,6 @@ import {
 } from '@mui/material'
 import { Tooltip, Button, Table, Modal, Text } from '@nextui-org/react'
 import axios from 'axios'
-import { hideSidebar } from '@/components/modals/helpers'
 import { useState, useEffect, useLayoutEffect } from 'react'
 import { MdOutlineDelete } from 'react-icons/md'
 import { toast } from 'react-toastify'
@@ -93,10 +92,6 @@ export default function NewBoxDetails({ formState, id, type }) {
   const closeHandler = () => {
     setVisible(false)
   }
-
-  useLayoutEffect(() => {
-    hideSidebar(visible)
-  }, [visible])
 
   useEffect(() => {
     axios.get(`${process.env.NEXT_PUBLIC_API_URL}/Product`).then(({ data }) => {

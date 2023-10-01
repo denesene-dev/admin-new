@@ -10,11 +10,10 @@ import BoxDefModal from '@/components/modals/boxdef'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import Image from 'next/image'
 import axios from 'axios'
-import { hideSidebar } from '@/components/modals/helpers'
 import { toast } from 'react-toastify'
 
 export const getServerSideProps = async (ctx) => {
-  await checkCookie(ctx);
+  checkCookie(ctx);
   return { props: {} };
 }
 
@@ -49,10 +48,6 @@ const BoxDefinitions = () => {
     setVisible(false)
     console.log('closed')
   }
-
-  useLayoutEffect(() => {
-    hideSidebar(visible)
-  }, [visible])
 
   const onEdit = async (info) => {
     const { data: getBoxInfo } = await axios.get(

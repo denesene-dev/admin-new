@@ -1,6 +1,5 @@
 import Head from 'next/head'
 import { nanoid } from 'nanoid'
-import { hideSidebar } from '@/components/modals/helpers'
 import Container from '@/components/layout/content'
 import {
   Button,
@@ -80,14 +79,6 @@ const WorkOrders = ({ data }) => {
   const [produced, setProduced] = useState(0)
   const [description, setDescription] = useState('')
   const [postType, setPostType] = useState('')
-
-  useLayoutEffect(() => {
-    hideSidebar(delVisible)
-  }, [delVisible])
-
-  useLayoutEffect(() => {
-    hideSidebar(workOrderVisible)
-  }, [workOrderVisible])
 
   const handleDatePicker = (e) => {
     const inputDateString = e.target.value
@@ -492,8 +483,7 @@ const WorkOrders = ({ data }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  const isAuthorized = await checkCookie(ctx);
-  if (!isAuthorized) return { props: {} }; 
+  checkCookie(ctx);
   return await getServerSideData('GetProcessOrders')
 }
 

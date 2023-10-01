@@ -16,7 +16,6 @@ import {
 } from '@mui/material'
 import Image from 'next/image'
 import s from '@/styles/table.module.css'
-import { hideSidebar } from '@/components/modals/helpers'
 import { apiUrl, checkCookie, findAuthToken, manipulateURL } from '@/utils'
 import { toast } from 'react-toastify'
 import { useImageStore } from '@/store'
@@ -24,7 +23,7 @@ import ImagePicker from '@/components/custom/ImagePicker'
 import Link from 'next/link'
 
 export const getServerSideProps = async (ctx) => {
-  await checkCookie(ctx);
+  checkCookie(ctx);
   return { props: {} }; 
 }
 
@@ -109,8 +108,6 @@ export default function MarkaAnketleri() {
   }, [])
 
   React.useLayoutEffect(() => {
-    hideSidebar(visible)
-
     if (visible === true && customers.length === 0) {
       axios.get(apiUrl('/Customer')).then(({ data }) => setCustomers(data))
     }

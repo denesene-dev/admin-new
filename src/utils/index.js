@@ -40,34 +40,23 @@ export const $fetch = async (
   }
 }
 
-/**
- * 
- * @param {*} ctx 
- * @param {boolean} mustLogin 
- * @returns 
- */
 export const checkCookie = (ctx, mustLogin = true) => {
-  return new Promise((resolve, reject) => {
-    const { req, res } = ctx
-    const { adminUser } = req.cookies
+  const { req, res } = ctx
+  const { adminUser } = req.cookies
 
-    const redirect = (location) => {
-      res.setHeader('Location', location)
-      res.statusCode = 302
-      res.end()
+  const redirect = (location) => {
+    res.setHeader('Location', location)
+    res.statusCode = 302
+    res.end()
+  }
+
+  if ((mustLogin && !adminUser) || (!mustLogin && adminUser)) {
+    if (adminUser && !mustLogin) {
+      redirect('/')
+    } else {
+      redirect('/login')
     }
-
-    if ((mustLogin && !adminUser) || (!mustLogin && adminUser)) {
-      if (adminUser && !mustLogin) {
-        redirect('/')
-      } else {
-        redirect('/login')
-      }
-      reject(false);
-    }
-
-    resolve(true);
-  })
+  }
 }
 
 /**

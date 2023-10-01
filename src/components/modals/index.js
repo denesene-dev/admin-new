@@ -1,5 +1,5 @@
 import { Modal, Box } from '@mui/material'
-import { modalStyle, CloseIcon, hideSidebar } from './helpers'
+import { modalStyle, CloseIcon } from './helpers'
 import { useEffect, useState } from 'react'
 import { FiSave } from 'react-icons/fi'
 import { VscGitPullRequestCreate } from 'react-icons/vsc'
@@ -10,8 +10,6 @@ import { toast } from 'react-toastify'
 
 const Provider = ({ type, state, setState, title, children }) => {
   if (!type) throw new Error('Modal type is not defined')
-
-  useEffect(() => hideSidebar(state), [state])
 
   return (
     <Modal

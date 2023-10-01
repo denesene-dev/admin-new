@@ -12,13 +12,7 @@ import { toast } from 'react-toastify'
 import { useRouter } from 'next/router'
 
 export async function getServerSideProps(ctx) {
-  const isAuthorized = await checkCookie(ctx)
-
-  if (!isAuthorized) {
-    return {
-      props: {}
-    }
-  }
+  checkCookie(ctx)
 
   const itemId = ctx.query.id
 

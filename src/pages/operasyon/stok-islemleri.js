@@ -18,7 +18,6 @@ import { FiEdit2, FiSearch } from 'react-icons/fi'
 import { RxCube } from 'react-icons/rx'
 import { TbCubeSend } from 'react-icons/tb'
 import { Autocomplete, TextField } from '@mui/material'
-import { hideSidebar } from '@/components/modals/helpers'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 
@@ -81,29 +80,11 @@ const Stock = ({ data }) => {
     setStockVisible(false)
     setType('add')
   }
+
   const closeAddProduct = () => {
     setAddProduct(false)
     setDelProductVisible(false)
   }
-  useLayoutEffect(() => {
-    hideSidebar(delVisible)
-  }, [delVisible])
-
-  useLayoutEffect(() => {
-    hideSidebar(addVisible)
-  }, [addVisible])
-
-  useLayoutEffect(() => {
-    hideSidebar(addProduct)
-  }, [addProduct])
-
-  useLayoutEffect(() => {
-    hideSidebar(stockVisible)
-  }, [stockVisible])
-
-  useLayoutEffect(() => {
-    hideSidebar(delProductVisible)
-  }, [delProductVisible])
 
   useEffect(() => {
     const fetchTypes = async () => {

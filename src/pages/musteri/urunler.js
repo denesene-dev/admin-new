@@ -16,14 +16,13 @@ import {
   useLayoutEffect,
   useState
 } from 'react'
-import { hideSidebar } from '@/components/modals/helpers'
 import axios from 'axios'
 import { Alert } from '@mui/material'
 import AddProduct from '@/components/layout/add-product'
 import EditProduct from '@/components/layout/edit-product'
 
 export const getServerSideProps = async (ctx) => {
-  await checkCookie(ctx);
+  checkCookie(ctx);
   return { props: {} }; 
 }
 
@@ -156,10 +155,6 @@ const ProductsPage = () => {
       : search.length > 0 && searchResults.length > 0
       ? searchResults
       : []
-
-  useLayoutEffect(() => {
-    hideSidebar(modal.isVisible)
-  }, [modal.isVisible])
 
   const closeModal = () => {
     setModal(initialmodal)

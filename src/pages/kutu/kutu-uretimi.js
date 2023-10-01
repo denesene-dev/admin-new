@@ -21,7 +21,6 @@ import s from '@/styles/table.module.css'
 import { Autocomplete, TextField } from '@mui/material'
 import Image from 'next/image'
 import axios from 'axios'
-import { hideSidebar } from '@/components/modals/helpers'
 import { nanoid } from 'nanoid'
 import { formatDate as REFORMAT_DATE_FOR_PAYLOAD } from '@/components/layout/new-box'
 
@@ -38,8 +37,7 @@ const UI = {
 }
 
 export const getServerSideProps = async (ctx) => {
-  const isAuthorized = await checkCookie(ctx);
-  if (!isAuthorized) return { props: {} };
+  checkCookie(ctx);
   return await getServerSideData('GetBoxes')
 }
 
@@ -114,14 +112,6 @@ const ProducedBoxes = ({ data }) => {
       console.error('Error details: ', e)
     }
   }
-
-  useLayoutEffect(() => {
-    hideSidebar(delVisible)
-  }, [delVisible])
-
-  useLayoutEffect(() => {
-    hideSidebar(produceVisible)
-  }, [produceVisible])
 
   const handleDatePicker = (e, set) => {
     const inputDateString = e.target.value

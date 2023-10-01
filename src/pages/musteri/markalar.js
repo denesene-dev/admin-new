@@ -12,7 +12,6 @@ import { useEffect, useState, useLayoutEffect } from 'react'
 import { Autocomplete, TextField } from '@mui/material'
 import axios from 'axios'
 import { toast } from 'react-toastify'
-import { hideSidebar } from '@/components/modals/helpers'
 
 const UI = {
   add: {
@@ -45,10 +44,6 @@ const BrandList = ({ data }) => {
   const [type, setType] = useState('add')
 
   const ui = UI[type]
-
-  useLayoutEffect(() => {
-    hideSidebar(visible)
-  }, [visible])
 
   const handleFileChange = (event) => {
     const file = event.target.files[0]
@@ -349,8 +344,7 @@ const BrandList = ({ data }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  const isAuthorized = await checkCookie(ctx);
-  if (!isAuthorized) return { props: {} }; 
+  checkCookie(ctx);
 
   const ssrData = await getServerSideData('GetBrandsWithCustomer')
   const data = ssrData.props?.data

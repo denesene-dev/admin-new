@@ -8,7 +8,6 @@ import s from '@/styles/table.module.css'
 import { MdOutlineDelete } from 'react-icons/md'
 import { useState, useEffect, useLayoutEffect } from 'react'
 import { FiEdit2 } from 'react-icons/fi'
-import { hideSidebar } from '@/components/modals/helpers'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 
@@ -18,12 +17,10 @@ const PhysicalBoxes = ({ data }) => {
   const [delVisible, setDelVisible] = useState(false)
   const [deletableFBoxID, setDeletableFBoxID] = useState(null)
   const [token] = findAuthToken()
+  
   const closeDelHandler = () => {
     setDelVisible(false)
   }
-  useLayoutEffect(() => {
-    hideSidebar(delVisible)
-  }, [delVisible])
 
   const fetchData = async () => {
     try {
@@ -177,11 +174,7 @@ const PhysicalBoxes = ({ data }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  const isAuthorized = await checkCookie(ctx);
-
-  if (!isAuthorized) {
-    return { props: {} }
-  }
+  checkCookie(ctx);
 
   return await getServerSideData('GetPhysicalBoxes');
 }

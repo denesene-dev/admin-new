@@ -1,5 +1,4 @@
 import { Button, Input, Modal, Text } from '@nextui-org/react'
-import { hideSidebar } from './helpers'
 import {
   Fragment,
   createContext,
@@ -133,10 +132,6 @@ const BoxDefModal = ({ state, type, setData }) => {
     'SelectionEndDate',
     'SelectionStartDate'
   ]
-
-  useLayoutEffect(() => {
-    hideSidebar(isVisible)
-  }, [isVisible, activeStep])
 
   const closeHandler = () => {
     // Set modal state to false

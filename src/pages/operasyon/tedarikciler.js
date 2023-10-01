@@ -1,6 +1,5 @@
 import Head from 'next/head'
 import { nanoid } from 'nanoid'
-import { hideSidebar } from '@/components/modals/helpers'
 import Container from '@/components/layout/content'
 import {
   Button,
@@ -78,22 +77,6 @@ const Suppliers = ({ data }) => {
     setType('add')
     setIsNewLocation(true)
   }
-
-  useLayoutEffect(() => {
-    hideSidebar(delVisible)
-  }, [delVisible])
-
-  useLayoutEffect(() => {
-    hideSidebar(addVisible)
-  }, [addVisible])
-
-  useLayoutEffect(() => {
-    hideSidebar(editVisible)
-  }, [editVisible])
-
-  useLayoutEffect(() => {
-    hideSidebar(locVisible)
-  }, [locVisible])
 
   const setEditData = (obj) => {
     setIsActive(true)
@@ -773,8 +756,7 @@ const Suppliers = ({ data }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  const isAuthorized = await checkCookie(ctx);
-  if (!isAuthorized) return { props: {} };
+  checkCookie(ctx);
 
   return await getServerSideData('GetSuppliers')
 }

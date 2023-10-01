@@ -1,4 +1,3 @@
-import { hideSidebar } from '@/components/modals/helpers'
 import { formatDate } from '@/pages/kutu/kutu-tanim'
 import { apiUrl, findAuthToken } from '@/utils'
 import { Alert } from '@mui/material'
@@ -176,10 +175,6 @@ export default function BoxMatcing({ boxId, type }) {
       closeModal()
     }
   }
-
-  useLayoutEffect(() => {
-    hideSidebar(modal.isVisible)
-  }, [modal.isVisible])
 
   useEffect(() => {
     getMatches()

@@ -241,9 +241,7 @@ const InterestsPage = ({ data, interests }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  const isAuthorized = await checkCookie(ctx);
-
-  if (!isAuthorized) return { props: {} };
+  checkCookie(ctx);
 
   const data = await getServerSideData('InterestQuestion/GetQuestionTree/false')
 

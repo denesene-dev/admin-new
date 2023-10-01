@@ -161,7 +161,7 @@ const TextEditor = () => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  await checkCookie(ctx);
+  checkCookie(ctx);
   
   return { props: {} }
 };

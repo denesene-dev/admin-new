@@ -8,7 +8,7 @@ import Container from '@/components/layout/content'
 import { checkCookie } from '@/utils'
 
 export const getServerSideProps = async (ctx) => {
-  await checkCookie(ctx);
+  checkCookie(ctx);
   return { props: {} };
 }
 

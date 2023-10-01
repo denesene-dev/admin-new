@@ -15,9 +15,4 @@ export const modalStyle = {
   overflowY: 'auto'
 }
 
-export const hideSidebar = (s) => {
-  const Sidebar = document.getElementById('sidebar')
-  Sidebar.style.zIndex = s === true ? '999' : '999999'
-}
-
 export { CloseIcon }

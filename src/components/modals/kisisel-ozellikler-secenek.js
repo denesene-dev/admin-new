@@ -7,7 +7,7 @@ import {
   Select,
   TextField
 } from '@mui/material'
-import { modalStyle, hideSidebar, CloseIcon } from './helpers'
+import { modalStyle, CloseIcon } from './helpers'
 import { useEffect, useState } from 'react'
 import { AiOutlineAppstoreAdd } from 'react-icons/ai'
 import { Button } from '@nextui-org/react'
@@ -27,8 +27,6 @@ const modal = ({ state, setState, item, modalType = 'add' }) => {
   const [imagePreview, setImagePreview] = useState('')
 
   const [token] = findAuthToken()
-
-  useEffect(() => hideSidebar(state), [state])
 
   function handleClose() {
     setState(false)

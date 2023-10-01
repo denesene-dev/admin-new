@@ -177,6 +177,6 @@ export default function LoginPage() {
 }
 
 export const getServerSideProps = async (ctx) => {
-  await checkCookie(ctx, false);
+  checkCookie(ctx, false);
   return { props: {} }
 };

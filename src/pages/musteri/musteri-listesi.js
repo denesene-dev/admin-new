@@ -10,7 +10,6 @@ import { FiEdit2 } from 'react-icons/fi'
 import { useState, useLayoutEffect } from 'react'
 import axios from 'axios'
 import { toast } from 'react-toastify'
-import { hideSidebar } from '@/components/modals/helpers'
 import {
   Tabs,
   Tab,
@@ -69,10 +68,6 @@ const CustomerList = ({ data, cities }) => {
   }
 
   const ui = UI_SETTINGS[type]
-
-  useLayoutEffect(() => {
-    hideSidebar(visible)
-  }, [visible])
 
   const closeDelHandler = () => {
     setDelVisible(false)
@@ -581,8 +576,7 @@ const CustomerList = ({ data, cities }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  const isAuthorized = await checkCookie(ctx);
-  if (!isAuthorized) return { props: {} }; 
+  checkCookie(ctx);
 
   const customerData = (await getServerSideData('Customer')).props.data
   const { data: cities } = await axios.get(apiUrl('City'))

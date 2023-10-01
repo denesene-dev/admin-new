@@ -17,11 +17,10 @@ import {
   Button,
   Switch
 } from '@nextui-org/react'
-import { hideSidebar } from '@/components/modals/helpers'
 import { Autocomplete, TextField } from '@mui/material'
 
 export const getServerSideProps = async (ctx) => {
-  await checkCookie(ctx);
+  checkCookie(ctx);
   return { props: {} };
 }
 
@@ -90,10 +89,6 @@ const ScoreManagement = () => {
       toast.error('Bazı bilgiler getirilemedi!')
     }
   }
-
-  useLayoutEffect(() => {
-    hideSidebar(visible)
-  }, [visible])
 
   useEffect(() => {
     init()

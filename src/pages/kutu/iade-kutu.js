@@ -65,9 +65,7 @@ const ReturnedBoxes = ({ data }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  const isAuthorized = await checkCookie(ctx);
-
-  if (!isAuthorized) return { props: {} };
+  checkCookie(ctx);
   
   return await getServerSideData('GetAllDamagedCargo')
 }

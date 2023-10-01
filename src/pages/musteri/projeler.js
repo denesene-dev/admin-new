@@ -1,6 +1,5 @@
 import Head from 'next/head'
 import { nanoid } from 'nanoid'
-import { hideSidebar } from '@/components/modals/helpers'
 import Container from '@/components/layout/content'
 import {
   Button,
@@ -42,22 +41,6 @@ const Projects = ({ data }) => {
   const [editVisible, setEditVisible] = useState(false)
   const [delVisible, setDelVisible] = useState(false)
   const [workOrderVisible, setWorkOrderVisible] = useState(false)
-
-  useLayoutEffect(() => {
-    hideSidebar(delVisible)
-  }, [delVisible])
-
-  useLayoutEffect(() => {
-    hideSidebar(editVisible)
-  }, [editVisible])
-
-  useLayoutEffect(() => {
-    hideSidebar(visible)
-  }, [visible])
-
-  useLayoutEffect(() => {
-    hideSidebar(workOrderVisible)
-  }, [workOrderVisible])
 
   const payload = {
     ProjectName: projectName,
@@ -427,8 +410,7 @@ const Projects = ({ data }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  const isAuthorized = await checkCookie(ctx);
-  if (!isAuthorized) return { props: {} }; 
+  checkCookie(ctx);
 
   return await getServerSideData('GetProjects')
 }

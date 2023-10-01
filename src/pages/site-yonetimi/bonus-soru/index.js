@@ -6,14 +6,13 @@ import { Button, Modal, Input, Text } from '@nextui-org/react'
 import Container from '@/components/layout/content'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
-import { hideSidebar } from '@/components/modals/helpers'
 import { toast } from 'react-toastify'
 import FlipCard from '@/components/custom/flip-card'
 import Image from 'next/image'
 import { BonusContext } from '@/context/BonusContext'
 
 export const getServerSideProps = async (ctx) => {
-  await checkCookie(ctx);
+  checkCookie(ctx);
   return { props: {} };
 }
 
@@ -81,10 +80,6 @@ const BonusQuestionPage = () => {
       controller.abort()
     }
   }, [])
-
-  useEffect(() => {
-    hideSidebar(visible)
-  }, [visible])
 
   useEffect(() => {
     const controller = new AbortController()

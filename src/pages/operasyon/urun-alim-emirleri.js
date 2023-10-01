@@ -20,7 +20,6 @@ import { AiOutlineAppstoreAdd } from 'react-icons/ai'
 import { TbPaperBag } from 'react-icons/tb'
 import { SiWebpack } from 'react-icons/si'
 import { Autocomplete, TextField } from '@mui/material'
-import { hideSidebar } from '@/components/modals/helpers'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import { formatDate } from './stok-islemleri'
@@ -49,18 +48,6 @@ const ProductReceive = ({ data }) => {
   const [products, setProducts] = useState([])
   const [quantity, setQuantity] = useState('')
   const [selectedProduct, setSelectedProduct] = useState(null)
-
-  useLayoutEffect(() => {
-    hideSidebar(delVisible)
-  }, [delVisible])
-
-  useLayoutEffect(() => {
-    hideSidebar(showVisible)
-  }, [showVisible])
-
-  useLayoutEffect(() => {
-    hideSidebar(addVisible)
-  }, [addVisible])
 
   const closeHandler = () => {
     setDelVisible(false)
@@ -688,8 +675,7 @@ const ProductReceive = ({ data }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  const isAuthorized = await checkCookie(ctx);
-  if (!isAuthorized) return { props: {} };
+  checkCookie(ctx);
 
   return await getServerSideData('GetProductReceiveOrders')
 }
