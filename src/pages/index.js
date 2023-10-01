@@ -125,7 +125,7 @@ export default function Home() {
               >
                 <div
                   className={`
-                cursor-pointer select-none grid-card transition-all duration-300 m-6 p-5 rounded-3xl w-full
+                cursor-pointer select-none grid-card dark:bg-black/50 transition-all duration-300 m-6 p-5 rounded-3xl w-full
                 ${filter.includes(state.sidebarButtonId) ? 'active' : ''}
                 `}
                 >
