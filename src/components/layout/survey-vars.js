@@ -10,6 +10,7 @@ import s from '@/styles/table.module.css'
 import { MdKeyboardArrowLeft } from 'react-icons/md'
 import { FiSave } from 'react-icons/fi'
 import { toast } from 'react-toastify'
+import { manipulateURL } from '@/utils'
 
 String.prototype.limitText = function (maxLen = 100) {
   if (this.length > maxLen + 3) {
@@ -83,10 +84,6 @@ export default function SurveyVars({ formState, boxId, type }) {
 
     return null
   }, [type.t, boxId])
-
-  React.useEffect(() => {
-    console.log(answeredQuestions)
-  }, [answeredQuestions])
 
   React.useEffect(() => {
     const waitForRequest = async (callbackFnc) => {
@@ -189,7 +186,6 @@ export default function SurveyVars({ formState, boxId, type }) {
 
   const getDefaultValue = React.useCallback(
     (id) => {
-      console.log('id:', id)
       const find = answeredQuestions.find((q) => q.questionId === id)
 
       return find?.value
@@ -333,7 +329,7 @@ export default function SurveyVars({ formState, boxId, type }) {
                             </span>
 
                             <Image
-                              src={interest.InterestImageUrl}
+                              src={manipulateURL(interest.InterestImageUrl)}
                               fill
                               className="object-cover"
                             />
