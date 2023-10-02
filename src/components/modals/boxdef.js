@@ -220,7 +220,7 @@ const BoxDefModal = ({ state, type, setData }) => {
       preventClose
       open={isVisible}
       onClose={closeHandler}
-      width="60vw"
+      width="80vw"
     >
       <Modal.Header>
         <Text size={18}>{headerText}</Text>
