@@ -1,6 +1,6 @@
 import Head from 'next/head'
 import Container from '@/components/layout/content'
-import { Button, Input, Table, Tooltip, Modal, Text } from '@nextui-org/react'
+import { Button, Input, Table, Tooltip, Modal, Text, Textarea } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import { getServerSideData } from '@/utils/serverSideData'
 import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
@@ -8,10 +8,12 @@ import { BiMessageSquareAdd, BiSave } from 'react-icons/bi'
 import { BsPatchPlusFill } from 'react-icons/bs'
 import { MdOutlineDelete } from 'react-icons/md'
 import { FiEdit2 } from 'react-icons/fi'
-import { useEffect, useState, useLayoutEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Autocomplete, TextField } from '@mui/material'
 import axios from 'axios'
 import { toast } from 'react-toastify'
+import { useImageStore } from '@/store'
+import ImagePicker from '@/components/custom/ImagePicker'
 
 const UI = {
   add: {
@@ -37,33 +39,45 @@ const BrandList = ({ data }) => {
   const [customers, setCustomers] = useState([])
   const [customerID, setCustomerID] = useState(null)
   const [brandName, setBrandName] = useState('')
+  const [brandDetail, setBrandDetail] = useState('')
   const [deletableBrandID, setDeletableBrandID] = useState('')
+  const [brands, setBrands] = useState(data)
 
   const [visible, setVisible] = useState(false)
   const [delVisible, setDelVisible] = useState(false)
   const [type, setType] = useState('add')
 
-  const ui = UI[type]
+  const reloadData = async () => {
+    try {
+      const { data } = await axios.get(apiUrl('GetBrandsWithCustomer'), {
+        headers: { Authorization: `Bearer ${token}` }
+      })
 
-  const handleFileChange = (event) => {
-    const file = event.target.files[0]
+      const { data: brands } = await axios.get(apiUrl('Brand'), {
+        headers: { Authorization: `Bearer ${token}` }
+      })
 
-    const formData = new FormData()
-    const fileReader = new FileReader()
+      const withImages = data.reduce((acc, val) => {
+        const findById = brands?.find((i) => i?.Id === val?.Id)
+        const brandPhoto = findById?.BrandPhoto
 
-    fileReader.onload = (event) => {
-      const result = event.target.result
-      setPreview(result)
+        if (typeof brandPhoto !== 'undefined') {
+          acc.push({ ...val, BrandPhoto: brandPhoto })
+        }
+
+        return acc
+      }, [])
+
+      setBrands(withImages)
+    } catch (error) {
+      toast.error('Markalar Yüklenemiyor.')
+      console.error(error)
     }
-
-    fileReader.readAsBinaryString(file)
-
-    formData.append('image', file)
-    setBinaryData(formData)
   }
 
-  const [binaryData, setBinaryData] = useState(null)
-  const [preview, setPreview] = useState(null)
+  const ui = UI[type]
+
+  const { isDataAvailable, postImage, setPreviewMode, reset } = useImageStore()
 
   const [extra, setExtra] = useState(null)
 
@@ -79,6 +93,7 @@ const BrandList = ({ data }) => {
       payload.Id = extra.id
       payload.BrandPhoto = extra.photo
     }
+
     try {
       const { data } = await axios[extra !== null ? 'put' : 'post'](
         apiUrl(`Brand/${extra?.id ?? ''}`),
@@ -90,30 +105,53 @@ const BrandList = ({ data }) => {
 
       const brandId = data?.Id
 
-      if (binaryData && typeof brandId !== 'undefined') {
-        await axios.post(apiUrl(`UploadBrandPhoto?id=${brandId}`), binaryData, {
-          headers: { Authorization: 'Bearer ' + token }
-        })
+      if (type === 'add') {
+        if (isDataAvailable && typeof brandId === 'undefined') {
+          toast.error(
+            'Marka resmi yüklenirken bir hata oluştu, lütfen tekrar yüklemeyi deneyiniz.'
+          )
+        } else {
+          if (
+            isDataAvailable &&
+            !(await postImage('/UploadBrandPhoto?id=' + brandId))
+          ) {
+            toast.error('Seçtiğiniz resim ilgili markaya eklenemedi.')
+          }
+        }
+
+        toast.success('Değişiklikleriniz başarıyla kaydedildi')
       }
 
-      toast.success('Değişiklikleriniz başarıyla kaydedildi')
-      window.location.reload()
+      if (type === 'edit') {
+        if (isDataAvailable && typeof extra?.id === 'undefined') {
+          toast.error(
+            'Marka resmi yüklenirken bir hata oluştu, lütfen tekrar yüklemeyi deneyiniz.'
+          )
+        } else {
+          if (
+            isDataAvailable &&
+            !(await postImage('/UploadBrandPhoto?id=' + extra.id))
+          ) {
+            toast.error('Marka Resmi Güncellenemedi.')
+          }
+        }
+      }
     } catch (e) {
-      toast.error(
-        'Bir sorunla karşılaştık, ne sen sör ne ben söylim. Ama konsola bakabiliriz!'
-      )
-      console.error('Error details: ', e)
+      toast.error('Bir Sorun Oluştu.')
+    } finally {
+      await reloadData()
+      closeHandler()
     }
   }
 
   const closeHandler = () => {
     setCustomerID(null)
     setBrandName(null)
-    setBinaryData(null)
-    setPreview(null)
     setExtra(null)
     setVisible(false)
+    reset()
   }
+
   const closeDelHandler = () => {
     setDelVisible(false)
   }
@@ -137,8 +175,7 @@ const BrandList = ({ data }) => {
         }, [])
       )
     } catch (e) {
-      // handle error
-      toast.error('Fetch atılamadı')
+      toast.error('Bir Sorun Oluştu.')
       console.error(e)
     }
   }
@@ -156,17 +193,6 @@ const BrandList = ({ data }) => {
         title={t}
         endContent={
           <>
-            {/* <div>
-              <Input
-                underlined
-                contentLeft={
-                  <TbBrandComedyCentral className="text-[#7408a6]" />
-                }
-                placeholder="Marka Arayın"
-                type="search"
-              />
-            </div> */}
-
             <Button
               icon={<BiMessageSquareAdd size={20} fill="currentColor" />}
               color="secondary"
@@ -202,12 +228,19 @@ const BrandList = ({ data }) => {
               flat
               color="warning"
               onPress={async () => {
-                await axios.delete(apiUrl(`Brand/${deletableBrandID}`), {
-                  headers: { Authorization: 'Bearer ' + token }
-                })
+                try {
+                  await axios.delete(apiUrl(`Brand/${deletableBrandID}`), {
+                    headers: { Authorization: 'Bearer ' + token }
+                  })
 
-                toast.success('Marka başarıyla silindi!')
-                window.location.reload()
+                  toast.success('Marka Başarıyla Silindi.')
+                } catch (e) {
+                  toast.error('Marka Silinemedi.')
+                } finally {
+                  //window.location.reload()
+                  await reloadData()
+                  closeDelHandler()
+                }
               }}
             >
               Eminim
@@ -216,7 +249,9 @@ const BrandList = ({ data }) => {
         </Modal>
         <Modal onClose={closeHandler} open={visible} closeButton blur>
           <Modal.Header>
-            <h4 className="text-[#7408a6]">{ui.title}</h4>
+            <h4 className="text-[#7408a6] dark:text-purple-300 tracking-wide">
+              {ui.title}
+            </h4>
           </Modal.Header>
           <Modal.Body>
             <Autocomplete
@@ -251,26 +286,20 @@ const BrandList = ({ data }) => {
               value={brandName}
               onChange={(e) => setBrandName(e.target.value)}
             />
-            <Text className="text-[#7408a6]">Marka Resmi (Opsiyonel)</Text>
-            <div
-              className="flex justify-between w-full"
-              style={{
-                padding: binaryData !== null ? '0 1em' : '0',
-                height: binaryData !== null ? '150px' : 'auto',
-                alignItems: binaryData !== null ? 'center' : 'flex-start'
-              }}
-            >
-              <input type="file" onChange={handleFileChange} />
-              {preview && (
-                <div className="w-[250px] h-full overflow-hidden rounded-2xl">
-                  <img
-                    src={`data:image/jpeg;base64,${btoa(preview)}`}
-                    alt="Uploaded"
-                    className="object-fit w-full h-full"
-                  />
-                </div>
-              )}
-            </div>
+            <Textarea
+              bordered
+              status="secondary" 
+              label="Marka Açıklaması"
+              labelPlacement="outside"
+              placeholder="Marka Açıklaması giriniz. "
+              onChange={(e) => setBrandDetail(e.target.value)}
+            />
+            <Text className="text-[#7408a6] dark:text-purple-300">
+              Marka Resmi (Opsiyonel)
+            </Text>
+
+            <ImagePicker />
+
             <Button
               color="secondary"
               onClick={handleBrandSubmit}
@@ -294,7 +323,7 @@ const BrandList = ({ data }) => {
             <Table.Column align="center">Aksiyonlar</Table.Column>
           </Table.Header>
           <Table.Body>
-            {data.map((brand) => (
+            {brands.map((brand) => (
               <Table.Row key={brand?.Id}>
                 <Table.Cell>
                   <div>{brand?.Name}</div>
@@ -311,6 +340,12 @@ const BrandList = ({ data }) => {
                         <FiEdit2
                           className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
                           onClick={() => {
+                            if (brand.BrandPhoto) {
+                              setPreviewMode(
+                                'https://api.dnsn.com.tr/FileManager/DNSN/BrandPhotos/' +
+                                  brand.BrandPhoto
+                              )
+                            }
                             setCustomerID(brand?.CustomerId)
                             setBrandName(brand?.Name)
                             setExtra({
@@ -337,6 +372,7 @@ const BrandList = ({ data }) => {
               </Table.Row>
             ))}
           </Table.Body>
+          <Table.Pagination shadow noMargin align="center" color="secondary" rowsPerPage={10} />
         </Table>
       </Container>
     </>
@@ -344,7 +380,7 @@ const BrandList = ({ data }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  checkCookie(ctx);
+  checkCookie(ctx)
 
   const ssrData = await getServerSideData('GetBrandsWithCustomer')
   const data = ssrData.props?.data

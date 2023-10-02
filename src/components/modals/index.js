@@ -1,3 +1,4 @@
+import * as React from 'react'
 import { Modal, Box } from '@mui/material'
 import { modalStyle, CloseIcon } from './helpers'
 import { useEffect, useState } from 'react'
@@ -7,9 +8,18 @@ import { apiUrl, findAuthToken } from '@/utils'
 import { Input, Button } from '@nextui-org/react'
 import axios from 'axios'
 import { toast } from 'react-toastify'
+import ImagePicker from '../custom/ImagePicker'
+import { useImageStore } from '@/store'
 
 const Provider = ({ type, state, setState, title, children }) => {
   if (!type) throw new Error('Modal type is not defined')
+
+  const { reset } = useImageStore()
+
+  const closeHandler = React.useCallback(() => {
+    setState(false)
+    reset()
+  }, [])
 
   return (
     <Modal
@@ -22,11 +32,8 @@ const Provider = ({ type, state, setState, title, children }) => {
           <h1 className="text-xl" style={{ marginBottom: 0 }}>
             {title}
           </h1>
-          <span className="cursor-pointer" onClick={() => setState(false)}>
-            <CloseIcon
-              className="hover:text-red-600 transition-all"
-              size={30}
-            />
+          <span className="cursor-pointer" onClick={closeHandler}>
+            <CloseIcon className="transition-all" size={30} />
           </span>
         </div>
         {children}
@@ -53,9 +60,6 @@ export const EditModal = ({ ...props }) => {
         )[0] ?? null
       : null
 
-  const [binaryData, setBinaryData] = useState(null)
-  const [preview, setPreview] = useState(null)
-
   useEffect(() => {
     if (props.type === 'ilgi_alanlari' && result) {
       props.params.inputValues.name[1](result.Name)
@@ -63,22 +67,6 @@ export const EditModal = ({ ...props }) => {
       props.params.inputValues.totalScore[1](result.TotalScore)
     }
   }, [])
-
-  const handleFileChange = (event) => {
-    const file = event.target.files[0]
-    const formData = new FormData()
-    const fileReader = new FileReader()
-
-    fileReader.onload = (event) => {
-      const result = event.target.result
-      setPreview(result)
-    }
-
-    fileReader.readAsBinaryString(file)
-
-    formData.append('image', file)
-    setBinaryData(formData)
-  }
 
   return (
     <Provider {...props}>
@@ -92,8 +80,7 @@ export const EditModal = ({ ...props }) => {
             }
             return props.handleSubmit({
               ...values,
-              _item: props.params?.selectedInterest,
-              binaryImage: binaryData
+              _item: props.params?.selectedInterest
             })
           }}
           className="flex flex-col gap-4"
@@ -117,31 +104,14 @@ export const EditModal = ({ ...props }) => {
           <Input
             labelLeft="Toplam&nbsp;Puan"
             placeholder="100"
+            type="number"
             value={$getInputValue('totalScore', props)}
             onChange={(e) => {
               $setInputParam(e, 'totalScore', props)
             }}
           />
 
-          <div
-            className="flex justify-between w-full"
-            style={{
-              padding: binaryData !== null ? '0 1em' : '0',
-              height: binaryData !== null ? '150px' : 'auto',
-              alignItems: binaryData !== null ? 'center' : 'flex-start'
-            }}
-          >
-            <input type="file" onChange={handleFileChange} />
-            {preview && (
-              <div className="w-[250px] h-full overflow-hidden rounded-2xl">
-                <img
-                  src={`data:image/jpeg;base64,${btoa(preview)}`}
-                  alt="Uploaded"
-                  className="object-fit w-full h-full"
-                />
-              </div>
-            )}
-          </div>
+          <ImagePicker />
 
           <Button
             icon={<FiSave size={24} />}
@@ -167,13 +137,19 @@ export const DeleteModal = ({ ...props }) => {
 
   const $delete = async () => {
     if (props.type === 'ilgi_alanlari') {
-      let id = props.params.selectedInterestId
-      let config = {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` }
+      try {
+        let id = props.params.selectedInterestId
+        let config = {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` }
+        }
+        await fetch(apiUrl(`/Interest/${id}`), config)
+        props.setState(false)
+        props.callbackFnc()
+      } catch (error) {
+        console.error(error)
+        toast.error('Beklenmedik Hata')
       }
-      await fetch(apiUrl(`/Interest/${id}`), config)
-      window.location.reload()
     }
   }
 
@@ -199,63 +175,68 @@ export const DeleteModal = ({ ...props }) => {
 
 export const AddModal = ({ ...props }) => {
   const [token] = findAuthToken()
-  const [binaryData, setBinaryData] = useState(null)
-  const [preview, setPreview] = useState()
 
-  const handleFileChange = (event) => {
-    const file = event.target.files[0]
-    const formData = new FormData()
-    const fileReader = new FileReader()
-
-    fileReader.onload = (event) => {
-      const result = event.target.result
-      setPreview(result)
-    }
-
-    fileReader.readAsBinaryString(file)
-
-    formData.append('image', file)
-    setBinaryData(formData)
-  }
   const [name, setName] = useState('')
   const [headerName, setHeaderName] = useState('')
   const [score, setScore] = useState('')
+
+  const { isDataAvailable, postImage, reset } = useImageStore()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
 
     if (props?.type === 'ilgi_alanlari') {
-      const { data } = await axios.post(
-        process.env.NEXT_PUBLIC_API_URL + '/Interest',
-        {
-          HeaderName: headerName,
-          Id: null,
-          InterestTypeId: 2,
-          IsPersonalInfo: 0,
-          Name: name,
-          TotalScore: score
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
+      try {
+        if (!isDataAvailable)
+          throw new Error(
+            'Lütfen tüm alanları eksiksiz doldurduğunuza emin olun.'
+          )
+
+        const { data, status } = await axios.post(
+          process.env.NEXT_PUBLIC_API_URL + '/Interest',
+          {
+            HeaderName: headerName,
+            Id: null,
+            InterestTypeId: 2,
+            IsPersonalInfo: 0,
+            Name: name,
+            TotalScore: score
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        )
+
+        if (status !== 201) {
+          throw new Error(
+            'İlgi Alanı sorusu eklenirken beklenmedik bir sorun oluştu.'
+          )
+        }
+
+        if (typeof data.Id === 'undefined' && isDataAvailable) {
+          toast.error(
+            'İlgi Alanı sorusu resmi yüklenirken bir hata oluştu, lütfen tekrar yüklemeyi deneyiniz.'
+          )
+        } else {
+          if (
+            isDataAvailable &&
+            !(await postImage('/PostInterestImage/' + data.Id))
+          ) {
+            toast.error('Seçtiğiniz resim ilgili soruya eklenemedi.')
           }
         }
-      )
-
-      await axios.post(
-        process.env.NEXT_PUBLIC_API_URL + '/PostInterestImage/' + data.Id,
-        binaryData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      )
-
-      toast.success('Yeni ilgi alanı başarıyla eklendi!')
-      setTimeout(() => {
-        window.location.reload()
-      }, 2000)
+      } catch (err) {
+        toast.error(err.message)
+        console.error(err)
+      } finally {
+        // reload everything
+        toast.success('Yeni İlgi Alanı sorusu başarıyla eklendi!')
+        props.callbackFnc()
+        props.setState(false)
+        reset()
+      }
     }
   }
 
@@ -278,10 +259,14 @@ export const AddModal = ({ ...props }) => {
           <Input
             labelLeft="Toplam&nbsp;Puan"
             placeholder="100"
+            type="number"
             onChange={(e) => setScore(e.target.value)}
             value={score}
           />
-          <div
+
+          <ImagePicker />
+
+          {/*<div
             className="flex justify-between w-full"
             style={{
               padding: binaryData !== null ? '0 1em' : '0',
@@ -299,14 +284,17 @@ export const AddModal = ({ ...props }) => {
                 />
               </div>
             )}
-          </div>
+          </div>*/}
           <Button
             icon={<VscGitPullRequestCreate size={22} />}
             flat
             type="submit"
             color="secondary"
             auto
-            disabled={!binaryData || !name || !headerName || !score}
+            disabled={
+              //!binaryData || !name || !headerName || !score
+              !name || !headerName || !score
+            }
           >
             İlgi Alanı Oluştur
           </Button>

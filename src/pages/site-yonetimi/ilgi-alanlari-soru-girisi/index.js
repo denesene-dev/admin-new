@@ -4,10 +4,17 @@ import { HiOutlineViewGridAdd } from 'react-icons/hi'
 import { FiEdit3 } from 'react-icons/fi'
 import { MdOutlineDeleteOutline } from 'react-icons/md'
 import { Button } from '@nextui-org/react'
-import { $fetch, checkCookie, redirectUrl, title } from '@/utils'
+import {
+  $fetch,
+  apiUrl,
+  checkCookie,
+  manipulateURL,
+  redirectUrl,
+  title
+} from '@/utils'
 import { Grid, Card, Text } from '@nextui-org/react'
 import Container from '@/components/layout/content'
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import s from '@/styles/table.module.css'
 import { Tooltip } from '@nextui-org/react'
@@ -15,6 +22,7 @@ import { useRouter } from 'next/router'
 import { EditModal, DeleteModal, AddModal } from '@/components/modals'
 import { findAuthToken } from '@/utils'
 import { toast } from 'react-toastify'
+import { useImageStore } from '@/store'
 import axios from 'axios'
 
 const InterestsPage = ({ data, interests }) => {
@@ -23,9 +31,51 @@ const InterestsPage = ({ data, interests }) => {
   const pageTitle = title(t)
   const router = useRouter()
 
+  const [interests_, setInterests] = useState(data)
   const [modalState, setModalState] = useState(false)
   const [modalType, setModalType] = useState(null)
   const [selectedInterest, setSelectedInterest] = useState(null)
+
+  const { isDataAvailable, setPreviewMode, reset, postImage } = useImageStore()
+
+  useEffect(() => {
+    if (
+      modalType === 'edit' &&
+      modalState === true &&
+      typeof selectedInterest.imageUrl === 'string' &&
+      selectedInterest.imageUrl.length > 0
+    ) {
+      const photo = manipulateURL(selectedInterest.imageUrl)
+
+      setPreviewMode(photo)
+    }
+  }, [modalState, modalType, selectedInterest])
+
+  const updateInterestData = useCallback(async () => {
+    try {
+      let result = []
+
+      const data = await $fetch('InterestQuestion/GetQuestionTree/false')
+      const interests = await $fetch('GetInterests')
+
+      data.forEach((_) => {
+        const find =
+          interests.filter((i) => i?.Name === _?.ItemName)[0] ?? false
+
+        if (find !== false) {
+          result.push({
+            ..._,
+            imageUrl: find?.InterestImageUrl
+          })
+        }
+      })
+
+      setInterests(result)
+    } catch (err) {
+      console.error(err)
+      toast.error('Beklenmedik Hata!')
+    }
+  }, [])
 
   // EDIT MODAL STATEMENTS
   const [interestName, setInterestName] = useState('')
@@ -63,40 +113,29 @@ const InterestsPage = ({ data, interests }) => {
     }
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/Interest/${Id}`,
-        {
-          method: 'PUT',
-          headers: {
-            Authorization: 'Bearer ' + token,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(payload)
+      const { status } = await axios.put(apiUrl(`Interest/${Id}`), payload, {
+        headers: {
+          Authorization: `Bearer ${token}`
         }
-      )
+      })
 
-      if (response.status !== 204) {
+      if (status !== 204) {
         throw new Error()
       }
 
-      if (
-        typeof values?.binaryImage !== 'undefined' &&
-        values.binaryImage !== null
-      ) {
-        await axios.post(
-          process.env.NEXT_PUBLIC_API_URL + '/PostInterestImage/' + Id,
-          values.binaryImage,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
-          }
-        )
+      if (isDataAvailable && !(await postImage('/PostInterestImage/' + Id))) {
+        toast.error('Seçtiğiniz resim ilgili soruya eklenemedi.')
       }
 
-      return window.location.reload()
+      setModalState(false)
+      setModalType(null)
+      setInterestName('')
+      setInterestHeader('')
+      setInterestTotalScore('')
+      reset()
+      updateInterestData()
     } catch (e) {
-      toast.error('Başarısız!')
+      toast.error('Lütfen tüm alanları eksiksiz doldurduğunuzdan emin olun.')
       console.error('Fetch error: ', e)
     }
   }
@@ -157,6 +196,7 @@ const InterestsPage = ({ data, interests }) => {
             }}
             type="ilgi_alanlari"
             title="Silmek istediğine emin misin?"
+            callbackFnc={updateInterestData}
           />
         ) : modalType === 'new' ? (
           <AddModal
@@ -164,6 +204,7 @@ const InterestsPage = ({ data, interests }) => {
             setState={setModalState}
             type="ilgi_alanlari"
             title="Yeni İlgi Alanı Oluştur"
+            callbackFnc={updateInterestData}
           />
         ) : null
       ) : null}
@@ -189,7 +230,7 @@ const InterestsPage = ({ data, interests }) => {
           justify="center"
           className="max-w-6xl mx-auto py-6"
         >
-          {data.map((item) => (
+          {interests_.map((item) => (
             <Grid
               xs={6}
               md={3}
@@ -230,7 +271,16 @@ const InterestsPage = ({ data, interests }) => {
                   </Tooltip>
                 </button>
 
-                <MockItem text={item.ItemName} imageUrl={item.imageUrl} />
+                <MockItem
+                  text={item?.ItemName}
+                  imageUrl={
+                    typeof item?.imageUrl !== 'undefined' &&
+                    item.imageUrl !== null &&
+                    item.imageUrl.length > 0
+                      ? manipulateURL(item.imageUrl)
+                      : ''
+                  }
+                />
               </div>
             </Grid>
           ))}
@@ -241,7 +291,7 @@ const InterestsPage = ({ data, interests }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  checkCookie(ctx);
+  checkCookie(ctx)
 
   const data = await getServerSideData('InterestQuestion/GetQuestionTree/false')
 
@@ -251,12 +301,12 @@ export const getServerSideProps = async (ctx) => {
   const response = []
 
   filteredData.forEach((_) => {
-    let find = interests.filter((i) => i.Name === _.ItemName)[0] ?? false
+    let find = interests.filter((i) => i?.Name === _?.ItemName)[0] ?? false
 
     if (find !== false) {
       response.push({
         ..._,
-        imageUrl: find.InterestImageUrl
+        imageUrl: find?.InterestImageUrl
       })
     }
   })

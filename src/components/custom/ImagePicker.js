@@ -6,6 +6,7 @@ import { BiInfoCircle } from 'react-icons/bi'
 import { TbArrowsExchange, TbTrashX } from 'react-icons/tb'
 import { MdInfoOutline } from 'react-icons/md'
 import { useImageStore } from '@/store'
+import GlobeIcon from '@/icons/GlobeIcon'
 
 const IconView = (props) => (
   <Button
@@ -115,7 +116,7 @@ const ImagePicker = () => {
       {isDataAvailable || previewMode.isEnabled ? (
         <div>
           <div
-            className="border border-gray-200 shadow overflow-hidden rounded-xl my-2 mx-auto"
+            className="border border-solid border-gray-200 dark:border-white/20 dark:bg-black/80 shadow overflow-hidden rounded-xl my-2 mx-auto"
             id="image-picker"
           >
             <div
@@ -135,7 +136,7 @@ const ImagePicker = () => {
               <Image
                 src={imagePreviewLink}
                 alt="preview_of_image"
-                className="object-cover"
+                className="object-contain"
                 fill
                 loading={'lazy'}
               />
@@ -144,11 +145,11 @@ const ImagePicker = () => {
               className="w-full h-full py-3 flex flex-col px-4 justify-center"
               style={{ gridArea: 'controllers' }}
             >
-              <h3 className="font-bold text-slate-800 text-xl text-center tracking-tighter mb-2 leading-5">
+              <h3 className="font-bold text-slate-800 dark:text-slate-200 text-xl text-center tracking-tighter mb-2 leading-5">
                 Fotoğraf Seçildi
               </h3>
               {previewMode.isEnabled && (
-                <span className="text-xs text-center bg-zinc-200 rounded-lg px-3 font-medium leading-3 text-slate-600 inline-flex items-center justify-center">
+                <span className="text-xs text-center bg-zinc-200 dark:bg-zinc-950 rounded-lg px-3 font-medium leading-3 text-slate-600 dark:text-slate-500 inline-flex items-center justify-center">
                   <MdInfoOutline size={26} /> Önceden yüklenmiş fotoğraf
                   önizleniyor.
                 </span>
@@ -172,15 +173,23 @@ const ImagePicker = () => {
         </div>
       ) : (
         <div className="group mt-2">
-          <div className="relative h-[56px] px-8 w-full bg-[#7408a6]/10 rounded-lg flex items-center gap-3 border-2 border-dashed transition-colors duration-150 border-[#7408a6]/50 group-hover:border-purple-900 group-hover:bg-purple-100">
+          <div className="relative h-[56px] px-8 w-full bg-[#7408a6]/10 rounded-lg flex items-center gap-3 border-2 border-dashed transition-colors duration-150 border-[#7408a6]/50 group-hover:border-purple-900 group-hover:bg-purple-100 dark:group-hover:bg-purple-900/30 dark:group-hover:border-purple-400">
+            {/*rgb(192 132 252*/}
             <BlurredOverlay state={isDragging} />
-            <Image
+            {/*<Image
               width={28}
               height={28}
+              className='object-contain'
               alt="image_icon"
               src="/images/image_ico.svg"
+            />*/}
+
+            <GlobeIcon
+              width={28}
+              height={28}
             />
-            <span className="text-purple-900 font-semibold tracking-tighter">
+
+            <span className="text-purple-900 dark:text-purple-400 font-semibold tracking-tighter">
               Fotoğraf Seçin veya Sürükleyin
             </span>
             <input
@@ -195,7 +204,7 @@ const ImagePicker = () => {
           </div>
         </div>
       )}
-      <small className="leading-none font-medium text-[11px] tracking-tight text-purple-900 inline-flex items-center justify-start gap-1.5 py-2">
+      <small className="leading-none font-medium text-[11px] tracking-tight text-purple-900 dark:text-purple-300 inline-flex items-center justify-start gap-1.5 py-2">
         <BiInfoCircle size={20} />
         Fotoğraf boyutu en fazla 2MB olmalıdır ve yalnızca png/jpeg formatları
         desteklenmektedir.

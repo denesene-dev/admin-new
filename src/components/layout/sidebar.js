@@ -31,7 +31,7 @@ const Sidebar = () => {
   })
   const [animateRef] = useAutoAnimate()
 
-  const { filter } = useSidebarStore()
+  const { filter, toggle, reset } = useSidebarStore()
 
   React.useEffect(() => {}, [])
 
@@ -40,20 +40,19 @@ const Sidebar = () => {
       setOpen(true)
     }
 
-    setMenuItems((prevState) =>
-      [...prevState].map((i) => {
-        if (filter.includes(i.id)) {
-          i.expanded = true
+    setMenuItems(
+      menuItems.map((val) => {
+        if (filter.includes(val.id)) {
+          return { ...val, expanded: true }
         } else {
-          if (i?.type !== 'button' && i.expanded) {
-            delete i.expanded
+          if (val?.type !== 'button' && val.expanded) {
+            delete val.expanded
           }
         }
-
-        return i
+        return val
       })
     )
-  }, [filter])
+  }, [filter, search])
 
   React.useEffect(() => {
     const { results, status } = search
@@ -70,24 +69,9 @@ const Sidebar = () => {
     }
   }, [search])
 
-  const handleMainGroupChange = React.useCallback(
-    (item) => {
-      const MENU_ITEMS = [...menuItems]
-
-      const itemIndex = MENU_ITEMS.findIndex((i) => i.id === item.id)
-
-      const clickedItem = menuItems[itemIndex]
-
-      if (!clickedItem.expanded) {
-        clickedItem.expanded = true
-      } else {
-        delete clickedItem.expanded
-      }
-
-      setMenuItems(menuItems)
-    },
-    [menuItems]
-  )
+  const handleMainGroupChange = React.useCallback((item) => {
+    toggle(item.id)
+  }, [])
 
   const handleOpenState = () => {
     setOpen(!open)
@@ -191,6 +175,7 @@ const Sidebar = () => {
         <Text className="whitespace-nowrap font-bold tracking-tigher select-none">
           DNSN ADMIN
         </Text>
+        <Text size='$xs' className='monospaced-font mb-0.5 text-gray-600 dark:text-gray-400'>v1.0</Text>
       </div>
     ),
     content: (
@@ -369,6 +354,7 @@ const Sidebar = () => {
       d.results = []
       d.status = 'cleared'
     })
+    reset();
   }
 
   return (

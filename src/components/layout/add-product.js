@@ -185,7 +185,13 @@ const StockStatus = ({ productId }) => {
         <Table.Column>Miktar</Table.Column>
       </Table.Header>
       <Table.Body>Veri Yok</Table.Body>
-      <Table.Pagination shadow noMargin align="center" rowsPerPage={10} />
+      <Table.Pagination
+        shadow
+        noMargin
+        align="center"
+        color="secondary"
+        rowsPerPage={10}
+      />
     </Table>
   )
 }
@@ -297,7 +303,7 @@ const CtxProvider = ({
         >
           {ui.button.text}
         </Button>
-        <p className="text-zinc-600 pb-1 mt-4 tracking-wide">
+        <p className="text-zinc-600 dark:text-zinc-400 pb-1 mt-4">
           (*) Zorunlu alanlar yıldız işareti ile belirtilmiştir.
         </p>
       </form>
@@ -432,10 +438,10 @@ export const GeneralDefinitions = ({ nextStep, setProductId, ui, extra }) => {
   return (
     <CtxProvider {...contextProps()}>
       <div className="flex flex-col gap-2 text-center mb-4 py-2 max-w-xl mx-auto">
-        <h2 className="font-semibold -tracking-[3px] text-slate-950">
+        <h2 className="font-semibold text-slate-950 dark:text-purple-200">
           {ui.title}
         </h2>
-        <p className="text-gray-600">{ui.description}</p>
+        <p className="text-gray-600 dark:text-gray-400">{ui.description}</p>
       </div>
       <div className="grid md:grid-cols-2 gap-6">
         <$TextField label="Ürün Adı*" _key="ProductName" />

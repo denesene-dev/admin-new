@@ -11,7 +11,7 @@ export const modalStyle = {
   boxShadow: 24,
   p: 4,
   maxHeight: '100vh',
-  maxWidth: 800,
+  maxWidth: 666,
   overflowY: 'auto'
 }
 

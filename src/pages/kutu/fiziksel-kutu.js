@@ -31,7 +31,7 @@ const PhysicalBoxes = ({ data }) => {
       })
     } catch (e) {
       // handle error
-      toast.error('Fetch atılamadı')
+      toast.error('Bir Sorun Oluştu.')
       console.error(e)
     }
   }

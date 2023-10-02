@@ -133,7 +133,13 @@ export default function CustomTable({
           </Table.Row>
         ))}
       </Table.Body>
-      <Table.Pagination shadow noMargin align="center" rowsPerPage={10} />
+      <Table.Pagination
+        shadow
+        noMargin
+        align="center"
+        color="secondary"
+        rowsPerPage={10}
+      />
     </Table>
   ) : (
     <div className="flex items-center justify-center w-full h-[120px]">

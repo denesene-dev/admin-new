@@ -20,8 +20,8 @@ import {
 import { Autocomplete, TextField } from '@mui/material'
 
 export const getServerSideProps = async (ctx) => {
-  checkCookie(ctx);
-  return { props: {} };
+  checkCookie(ctx)
+  return { props: {} }
 }
 
 const ScoreManagement = () => {
@@ -424,7 +424,13 @@ const ScoreManagement = () => {
                 </Table.Row>
               ))}
             </Table.Body>
-            <Table.Pagination shadow noMargin align="center" rowsPerPage={10} />
+            <Table.Pagination
+              shadow
+              noMargin
+              align="center"
+              color="secondary"
+              rowsPerPage={10}
+            />
           </Table>
         )}
       </Container>

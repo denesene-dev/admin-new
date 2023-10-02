@@ -4,6 +4,7 @@ import { Button, Text } from '@nextui-org/react'
 import Image from 'next/image'
 import { checkCookie } from '@/utils'
 import { useSidebarStore } from '@/store'
+import { IoIosCloseCircleOutline } from 'react-icons/io'
 
 const helpers = [
   {
@@ -158,8 +159,10 @@ export default function Home() {
                 transition: '.15s scale ease-in-out'
               }}
               onPress={reset}
+              icon={<IoIosCloseCircleOutline size={18} />}
               rounded
-              flat
+              bordered
+              size='sm'
             >
               Filtreyi Sıfırla
             </Button>

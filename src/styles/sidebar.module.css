@@ -22,6 +22,7 @@
 .app_sidebar__head_branding {
   display: flex;
   justify-content: flex-start;
+  align-items: center;
   grid-gap: 8px;
   cursor: default;
 }
@@ -39,6 +40,11 @@ input.sidebar__search {
   color: #3f1d96;
   font-size: 15px;
   transition: 0.15s all ease;
+  box-shadow: inset 0 0 5px #8666963b;
+}
+
+input.sidebar__search:focus {
+  box-shadow: inset 0 0 5px #866696;
 }
 
 .search-btn-bg,

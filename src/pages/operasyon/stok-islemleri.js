@@ -138,7 +138,7 @@ const Stock = ({ data }) => {
           setActorTos(actorTos)
         } catch (e) {
           // handle error
-          toast.error('Fetch atılamadı')
+          toast.error('Bir Sorun Oluştu.')
           console.error(e)
         }
       }
@@ -156,7 +156,7 @@ const Stock = ({ data }) => {
           setFromTosActs(fromTosActs)
         } catch (e) {
           // handle error
-          toast.error('Fetch atılamadı')
+          toast.error('Bir Sorun Oluştu.')
           console.error(e)
         }
       }
@@ -184,7 +184,7 @@ const Stock = ({ data }) => {
           setStockFormDetails2(data)
         } catch (e) {
           // handle error
-          toast.error('Fetch atılamadı')
+          toast.error('Bir Sorun Oluştu.')
           console.error(e)
         }
       }
@@ -208,7 +208,7 @@ const Stock = ({ data }) => {
           setActorTosAct(actorTosAct)
         } catch (e) {
           // handle error
-          toast.error('Fetch atılamadı')
+          toast.error('Bir Sorun Oluştu.')
           console.error(e)
         }
       }
@@ -229,7 +229,7 @@ const Stock = ({ data }) => {
       setFromTos(fromTos)
     } catch (e) {
       // handle error
-      toast.error('Fetch atılamadı')
+      toast.error('Bir Sorun Oluştu.')
       console.error(e)
     }
   }
