@@ -74,13 +74,13 @@ export default function Home() {
                 d="M63.3553 28L28 63.3553"
                 stroke="#7408A6"
                 stroke-width="3"
-                stroke-linecap="round"
+                strokeLinecap="round"
               />
               <path
                 d="M63.3553 63.3553L28 28"
                 stroke="#7408A6"
                 stroke-width="3"
-                stroke-linecap="round"
+                strokeLinecap="round"
               />
               <path
                 d="M39.494 30V17.4H45.218C46.586 17.4 47.792 17.664 48.836 18.192C49.88 18.708 50.696 19.434 51.284 20.37C51.872 21.306 52.166 22.416 52.166 23.7C52.166 24.972 51.872 26.082 51.284 27.03C50.696 27.966 49.88 28.698 48.836 29.226C47.792 29.742 46.586 30 45.218 30H39.494ZM42.41 27.606H45.074C45.914 27.606 46.64 27.45 47.252 27.138C47.876 26.814 48.356 26.358 48.692 25.77C49.04 25.182 49.214 24.492 49.214 23.7C49.214 22.896 49.04 22.206 48.692 21.63C48.356 21.042 47.876 20.592 47.252 20.28C46.64 19.956 45.914 19.794 45.074 19.794H42.41V27.606Z"
@@ -162,7 +162,7 @@ export default function Home() {
               icon={<IoIosCloseCircleOutline size={18} />}
               rounded
               bordered
-              size='sm'
+              size="sm"
             >
               Filtreyi Sıfırla
             </Button>

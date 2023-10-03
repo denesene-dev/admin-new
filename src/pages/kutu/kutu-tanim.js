@@ -13,8 +13,8 @@ import axios from 'axios'
 import { toast } from 'react-toastify'
 
 export const getServerSideProps = async (ctx) => {
-  checkCookie(ctx);
-  return { props: {} };
+  checkCookie(ctx)
+  return { props: {} }
 }
 
 export const formatDate = (dateTimeString) => {
@@ -35,18 +35,30 @@ const BoxDefinitions = () => {
   const [deletableBoxID, setDeletableBoxID] = useState('')
   const [data, setData] = useState([])
 
+  const getData = async (signal = undefined) => {
+    try {
+      const { data } = await axios.get(apiUrl('GetBoxes'), {
+        signal
+      })
+      setData(data)
+    } catch (error) {
+      console.error(error)
+      toast.error('Kutular Getirilemedi.')
+    }
+  }
+
   useEffect(() => {
-    axios
-      .get(apiUrl('GetBoxes'))
-      .then((response) => response.data)
-      .then((boxes) => setData(boxes))
+    const controller = new AbortController()
+    getData(controller.signal)
+    return () => {
+      controller.abort()
+    }
   }, [])
 
   const [token] = findAuthToken()
 
   const closeHandler = () => {
     setVisible(false)
-    console.log('closed')
   }
 
   const onEdit = async (info) => {
@@ -88,11 +100,17 @@ const BoxDefinitions = () => {
             flat
             color="warning"
             onPress={async () => {
-              await axios.delete(
-                `${process.env.NEXT_PUBLIC_API_URL}/DeleteBox/${deletableBoxID}`
-              )
-              toast.success('DNSN Kutu başarıyla silindi!')
-              window.location.reload()
+              try {
+                await axios.delete(
+                  `${process.env.NEXT_PUBLIC_API_URL}/DeleteBox/${deletableBoxID}`
+                )
+                toast.success('DNSN Kutu başarıyla silindi!')
+                setVisible(false)
+                getData()
+              } catch (error) {
+                console.error(error)
+                toast.error('Kutu Silinemedi.')
+              }
             }}
           >
             Eminim
@@ -115,163 +133,169 @@ const BoxDefinitions = () => {
           </Button>
         }
       >
-        <Table
-          css={{
-            height: 'auto',
-            minWidth: '100%'
-          }}
-        >
-          <Table.Header>
-            <Table.Column>Kutu Adı</Table.Column>
-            <Table.Column align="center">Kutu Ağırlığı</Table.Column>
-            <Table.Column align="center">Kutu Yüksekliği</Table.Column>
-            <Table.Column align="center">Kutu Genişliği</Table.Column>
-            <Table.Column align="center">Kutu Uzunluğu</Table.Column>
-            <Table.Column align="center">Seçim Başlangıç</Table.Column>
-            <Table.Column align="center">Seçim Bitiş</Table.Column>
-            <Table.Column align="center">Anket Bitiş</Table.Column>
-            <Table.Column align="center">Adet</Table.Column>
-            <Table.Column align="center">Aktiflik</Table.Column>
-            <Table.Column align="center">Kutu Resim</Table.Column>
-            <Table.Column align="center">Aksiyonlar</Table.Column>
-          </Table.Header>
-          <Table.Body>
-            {data.map((box) => (
-              <Table.Row key={box.BoxId}>
-                <Table.Cell>
-                  <div>{box.BoxName}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">{box.Weight}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">{box.Height}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">{box.Width}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">{box.Length}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">
-                    {formatDate(box.SelectionStartDate)}
-                  </div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">
-                    {formatDate(box.SelectionEndDate)}
-                  </div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">
-                    {formatDate(box.LastSurveyDate)}
-                  </div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">{box.Quantity}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">
-                    {box.IsActive === 1 ? (
-                      <Badge color="success" variant="flat">
-                        Aktif
-                      </Badge>
-                    ) : (
-                      <Badge color="error" variant="flat">
-                        Pasif
-                      </Badge>
-                    )}
-                  </div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">
-                    {box.BoxPhoto === null ? (
-                      <div
-                        className={`mx-auto cursor-default flex gap-2 w-max px-4  transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
-                      >
-                        <Tooltip
-                          content={
+        {data.length > 0 ? (
+          <Table
+            css={{
+              height: 'auto',
+              minWidth: '100%'
+            }}
+          >
+            <Table.Header>
+              <Table.Column>Kutu Adı</Table.Column>
+              <Table.Column align="center">Kutu Ağırlığı</Table.Column>
+              <Table.Column align="center">Kutu Yüksekliği</Table.Column>
+              <Table.Column align="center">Kutu Genişliği</Table.Column>
+              <Table.Column align="center">Kutu Uzunluğu</Table.Column>
+              <Table.Column align="center">Seçim Başlangıç</Table.Column>
+              <Table.Column align="center">Seçim Bitiş</Table.Column>
+              <Table.Column align="center">Anket Bitiş</Table.Column>
+              <Table.Column align="center">Adet</Table.Column>
+              <Table.Column align="center">Aktiflik</Table.Column>
+              <Table.Column align="center">Kutu Resim</Table.Column>
+              <Table.Column align="center">Aksiyonlar</Table.Column>
+            </Table.Header>
+            <Table.Body>
+              {data.map((box) => (
+                <Table.Row key={box.BoxId}>
+                  <Table.Cell>
+                    <div>{box.BoxName}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">{box.Weight}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">{box.Height}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">{box.Width}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">{box.Length}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">
+                      {formatDate(box.SelectionStartDate)}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">
+                      {formatDate(box.SelectionEndDate)}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">
+                      {formatDate(box.LastSurveyDate)}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">{box.Quantity}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">
+                      {box.IsActive === 1 ? (
+                        <Badge color="success" variant="flat">
+                          Aktif
+                        </Badge>
+                      ) : (
+                        <Badge color="error" variant="flat">
+                          Pasif
+                        </Badge>
+                      )}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">
+                      {box.BoxPhoto === null ? (
+                        <div
+                          className={`mx-auto cursor-default flex gap-2 w-max px-4  transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                        >
+                          <Tooltip
+                            content={
+                              <Image
+                                className="rounded-xl"
+                                src={'/images/dnsnbox.svg'}
+                                alt="BoxImage"
+                                width={200}
+                                height={175}
+                              />
+                            }
+                            color="secondary"
+                          >
                             <Image
                               className="rounded-xl"
                               src={'/images/dnsnbox.svg'}
                               alt="BoxImage"
-                              width={200}
-                              height={175}
+                              width={50}
+                              height={50}
                             />
-                          }
-                          color="secondary"
+                          </Tooltip>
+                        </div>
+                      ) : (
+                        <div
+                          className={`mx-auto cursor-default flex gap-2 w-max px-4  transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
                         >
-                          <Image
-                            className="rounded-xl"
-                            src={'/images/dnsnbox.svg'}
-                            alt="BoxImage"
-                            width={50}
-                            height={50}
-                          />
-                        </Tooltip>
-                      </div>
-                    ) : (
-                      <div
-                        className={`mx-auto cursor-default flex gap-2 w-max px-4  transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
-                      >
-                        <Tooltip
-                          content={
+                          <Tooltip
+                            content={
+                              <Image
+                                className="rounded-xl"
+                                src={`http://api.dene-sene.xyz/FileManager/DNSN/BoxPhotos/${box.BoxPhoto}`}
+                                alt="BoxImage"
+                                width={200}
+                                height={175}
+                              />
+                            }
+                            color="secondary"
+                          >
                             <Image
                               className="rounded-xl"
-                              src={`https://api.dnsn.com.tr/FileManager/DNSN/BoxPhotos/${box.BoxPhoto}`}
+                              src={`http://api.dene-sene.xyz/FileManager/DNSN/BoxPhotos/${box.BoxPhoto}`}
                               alt="BoxImage"
-                              width={200}
-                              height={175}
+                              width={50}
+                              height={50}
                             />
-                          }
-                          color="secondary"
-                        >
-                          <Image
-                            className="rounded-xl"
-                            src={`https://api.dnsn.com.tr/FileManager/DNSN/BoxPhotos/${box.BoxPhoto}`}
-                            alt="BoxImage"
-                            width={50}
-                            height={50}
-                          />
-                        </Tooltip>
-                      </div>
-                    )}
-                  </div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div
-                    className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
-                  >
-                    <Tooltip content="Düzenle" color="primary">
-                      <FiEdit2
-                        className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                        onClick={() => onEdit(box)}
-                      />
-                    </Tooltip>
-                    <Tooltip content="Sil" color="error">
-                      <MdOutlineDelete
-                        className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
-                        onClick={() => {
-                          setDeletableBoxID(box.BoxId)
-                          setVisible(true)
-                        }}
-                      />
-                    </Tooltip>
-                  </div>
-                </Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>
-          <Table.Pagination
-            shadow
-            noMargin
-            color="secondary"
-            align="center"
-            rowsPerPage={9}
-            onPageChange={(page) => console.log({ page })}
-          />
-        </Table>
+                          </Tooltip>
+                        </div>
+                      )}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div
+                      className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                    >
+                      <Tooltip content="Düzenle" color="primary">
+                        <FiEdit2
+                          className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                          onClick={() => onEdit(box)}
+                        />
+                      </Tooltip>
+                      <Tooltip content="Sil" color="error">
+                        <MdOutlineDelete
+                          className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                          onClick={() => {
+                            setDeletableBoxID(box.BoxId)
+                            setVisible(true)
+                          }}
+                        />
+                      </Tooltip>
+                    </div>
+                  </Table.Cell>
+                </Table.Row>
+              ))}
+            </Table.Body>
+            <Table.Pagination
+              shadow
+              noMargin
+              color="secondary"
+              align="center"
+              rowsPerPage={9}
+              onPageChange={(page) => console.log({ page })}
+            />
+          </Table>
+        ) : (
+          <div className="border-2 border-dashed border-[#7408a6] text-center font-semibold rounded-3xl py-12">
+            Herhangi bir tanımlı kutu bulunamadı.
+          </div>
+        )}
       </Container>
     </>
   )

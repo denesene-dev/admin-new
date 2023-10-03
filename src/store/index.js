@@ -1,4 +1,4 @@
-import { default as useImageStore } from "./ImageStore";
-import { default as useSidebarStore } from "./SidebarStore";
+import { default as useImageStore } from './ImageStore'
+import { default as useSidebarStore } from './SidebarStore'
 
-export { useImageStore, useSidebarStore };
+export { useImageStore, useSidebarStore }

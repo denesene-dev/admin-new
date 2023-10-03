@@ -1,14 +1,14 @@
-import axios from "axios";
-import { create } from "zustand";
+import axios from 'axios'
+import { create } from 'zustand'
 
 const initialState = {
   binaryData: null,
   isDataAvailable: false,
   previewMode: {
     isEnabled: false,
-    imageUrl: null,
-  },
-};
+    imageUrl: null
+  }
+}
 
 const useImageStore = create()((set, get) => ({
   ...initialState,
@@ -17,16 +17,16 @@ const useImageStore = create()((set, get) => ({
     set(() => ({
       binaryData: data,
       isDataAvailable: true,
-      previewMode: initialState.previewMode,
+      previewMode: initialState.previewMode
     })),
 
-  postImage: async (url) => {
+  postImage: async (url, base = process.env.NEXT_PUBLIC_API_URL) => {
     try {
-      await axios.post(process.env.NEXT_PUBLIC_API_URL + url, get().binaryData);
-      return true;
+      await axios.post(base + url, get().binaryData)
+      return true
     } catch (error) {
-      console.error(error);
-      return false;
+      console.error(error)
+      return false
     }
   },
 
@@ -34,8 +34,8 @@ const useImageStore = create()((set, get) => ({
     set({ previewMode: { imageUrl, isEnabled: true } }),
 
   reset: () => {
-    set(initialState);
-  },
-}));
+    set(initialState)
+  }
+}))
 
-export default useImageStore;
+export default useImageStore

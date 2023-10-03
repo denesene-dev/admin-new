@@ -550,7 +550,6 @@ const Stock = ({ data }) => {
             }
           />
           <Input
-            clearable
             bordered
             fullWidth
             color="secondary"
@@ -599,7 +598,6 @@ const Stock = ({ data }) => {
         <Modal.Body className="flex items-center justify-center">
           <div className="flex w-full justify-between items-center py-2">
             <Input
-              clearable
               bordered
               color="secondary"
               label="Ürün Ara"
@@ -695,7 +693,6 @@ const Stock = ({ data }) => {
         <Modal.Body className="flex items-center justify-center">
           <Input
             color="secondary"
-            clearable
             fullWidth
             bordered
             label="Stok İşlemi Tarihi"

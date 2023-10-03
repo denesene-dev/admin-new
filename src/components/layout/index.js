@@ -3,15 +3,15 @@ import Header from './header'
 import { useRouter } from 'next/router'
 
 const Layout = ({ children }) => {
-  const { pathname } = useRouter();
+  const { pathname } = useRouter()
 
   return (
     <div className="flex flex-row items-start h-full">
-      {(pathname !== '/404' && pathname !== '/500') && <Sidebar />}
-      
+      {pathname !== '/404' && pathname !== '/500' && <Sidebar />}
+
       <main className="relative w-full h-full overflow-hidden">
         <Header />
-        
+
         <div
           className="mt-[75px] overflow-y-auto overflow-x-hidden"
           style={{ height: 'calc(100% - 75px)' }}

@@ -22,8 +22,8 @@ import AddProduct from '@/components/layout/add-product'
 import EditProduct from '@/components/layout/edit-product'
 
 export const getServerSideProps = async (ctx) => {
-  checkCookie(ctx);
-  return { props: {} }; 
+  checkCookie(ctx)
+  return { props: {} }
 }
 
 const HEADER_ITEMS = [

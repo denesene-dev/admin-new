@@ -174,20 +174,9 @@ const ImagePicker = () => {
       ) : (
         <div className="group mt-2">
           <div className="relative h-[56px] px-8 w-full bg-[#7408a6]/10 rounded-lg flex items-center gap-3 border-2 border-dashed transition-colors duration-150 border-[#7408a6]/50 group-hover:border-purple-900 group-hover:bg-purple-100 dark:group-hover:bg-purple-900/30 dark:group-hover:border-purple-400">
-            {/*rgb(192 132 252*/}
             <BlurredOverlay state={isDragging} />
-            {/*<Image
-              width={28}
-              height={28}
-              className='object-contain'
-              alt="image_icon"
-              src="/images/image_ico.svg"
-            />*/}
 
-            <GlobeIcon
-              width={28}
-              height={28}
-            />
+            <GlobeIcon width={28} height={28} />
 
             <span className="text-purple-900 dark:text-purple-400 font-semibold tracking-tighter">
               Fotoğraf Seçin veya Sürükleyin

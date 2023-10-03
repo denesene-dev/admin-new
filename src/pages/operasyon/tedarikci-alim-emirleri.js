@@ -490,7 +490,6 @@ const ProductReceive = ({ data }) => {
           </div>
           <Input
             color="secondary"
-            clearable
             fullWidth
             bordered
             label="Emir Tarihi"
@@ -673,7 +672,7 @@ const ProductReceive = ({ data }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  checkCookie(ctx);
+  checkCookie(ctx)
 
   return await getServerSideData('GetOtherReceiveOrders')
 }

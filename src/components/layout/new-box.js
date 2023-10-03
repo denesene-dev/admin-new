@@ -5,6 +5,7 @@ import { Input, Loading, Radio, Text } from '@nextui-org/react'
 import axios from 'axios'
 import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
+import ImagePicker from '../custom/ImagePicker'
 
 export function formatDate(inputDate) {
   const date = new Date(inputDate)
@@ -53,7 +54,7 @@ function SelectComponent({ data, label, stateKey, dispatch, stateVal }) {
   )
 }
 
-const NewBoxLayout = ({ formState, details }) => {
+const NewBoxLayout = ({ formState }) => {
   const [authToken] = findAuthToken()
 
   const [_formState, setFormState] = formState
@@ -69,30 +70,6 @@ const NewBoxLayout = ({ formState, details }) => {
     Weight: 0,
     Width: 0
   })
-
-  const [binaryData, setBinaryData] = useState(null)
-  const [preview, setPreview] = useState(null)
-
-  const postImageWithId = async (boxId) => {
-    setIsLoading(true)
-
-    try {
-      await axios.post(apiUrl(`UploadBoxPhoto?id=${boxId}`), binaryData, {
-        headers: { Authorization: 'Bearer ' + authToken }
-      })
-    } catch (e) {
-      console.error(e)
-      toast.error('Resim gönderilemedi!')
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    if (details?.BoxId && binaryData !== null) {
-      postImageWithId(details.BoxId)
-    }
-  }, [details])
 
   const handleRadioChange = (evt) => {
     setFormState((prevState) => ({ ...prevState, IsActive: Number(evt) }))
@@ -127,23 +104,6 @@ const NewBoxLayout = ({ formState, details }) => {
     }
 
     setFormState((p) => ({ ...p, Quantity: num }))
-  }
-
-  const handleFileChange = (event) => {
-    const file = event.target.files[0]
-
-    const formData = new FormData()
-    const fileReader = new FileReader()
-
-    fileReader.onload = (event) => {
-      const result = event.target.result
-      setPreview(result)
-    }
-
-    fileReader.readAsBinaryString(file)
-
-    formData.append('image', file)
-    setBinaryData(formData)
   }
 
   useEffect(() => {
@@ -257,7 +217,6 @@ const NewBoxLayout = ({ formState, details }) => {
         <div className="grid grid-cols-3 mt-5 gap-10">
           <Input
             color="secondary"
-            clearable
             bordered
             label="Seçim Başlangıç Tarihi*"
             type="date"
@@ -270,7 +229,6 @@ const NewBoxLayout = ({ formState, details }) => {
           />
           <Input
             color="secondary"
-            clearable
             bordered
             label="Seçim Bitiş Tarihi*"
             type="date"
@@ -283,7 +241,6 @@ const NewBoxLayout = ({ formState, details }) => {
           />
           <Input
             color="secondary"
-            clearable
             bordered
             label="Son Anket Tarihi*"
             type="date"
@@ -300,7 +257,6 @@ const NewBoxLayout = ({ formState, details }) => {
             type="number"
             min={0}
             color="secondary"
-            clearable
             bordered
             label="Adet*"
             onChange={handleInputChange}
@@ -382,24 +338,8 @@ const NewBoxLayout = ({ formState, details }) => {
             </Radio.Group>
           </div>
 
-          <div
-            className="flex justify-between w-full"
-            style={{
-              padding: binaryData !== null ? '0 1em' : '0',
-              height: binaryData !== null ? '150px' : 'auto',
-              alignItems: binaryData !== null ? 'center' : 'flex-start'
-            }}
-          >
-            <input type="file" onChange={handleFileChange} />
-            {preview && (
-              <div className="w-[250px] h-full overflow-hidden rounded-2xl">
-                <img
-                  src={`data:image/jpeg;base64,${btoa(preview)}`}
-                  alt="Uploaded"
-                  className="object-fit w-full h-full"
-                />
-              </div>
-            )}
+          <div>
+            <ImagePicker />
           </div>
         </div>
       </form>

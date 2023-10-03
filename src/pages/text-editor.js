@@ -10,13 +10,14 @@ import axios from 'axios'
 import { toast } from 'react-toastify'
 import { Editor } from '@tinymce/tinymce-react'
 import useDarkMode from '@/hooks/useDarkMode'
-import { Button } from '@nextui-org/react'
+import { Button, Text } from '@nextui-org/react'
 
 // Mui
 import InputLabel from '@mui/material/InputLabel'
 import MenuItem from '@mui/material/MenuItem'
 import FormControl from '@mui/material/FormControl'
 import Select from '@mui/material/Select'
+import ArrowIcon from '@/icons/ArrowIcon'
 
 const TextEditor = () => {
   const isDark = useDarkMode()
@@ -119,7 +120,7 @@ const TextEditor = () => {
           <SkeletonView data={[...adminTexts]} whenLoad={<Selecter />} />
         }
       >
-        {selectedId > 0 && (
+        {selectedId > 0 ? (
           <React.Fragment>
             <div
               style={{
@@ -154,6 +155,14 @@ const TextEditor = () => {
               Değişiklikleri Kaydet
             </Button>
           </React.Fragment>
+        ) : (
+          <div className="absolute top-2 right-16 leading-6 flex flex-row-reverse items-end gap-4">
+            <ArrowIcon />
+            <Text h4>
+              Düzenlemek için <br />
+              sayfa seçin.
+            </Text>
+          </div>
         )}
       </ContentLayout>
     </React.Fragment>
@@ -161,9 +170,9 @@ const TextEditor = () => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  checkCookie(ctx);
-  
+  checkCookie(ctx)
+
   return { props: {} }
-};
+}
 
 export default TextEditor

@@ -53,7 +53,7 @@ const actions = [
     label: 'Bonusu Sil',
     icon: AiOutlineDelete,
     color: 'error',
-    clickHandler: async (item, authToken) => {
+    clickHandler: async (item, authToken, _, __, update) => {
       if (confirm('Silmek istediğinize emin misiniz?') === true) {
         try {
           const id = item?.InterestId
@@ -66,15 +66,11 @@ const actions = [
           })
 
           toast.success('Bonus soru başlığı başarıyla silindi!')
-          setTimeout(() => window.location.reload(), 2000)
+          update()
         } catch (e) {
-          toast.error(
-            'Bir hata oluştu, ayrıntılı bilgi için konsolu inceleyin.'
-          )
+          toast.error('Bonus Soru Silinemedi.')
           console.error('Error details: ', e)
         }
-      } else {
-        toast.info('Soru silinmedi.')
       }
     }
   }
@@ -88,7 +84,7 @@ const TooltipButton = ({ onClick, ...props }) => (
   </Tooltip>
 )
 
-const FlipCard = ({ data }) => {
+const FlipCard = ({ data, updateGridFunction }) => {
   const [token] = findAuthToken()
   const router = useRouter()
 
@@ -102,7 +98,9 @@ const FlipCard = ({ data }) => {
   return (
     <div className={card}>
       <div className={sideBaseClass + back}>
-        <span className="font-semibold text-slate-700 leading-8">İşlemler</span>
+        <span className="font-semibold text-slate-700 dark:text-slate-400 leading-8">
+          İşlemler
+        </span>
         <div className="flex gap-2">
           {actions.map((action) => (
             <TooltipButton
@@ -110,7 +108,13 @@ const FlipCard = ({ data }) => {
               content={action.label}
               color={action.color}
               onClick={() =>
-                action.clickHandler(data, token, navigate, context)
+                action.clickHandler(
+                  data,
+                  token,
+                  navigate,
+                  context,
+                  updateGridFunction
+                )
               }
             >
               <action.icon size={20} />

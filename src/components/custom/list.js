@@ -14,7 +14,7 @@ import { findAuthToken } from '@/utils'
 import { toast } from 'react-toastify'
 
 const List = ({ data = [], setNewOptModal, setItem, isBonus = false }) => {
-  const [token] = findAuthToken();
+  const [token] = findAuthToken()
 
   /*   const editRow = (__) => {
     setNewOptModal(true)
@@ -22,21 +22,24 @@ const List = ({ data = [], setNewOptModal, setItem, isBonus = false }) => {
   } */
 
   const deleteRow = async (__) => {
-    if (confirm("Silmek istediğinize emin misiniz?")) {
-      let fetchUrl =
-      `${process.env.NEXT_PUBLIC_API_URL}${!isBonus ? '/InterestQuestionOption/' + __?.ItemId : "/DeleteBonusQuestion?recordType=3&itemId=" + __?.ItemId}`;
+    if (confirm('Silmek istediğinize emin misiniz?')) {
+      let fetchUrl = `${process.env.NEXT_PUBLIC_API_URL}${
+        !isBonus
+          ? '/InterestQuestionOption/' + __?.ItemId
+          : '/DeleteBonusQuestion?recordType=3&itemId=' + __?.ItemId
+      }`
 
-    try {
-      await axios.delete(fetchUrl, {
-        headers: {
-          Authorization: 'Bearer ' + token
-        }
-      })
-      window.location.reload()
-    } catch (e) {
-      toast.error('Bir hata oluştu!')
-      console.error(e)
-    }
+      try {
+        await axios.delete(fetchUrl, {
+          headers: {
+            Authorization: 'Bearer ' + token
+          }
+        })
+        window.location.reload()
+      } catch (e) {
+        toast.error('Bir hata oluştu!')
+        console.error(e)
+      }
     }
   }
 

@@ -8,7 +8,7 @@ import ThemeChanger from '@/components/widgets/ThemeChanger'
 
 const Header = () => {
   const router = useRouter()
-  const removeCookie = useCookies(['adminUser'])[2];
+  const removeCookie = useCookies(['adminUser'])[2]
   const [showModal, setShowModal] = useState(false)
 
   const handleDropdownAction = (key) => {
@@ -19,7 +19,7 @@ const Header = () => {
 
   const handleLogout = () => {
     removeCookie(['adminUser'], {
-      path: "/"
+      path: '/'
     })
     router.reload()
   }
@@ -71,6 +71,7 @@ const Header = () => {
         <WeatherWidget />
         <div className="flex items-center justify-end gap-4">
           <ThemeChanger />
+
           <Dropdown placement="bottom-right">
             <Dropdown.Trigger>
               <div className="inline-flex justify-between items-center px-2 gap-2 select-none cursor-pointer">

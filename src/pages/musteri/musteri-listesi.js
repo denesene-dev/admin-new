@@ -576,7 +576,7 @@ const CustomerList = ({ data, cities }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  checkCookie(ctx);
+  checkCookie(ctx)
 
   const customerData = (await getServerSideData('Customer')).props.data
   const { data: cities } = await axios.get(apiUrl('City'))

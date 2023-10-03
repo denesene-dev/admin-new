@@ -23,8 +23,8 @@ import ImagePicker from '@/components/custom/ImagePicker'
 import Link from 'next/link'
 
 export const getServerSideProps = async (ctx) => {
-  checkCookie(ctx);
-  return { props: {} }; 
+  checkCookie(ctx)
+  return { props: {} }
 }
 
 String.prototype.textLimit = function (maxLen = 24) {
@@ -329,7 +329,9 @@ export default function MarkaAnketleri() {
                   onChange={(event) => setSelectedBrand(event.target.value)}
                 >
                   {brands.map((brandInfo, index) => (
-                    <MenuItem value={brandInfo.Id} key={index}>{brandInfo.Name}</MenuItem>
+                    <MenuItem value={brandInfo.Id} key={index}>
+                      {brandInfo.Name}
+                    </MenuItem>
                   ))}
                 </Select>
               </FormControl>

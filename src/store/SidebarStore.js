@@ -1,30 +1,30 @@
-import { create } from "zustand";
+import { create } from 'zustand'
 
 const initialState = {
   filter: []
-};
+}
 
 const useSidebarStore = create()((set, get) => ({
   ...initialState,
 
   toggle: (num) => {
-    const { filter } = get();
+    const { filter } = get()
 
     if (filter.includes(num)) {
-        // Remove
-        const removed = filter.filter(i => i !== num);
-        set(() => ({ filter: removed }))
+      // Remove
+      const removed = filter.filter((i) => i !== num)
+      set(() => ({ filter: removed }))
     } else {
-        // Add
-        const copyObject = structuredClone(filter);
-        copyObject.push(num);
-        set(() => ({ filter: copyObject }))
+      // Add
+      const copyObject = structuredClone(filter)
+      copyObject.push(num)
+      set(() => ({ filter: copyObject }))
     }
   },
 
   reset: () => {
-    set(initialState);
-  },
-}));
+    set(initialState)
+  }
+}))
 
-export default useSidebarStore;
+export default useSidebarStore

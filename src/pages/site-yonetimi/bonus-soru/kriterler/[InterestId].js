@@ -8,8 +8,8 @@ import Container from '@/components/layout/content'
 import { checkCookie } from '@/utils'
 
 export const getServerSideProps = async (ctx) => {
-  checkCookie(ctx);
-  return { props: {} };
+  checkCookie(ctx)
+  return { props: {} }
 }
 
 export default function KriterlerSayfasi() {

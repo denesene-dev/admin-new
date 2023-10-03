@@ -37,7 +37,7 @@ const UI = {
 }
 
 export const getServerSideProps = async (ctx) => {
-  checkCookie(ctx);
+  checkCookie(ctx)
   return await getServerSideData('GetBoxes')
 }
 
@@ -249,7 +249,6 @@ const ProducedBoxes = ({ data }) => {
           />
           <Input
             color="secondary"
-            clearable
             bordered
             fullWidth
             label="Başlangıç Tarihi"
@@ -259,7 +258,6 @@ const ProducedBoxes = ({ data }) => {
           />
           <Input
             color="secondary"
-            clearable
             bordered
             fullWidth
             label="Bitiş Tarihi"
@@ -269,7 +267,6 @@ const ProducedBoxes = ({ data }) => {
           />
           <Input
             color="secondary"
-            clearable
             bordered
             fullWidth
             label="Sevk Tarihi"
@@ -282,7 +279,6 @@ const ProducedBoxes = ({ data }) => {
               type="number"
               min={0}
               color="secondary"
-              clearable
               fullWidth
               bordered
               label="Adet"

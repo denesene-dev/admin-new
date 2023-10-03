@@ -280,7 +280,14 @@ export const WithTooltip = (props) => {
       color={props.color ?? 'primary'}
       placement="right"
       className={`${props.className} inline-flex items-center justify-center w-full h-[40px] rounded-[10px] cursor-pointer`}
-      style={{ border: `1px solid ${typeof props.external === 'undefined' ? 'var(--border-color)' : 'transparent'}`, color: 'currentcolor' }}
+      style={{
+        border: `1px solid ${
+          typeof props.external === 'undefined'
+            ? 'var(--border-color)'
+            : 'transparent'
+        }`,
+        color: 'currentcolor'
+      }}
     >
       {props.children}
     </Tooltip>

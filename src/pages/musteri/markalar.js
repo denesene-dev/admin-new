@@ -1,6 +1,14 @@
 import Head from 'next/head'
 import Container from '@/components/layout/content'
-import { Button, Input, Table, Tooltip, Modal, Text, Textarea } from '@nextui-org/react'
+import {
+  Button,
+  Input,
+  Table,
+  Tooltip,
+  Modal,
+  Text,
+  Textarea
+} from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import { getServerSideData } from '@/utils/serverSideData'
 import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
@@ -53,20 +61,25 @@ const BrandList = ({ data }) => {
         headers: { Authorization: `Bearer ${token}` }
       })
 
-      const { data: brands } = await axios.get(apiUrl('Brand'), {
-        headers: { Authorization: `Bearer ${token}` }
-      })
+      const { data: brands } = await axios.get(
+        'https://dene-sene.net/api/GetBrands'
+      )
 
       const withImages = data.reduce((acc, val) => {
         const findById = brands?.find((i) => i?.Id === val?.Id)
         const brandPhoto = findById?.BrandPhoto
-
+        let obj = {}
         if (typeof brandPhoto !== 'undefined') {
-          acc.push({ ...val, BrandPhoto: brandPhoto })
+          obj['BrandPhoto'] = brandPhoto
+          //acc.push({ ...val, BrandPhoto: brandPhoto })
         }
+        obj['BrandDetail'] = findById?.BrandDetail
+        acc.push({ ...val, ...obj })
 
         return acc
       }, [])
+
+      console.log(withImages)
 
       setBrands(withImages)
     } catch (error) {
@@ -82,25 +95,23 @@ const BrandList = ({ data }) => {
   const [extra, setExtra] = useState(null)
 
   const payload = {
-    Id: null,
     CustomerId: customerID,
     Name: brandName,
-    BrandPhoto: null
+    BrandPhoto: null,
+    BrandDetail: brandDetail
   }
 
   const handleBrandSubmit = async () => {
     if (extra !== null) {
-      payload.Id = extra.id
       payload.BrandPhoto = extra.photo
     }
 
     try {
       const { data } = await axios[extra !== null ? 'put' : 'post'](
-        apiUrl(`Brand/${extra?.id ?? ''}`),
-        payload,
-        {
-          headers: { Authorization: 'Bearer ' + token }
-        }
+        extra === null
+          ? `https://dene-sene.net/api/AddBrand`
+          : `https://dene-sene.net/api/UpdateBrand/${extra.id}`,
+        payload
       )
 
       const brandId = data?.Id
@@ -119,7 +130,7 @@ const BrandList = ({ data }) => {
           }
         }
 
-        toast.success('Değişiklikleriniz başarıyla kaydedildi')
+        toast.success('Yeni Marka Başarıyla Eklendi.')
       }
 
       if (type === 'edit') {
@@ -135,7 +146,10 @@ const BrandList = ({ data }) => {
             toast.error('Marka Resmi Güncellenemedi.')
           }
         }
+
+        toast.success('Değişiklikleriniz başarıyla kaydedildi')
       }
+      
     } catch (e) {
       toast.error('Bir Sorun Oluştu.')
     } finally {
@@ -149,6 +163,7 @@ const BrandList = ({ data }) => {
     setBrandName(null)
     setExtra(null)
     setVisible(false)
+    setBrandDetail(null)
     reset()
   }
 
@@ -237,7 +252,6 @@ const BrandList = ({ data }) => {
                 } catch (e) {
                   toast.error('Marka Silinemedi.')
                 } finally {
-                  //window.location.reload()
                   await reloadData()
                   closeDelHandler()
                 }
@@ -288,8 +302,9 @@ const BrandList = ({ data }) => {
             />
             <Textarea
               bordered
-              status="secondary" 
+              status="secondary"
               label="Marka Açıklaması"
+              value={brandDetail}
               labelPlacement="outside"
               placeholder="Marka Açıklaması giriniz. "
               onChange={(e) => setBrandDetail(e.target.value)}
@@ -348,6 +363,7 @@ const BrandList = ({ data }) => {
                             }
                             setCustomerID(brand?.CustomerId)
                             setBrandName(brand?.Name)
+                            setBrandDetail(brand?.BrandDetail)
                             setExtra({
                               photo: brand?.BrandPhoto,
                               id: brand?.Id
@@ -372,7 +388,13 @@ const BrandList = ({ data }) => {
               </Table.Row>
             ))}
           </Table.Body>
-          <Table.Pagination shadow noMargin align="center" color="secondary" rowsPerPage={10} />
+          <Table.Pagination
+            shadow
+            noMargin
+            align="center"
+            color="secondary"
+            rowsPerPage={10}
+          />
         </Table>
       </Container>
     </>
@@ -384,15 +406,20 @@ export const getServerSideProps = async (ctx) => {
 
   const ssrData = await getServerSideData('GetBrandsWithCustomer')
   const data = ssrData.props?.data
-  const { data: brands } = await axios.get(apiUrl('Brand'))
+  const { data: brands } = await axios.get(
+    'https://dene-sene.net/api/GetBrands'
+  )
 
   const _prop = data.reduce((acc, val) => {
     const findById = brands?.find((i) => i?.Id === val?.Id)
     const brandPhoto = findById?.BrandPhoto
-
+    let obj = {}
     if (typeof brandPhoto !== 'undefined') {
-      acc.push({ ...val, BrandPhoto: brandPhoto })
+      obj['BrandPhoto'] = brandPhoto
+      //acc.push({ ...val, BrandPhoto: brandPhoto })
     }
+    obj['BrandDetail'] = findById?.BrandDetail
+    acc.push({ ...val, ...obj })
 
     return acc
   }, [])

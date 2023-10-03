@@ -175,7 +175,12 @@ const Sidebar = () => {
         <Text className="whitespace-nowrap font-bold tracking-tigher select-none">
           DNSN ADMIN
         </Text>
-        <Text size='$xs' className='monospaced-font mb-0.5 text-gray-600 dark:text-gray-400'>v1.0</Text>
+        <Text
+          size="$xs"
+          className="monospaced-font mb-0.5 text-gray-600 dark:text-gray-400"
+        >
+          v1.0
+        </Text>
       </div>
     ),
     content: (
@@ -354,7 +359,7 @@ const Sidebar = () => {
       d.results = []
       d.status = 'cleared'
     })
-    reset();
+    reset()
   }
 
   return (

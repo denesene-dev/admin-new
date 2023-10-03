@@ -275,7 +275,6 @@ const WorkOrders = ({ data }) => {
           <div className="w-full">
             <Input
               color="secondary"
-              clearable
               fullWidth
               bordered
               label="İş Emri Tarihi"
@@ -319,7 +318,6 @@ const WorkOrders = ({ data }) => {
             type="number"
             min={0}
             color="secondary"
-            clearable
             fullWidth
             bordered
             label="Adet"
@@ -483,7 +481,7 @@ const WorkOrders = ({ data }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  checkCookie(ctx);
+  checkCookie(ctx)
   return await getServerSideData('GetProcessOrders')
 }
 

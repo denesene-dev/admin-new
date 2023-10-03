@@ -10,8 +10,8 @@ import { KisiselOzelliklerSoru } from '@/components/modals/kisisel-ozellikler-so
 import NewOptionModal from '@/components/modals/kisisel-ozellikler-secenek'
 
 export async function getServerSideProps(ctx) {
-  checkCookie(ctx);
-  
+  checkCookie(ctx)
+
   const itemId = ctx.query.id
   const fetchEndp = 'InterestQuestion/GetQuestionTree/false'
 

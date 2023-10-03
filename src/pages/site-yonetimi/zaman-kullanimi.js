@@ -83,8 +83,8 @@ const PersonalPreferences = ({ data }) => {
 }
 
 export const getServerSideProps = async (ctx) => {
-  checkCookie(ctx);
-  
+  checkCookie(ctx)
+
   return await getServerSideData('InterestQuestion/GetQuestionTree/true')
 }
 

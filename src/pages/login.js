@@ -161,7 +161,7 @@ export default function LoginPage() {
               type="submit"
               color="secondary"
               variant="contained"
-              style={{ borderRadius: "10px" }}
+              style={{ borderRadius: '10px' }}
               disabled={!username || !password}
             >
               GİRİŞ YAP
@@ -177,6 +177,6 @@ export default function LoginPage() {
 }
 
 export const getServerSideProps = async (ctx) => {
-  checkCookie(ctx, false);
+  checkCookie(ctx, false)
   return { props: {} }
-};
+}

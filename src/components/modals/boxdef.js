@@ -24,6 +24,7 @@ import { toast } from 'react-toastify'
 import axios from 'axios'
 import { apiUrl, findAuthToken } from '@/utils'
 import NewBoxDetails from './new-box-details'
+import { useImageStore } from '@/store'
 
 const steps = ['Genel Tanımlar', 'Detaylar']
 
@@ -32,38 +33,6 @@ const UI = {
   edit: 'Kutuyu Düzenle'
 }
 
-function SelectComponent({ data, label, stateKey, dispatch }) {
-  const handleChange = (e) => {
-    const { textContent } = e.target
-
-    if (textContent.length > 0) {
-      let { value } = data.find((i) => i.label === event.target.textContent)
-
-      dispatch((prevVal) => ({
-        ...prevVal,
-        [stateKey]: value
-      }))
-
-      return
-    }
-
-    dispatch((prevVal) => ({
-      ...prevVal,
-      [stateKey]: null
-    }))
-  }
-
-  return (
-    <Autocomplete
-      fullWidth
-      disablePortal
-      options={data}
-      color="purple"
-      onChange={handleChange}
-      renderInput={(params) => <TextField {...params} label={label} />}
-    />
-  )
-}
 export function TabPanel(props) {
   const { children, value, index, ...other } = props
 
@@ -124,6 +93,19 @@ const BoxDefModal = ({ state, type, setData }) => {
     }
   }, [type])
 
+  const { isDataAvailable, setPreviewMode, reset, postImage } = useImageStore()
+
+  useEffect(() => {
+    if (state[0] && type?.t === 'edit' && typeof type?.data !== 'undefined') {
+      if (type.data?.BoxPhoto && type.data.BoxPhoto.length > 0) {
+        const photo =
+          'http://api.dene-sene.xyz/FileManager/DNSN/BoxPhotos/' +
+          type.data.BoxPhoto
+        setPreviewMode(photo)
+      }
+    }
+  }, [state, type])
+
   const REQUIRED_FIELDS = [
     'ProjectId',
     'BoxName',
@@ -137,6 +119,7 @@ const BoxDefModal = ({ state, type, setData }) => {
     // Set modal state to false
     setIsVisible(false)
     setActiveStep(0)
+    reset()
 
     axios
       .get(apiUrl('GetBoxes'))
@@ -182,6 +165,24 @@ const BoxDefModal = ({ state, type, setData }) => {
       })
 
       let isEdit = type.t === 'edit'
+
+      const useId = isEdit ? FORM_STATE[0]?.BoxId : data?.BoxId
+
+      if (isDataAvailable && typeof useId === 'undefined') {
+        toast.error(
+          'Kutu resmi yüklenirken bir hata oluştu, lütfen tekrar yüklemeyi deneyiniz.'
+        )
+      } else {
+        if (
+          isDataAvailable &&
+          !(await postImage(
+            `/UploadBoxPhoto?id=${useId}`,
+            'http://api.dene-sene.xyz/api'
+          ))
+        ) {
+          toast.error('Seçtiğiniz resim ilgili markaya eklenemedi.')
+        }
+      }
 
       setDetails(isEdit ? type.data : data)
 

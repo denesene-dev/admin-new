@@ -15,7 +15,7 @@ class AppDocument extends Document {
     return (
       <Html lang="tr">
         <Head>{CssBaseline.flush()}</Head>
-        <body className='overflow-hidden'>
+        <body className="overflow-hidden">
           <Main />
           <NextScript />
         </body>
