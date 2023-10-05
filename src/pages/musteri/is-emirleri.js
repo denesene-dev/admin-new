@@ -1,5 +1,4 @@
 import Head from 'next/head'
-import { nanoid } from 'nanoid'
 import Container from '@/components/layout/content'
 import {
   Button,

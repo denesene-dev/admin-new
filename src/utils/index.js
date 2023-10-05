@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { useCookies } from 'react-cookie'
+import { Cookies, useCookies } from 'react-cookie'
 import { toast } from 'react-toastify'
 
 export const APP_URL = process.env['NEXT_PUBLIC_APP_URL']
@@ -105,3 +105,12 @@ export const manipulateURL = (uri) => {
   const path = uri.slice(24)
   return 'https://api.dnsn.com.tr' + path
 }
+
+const cookies = new Cookies()
+
+export const fetcher = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  headers: {
+    Authorization: `Bearer ${cookies.get('adminUser')}`
+  }
+})
