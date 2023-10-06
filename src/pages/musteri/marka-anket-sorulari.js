@@ -1,14 +1,15 @@
 import * as React from 'react'
 import Container from '@/components/layout/content'
-import { Button, Loading, Table, Text, Tooltip, Modal } from '@nextui-org/react'
+import { Button, Loading, Table, Text, Modal } from '@nextui-org/react'
 import Head from 'next/head'
 import { toast } from 'react-toastify'
 import { fetcher } from '@/utils'
 import axios from 'axios'
 import { MdOutlineArrowDropDown, MdOutlineArrowRight } from 'react-icons/md'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
-import { RiSurveyLine } from 'react-icons/ri'
+import { RiEyeLine } from 'react-icons/ri'
 import { IoIosAddCircleOutline } from 'react-icons/io'
+import { TbEdit, TbTrashX } from 'react-icons/tb'
 
 const ListItem = ({ itemId, data }) => {
   const [open, setOpen] = React.useState(false)
@@ -16,6 +17,8 @@ const ListItem = ({ itemId, data }) => {
   const [selectedSurveyId, setSelectedSurveyId] = React.useState(null)
   const [questions, setQuestions] = React.useState([])
   const [animationParent] = useAutoAnimate()
+  const [selectedQuestion, setSelectedQuestion] = React.useState(null)
+  const [options, setOptions] = React.useState([])
 
   const Icon = open ? MdOutlineArrowDropDown : MdOutlineArrowRight
 
@@ -33,6 +36,10 @@ const ListItem = ({ itemId, data }) => {
 
   const closeHandler = React.useCallback(() => {
     setVisible(false)
+    setSelectedSurveyId(null)
+    setQuestions([])
+    setSelectedQuestion(null)
+    setOptions([])
   }, [])
 
   const item = data.find((i) => i.ItemId === itemId)
@@ -41,32 +48,58 @@ const ListItem = ({ itemId, data }) => {
 
   const selectedSurvey = data.find((i) => i.ItemId === selectedSurveyId)
 
+  const handleQuestionSelection = React.useCallback((question) => {
+    const options = data.filter(
+      (i) => i.ItemItemId === question.ItemId && i.RecordType === 3
+    )
+    setSelectedQuestion(question)
+    setOptions(options)
+  }, [])
+
+  const handleDeleteQuestion = React.useCallback(async () => {
+    try {
+      await axios.delete(
+        `${process.env.NEXT_PUBLIC_NODE_API_URL}/DeleteInterestQuestion/${selectedQuestion.InterestQuestionId}`
+      )
+      setQuestions(
+        questions.filter(
+          (i) => i.InterestQuestionId !== selectedQuestion.InterestQuestionId
+        )
+      )
+      toast.success('Soru Başarıyla Silindi!')
+    } catch (error) {
+      console.error(error)
+    }
+  }, [selectedQuestion])
+
   return (
     <React.Fragment>
       <Modal
         width="90vw"
         open={visible}
         onClose={closeHandler}
-        css={{ mw: '800px', mx: 'auto' }}
+        css={{ mw: '1200px', mx: 'auto' }}
         closeButton
         blur
       >
         <Modal.Body>
           <div className="flex justify-between items-center py-4 mb-3">
             <div className="flex flex-col">
-              <Text h3 className="leading-3">
+              <Text h3 className="mb-3">
                 Anket Soruları/Seçenekleri
               </Text>
               <span className="text-sm">
-                Anket Başlığı: {selectedSurvey?.ItemName}
+                Anket Başlığı:{' '}
+                <span className="font-semibold text-[#7408a6]">
+                  {selectedSurvey?.ItemName}
+                </span>
               </span>
             </div>
 
             <Button
               color="secondary"
-              size="sm"
-              icon={<IoIosAddCircleOutline />}
-              className="text-xs"
+              size="md"
+              icon={<IoIosAddCircleOutline size={24} />}
             >
               Yeni Soru Ekle
             </Button>
@@ -74,7 +107,9 @@ const ListItem = ({ itemId, data }) => {
 
           <div className="grid grid-cols-2 gap-5 pb-3">
             <div>
-              <Text h5>Anket Soruları</Text>
+              <Text h5 className="mb-3">
+                Anket Soruları
+              </Text>
               {questions.length === 0 ? (
                 <>Anket sorusu bulunamadı.</>
               ) : (
@@ -82,7 +117,18 @@ const ListItem = ({ itemId, data }) => {
                   {questions.map((question, i) => (
                     <li
                       key={i}
+                      onClick={() => handleQuestionSelection(question)}
                       className="border border-solid border-black/30 dark:border-white/30 py-2 px-4 rounded-lg cursor-pointer hover:bg-gray-200 dark:hover:bg-zinc-800 transition-colors tracking-tight font-medium text-sm"
+                      style={
+                        selectedQuestion !== null &&
+                        selectedQuestion.ItemId === question.ItemId
+                          ? {
+                              background: '#7408a6',
+                              color: '#fff',
+                              borderColor: '#f6cefc'
+                            }
+                          : {}
+                      }
                     >
                       {i + 1}. {question.ItemName}
                     </li>
@@ -91,8 +137,50 @@ const ListItem = ({ itemId, data }) => {
               )}
             </div>
             <div>
-              <Text h5>Soru Seçenekleri</Text>
-              <Text>Seçenekleri görmek için lütfen soru seçin.</Text>
+              <Text h5 className="mb-2">
+                Soru Seçenekleri
+              </Text>
+              {selectedQuestion === null ? (
+                <Text>Seçenekleri görmek için lütfen soru seçin.</Text>
+              ) : (
+                <React.Fragment>
+                  <div className="grid grid-cols-2 gap-2 mb-2 mt-3">
+                    <Button color="warning" size="sm" flat>
+                      Soruyu Düzenle
+                    </Button>
+                    <Button
+                      color="error"
+                      size="sm"
+                      onPress={handleDeleteQuestion}
+                      flat
+                    >
+                      Soruyu Sil
+                    </Button>
+                  </div>
+
+                  {options.length === 0 ? (
+                    <>Soruya Ait Seçenek Bulunamadı.</>
+                  ) : (
+                    options.map((option, i) => (
+                      <div
+                        key={i}
+                        style={{ borderBottom: '1px solid rgba(0,0,0,.1)' }}
+                        className="py-1 flex items-center justify-between"
+                      >
+                        <span>{option.ItemName}</span>
+                        <div className="inline-flex items-center gap-1">
+                          <button className="text-yellow-500 inline-flex items-center justify-center bg-transparent border-none">
+                            <TbEdit />
+                          </button>
+                          <button className="text-red-500 inline-flex items-center justify-center bg-transparent border-none">
+                            <TbTrashX />
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </React.Fragment>
+              )}
             </div>
           </div>
         </Modal.Body>
@@ -111,7 +199,7 @@ const ListItem = ({ itemId, data }) => {
           </Text>
 
           <Button size="xs" color="secondary" onPress={handlePress}>
-            Soruları {open ? 'Gizle' : 'Göster'}
+            Anketleri {open ? 'Gizle' : 'Göster'}
           </Button>
         </header>
 
@@ -137,17 +225,14 @@ const ListItem = ({ itemId, data }) => {
                         <Table.Cell>{survey.ItemName}</Table.Cell>
                         <Table.Cell>
                           <div className="flex items-center justify-center cursor-default">
-                            <Tooltip
-                              color="secondary"
-                              content="Soru/Seçenek Girişi Yap"
-                              className="cursor-pointer"
+                            <Button
+                              size="sm"
+                              color="gradient"
+                              icon={<RiEyeLine size={18} />}
                               onClick={() => handleClick(survey)}
                             >
-                              <RiSurveyLine
-                                size={18}
-                                className="text-purple-950 dark:text-purple-200"
-                              />
-                            </Tooltip>
+                              Anketi Gör
+                            </Button>
                           </div>
                         </Table.Cell>
                       </Table.Row>
