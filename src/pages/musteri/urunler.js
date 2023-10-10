@@ -20,6 +20,7 @@ import axios from 'axios'
 import { Alert } from '@mui/material'
 import AddProduct from '@/components/layout/add-product'
 import EditProduct from '@/components/layout/edit-product'
+import Image from 'next/image'
 
 export const getServerSideProps = async (ctx) => {
   checkCookie(ctx)
@@ -28,10 +29,13 @@ export const getServerSideProps = async (ctx) => {
 
 const HEADER_ITEMS = [
   'Ürün Adı',
+  'Ürün Satış Adı',
   'Ağırlık',
   'Yükseklik',
   'Genişlik',
   'Uzunluk',
+  'Renk',
+  'Ürün Resmi',
   'Aksiyonlar'
 ]
 
@@ -66,7 +70,10 @@ const TableView = ({ list, editFnc, deleteFnc }) => {
     >
       <Table.Header>
         {HEADER_ITEMS.map((item, idx) => (
-          <Table.Column align={idx !== 0 ? 'center' : ''} key={idx}>
+          <Table.Column
+            align={idx !== 1 && idx !== 0 ? 'center' : ''}
+            key={idx}
+          >
             {item}
           </Table.Column>
         ))}
@@ -76,6 +83,9 @@ const TableView = ({ list, editFnc, deleteFnc }) => {
           <Table.Row key={p?.ProductId}>
             <Table.Cell>
               <div className="font-semibold">{p?.ProductName}</div>
+            </Table.Cell>
+            <Table.Cell>
+              <div className="font-semibold">{p?.ProductSalesName}</div>
             </Table.Cell>
             <Table.Cell>
               <div className="text-center">{p?.Weight}</div>
@@ -88,6 +98,56 @@ const TableView = ({ list, editFnc, deleteFnc }) => {
             </Table.Cell>
             <Table.Cell>
               <div className="text-center">{p?.Length}</div>
+            </Table.Cell>
+            <Table.Cell>
+              <div className="text-center">{p?.Color}</div>
+            </Table.Cell>
+            <Table.Cell>
+              <div className="text-center">
+                {p?.ProductPhoto === null ? (
+                  <div
+                    className={`mx-auto cursor-default flex gap-2 w-max px-4  transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                  >
+                    <Tooltip
+                      content="Bu ürüne ait herhangi bir resim veritabanımızda bulunamadı! Düzenleyerek tekrar resim yüklemesi yapınız!"
+                      color="secondary"
+                    >
+                      <Image
+                        className="rounded-xl"
+                        src={'/images/logobutton.svg'}
+                        alt="BoxImage"
+                        width={50}
+                        height={50}
+                      />
+                    </Tooltip>
+                  </div>
+                ) : (
+                  <div
+                    className={`mx-auto cursor-default flex gap-2 w-max px-4  transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                  >
+                    <Tooltip
+                      content={
+                        <Image
+                          className="rounded-xl"
+                          src={`https://api.dnsn.com.tr/FileManager/DNSN/ProductPhotos/${p.ProductPhoto}`}
+                          alt="BoxImage"
+                          width={200}
+                          height={175}
+                        />
+                      }
+                      color="secondary"
+                    >
+                      <Image
+                        className="rounded-xl"
+                        src={`https://api.dnsn.com.tr/FileManager/DNSN/ProductPhotos/${p.ProductPhoto}`}
+                        alt="BoxImage"
+                        width={50}
+                        height={50}
+                      />
+                    </Tooltip>
+                  </div>
+                )}
+              </div>
             </Table.Cell>
             <Table.Cell>
               <div className="text-center">
