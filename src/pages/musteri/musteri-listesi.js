@@ -1,13 +1,20 @@
 import Head from 'next/head'
 import Container from '@/components/layout/content'
-import { Button, Table, Tooltip, Modal, Text, Badge } from '@nextui-org/react'
+import {
+  Button,
+  Table,
+  Tooltip,
+  Modal,
+  Text,
+  Badge,
+  Loading
+} from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import { getServerSideData } from '@/utils/serverSideData'
 import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
 import { FaUserCog, FaUserPlus } from 'react-icons/fa'
 import { MdOutlineDelete } from 'react-icons/md'
 import { FiEdit2 } from 'react-icons/fi'
-import { useState, useLayoutEffect } from 'react'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import {
@@ -20,13 +27,13 @@ import {
   Alert
 } from '@mui/material'
 import { TabPanel } from '@/components/modals/boxdef'
-import { useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import LokasyonBilgileri from '@/components/layout/lokasyon-bilgiler'
 import CalisanBilgileri from '@/components/layout/calisan-bilgileri'
 import CustomerProducts from '@/components/layout/customer-products'
 import StockCards from '@/components/layout/stock-cards'
 
-const CustomerList = ({ data, cities }) => {
+export default function CustomerList({ data, cities }) {
   const t = 'Müşteri Listesi'
   const pageTitle = title(t)
   const [token] = findAuthToken()
@@ -457,15 +464,6 @@ const CustomerList = ({ data, cities }) => {
         title={t}
         endContent={
           <>
-            {/* <div>
-              <Input
-                underlined
-                contentLeft={<TbUserSearch className="text-[#7408a6]" />}
-                placeholder="Müşteri Arayın"
-                type="search"
-              />
-            </div> */}
-
             <Button
               icon={<FaUserPlus size={20} fill="currentColor" />}
               color="secondary"
@@ -477,105 +475,109 @@ const CustomerList = ({ data, cities }) => {
           </>
         }
       >
-        <Table
-          css={{
-            height: 'auto',
-            minWidth: '100%'
-          }}
-        >
-          <Table.Header>
-            <Table.Column>Müşteri Adı</Table.Column>
-            <Table.Column align="center">Müşteri Kodu</Table.Column>
-            <Table.Column align="center">Telefon</Table.Column>
-            <Table.Column align="center">Müşteri Durumu</Table.Column>
-            <Table.Column align="center">Aksiyonlar</Table.Column>
-          </Table.Header>
-          <Table.Body>
-            {tableData.map((customer) => (
-              <Table.Row key={customer?.CustomerId}>
-                <Table.Cell>
-                  <div>{customer?.CustomerName}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">{customer?.CustomerCode}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">{customer?.Phone1}</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">
-                    {customer?.Active === true ? (
-                      <Badge color="success" variant="flat">
-                        Aktif
-                      </Badge>
-                    ) : (
-                      <Badge color="error" variant="flat">
-                        Pasif
-                      </Badge>
-                    )}
-                  </div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">
-                    <div
-                      className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
-                    >
-                      <Tooltip content="Düzenle" color="primary">
-                        <FiEdit2
-                          className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                          onClick={() => {
-                            setActive(customer?.Active)
-                            setNote(customer?.Note)
-                            setInfoMail(customer?.InfoMail)
-                            setTaxNumber(customer?.TaxNumber)
-                            setTaxOffice(customer?.TaxOffice)
-                            setInvoiceTitle(customer?.InvoiceTitle)
-                            setWebAdress(customer?.WebAdress)
-                            setFax(customer?.Fax)
-                            setPhone1(customer?.Phone1)
-                            setPhone2(customer?.Phone2)
-                            setCustomerAddress(customer?.CustomerAddress)
-                            setAccountCode(customer?.AccountCode)
-                            setCustomerCode(customer?.CustomerCode)
-                            setCustomerName(customer?.CustomerName)
-                            setCity(customer?.CityId)
-                            setTown(customer?.TownId)
-                            setCustomerId(customer?.CustomerId)
-
-                            setType('edit')
-                            setVisible(true)
-                          }}
-                        />
-                      </Tooltip>
-                      <Tooltip content="Sil" color="error">
-                        <MdOutlineDelete
-                          className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
-                          onClick={() => {
-                            setDelVisible(true)
-                            setDeletableCustomerID(customer.CustomerId)
-                          }}
-                        />
-                      </Tooltip>
+        {tableData.length > 0 ? (
+          <Table
+            css={{
+              height: 'auto',
+              minWidth: '100%'
+            }}
+          >
+            <Table.Header>
+              <Table.Column>Müşteri Adı</Table.Column>
+              <Table.Column align="center">Müşteri Kodu</Table.Column>
+              <Table.Column align="center">Telefon</Table.Column>
+              <Table.Column align="center">Müşteri Durumu</Table.Column>
+              <Table.Column align="center">Aksiyonlar</Table.Column>
+            </Table.Header>
+            <Table.Body>
+              {tableData.map((customer) => (
+                <Table.Row key={customer?.CustomerId}>
+                  <Table.Cell>
+                    <div>{customer?.CustomerName}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">{customer?.CustomerCode}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">{customer?.Phone1}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">
+                      {customer?.Active === true ? (
+                        <Badge color="success" variant="flat">
+                          Aktif
+                        </Badge>
+                      ) : (
+                        <Badge color="error" variant="flat">
+                          Pasif
+                        </Badge>
+                      )}
                     </div>
-                  </div>
-                </Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>
-          <Table.Pagination
-            shadow
-            noMargin
-            color="secondary"
-            align="center"
-            rowsPerPage={8}
-          />
-        </Table>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">
+                      <div
+                        className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                      >
+                        <Tooltip content="Düzenle" color="primary">
+                          <FiEdit2
+                            className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                            onClick={() => {
+                              setActive(customer?.Active)
+                              setNote(customer?.Note)
+                              setInfoMail(customer?.InfoMail)
+                              setTaxNumber(customer?.TaxNumber)
+                              setTaxOffice(customer?.TaxOffice)
+                              setInvoiceTitle(customer?.InvoiceTitle)
+                              setWebAdress(customer?.WebAdress)
+                              setFax(customer?.Fax)
+                              setPhone1(customer?.Phone1)
+                              setPhone2(customer?.Phone2)
+                              setCustomerAddress(customer?.CustomerAddress)
+                              setAccountCode(customer?.AccountCode)
+                              setCustomerCode(customer?.CustomerCode)
+                              setCustomerName(customer?.CustomerName)
+                              setCity(customer?.CityId)
+                              setTown(customer?.TownId)
+                              setCustomerId(customer?.CustomerId)
+
+                              setType('edit')
+                              setVisible(true)
+                            }}
+                          />
+                        </Tooltip>
+                        <Tooltip content="Sil" color="error">
+                          <MdOutlineDelete
+                            className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                            onClick={() => {
+                              setDelVisible(true)
+                              setDeletableCustomerID(customer.CustomerId)
+                            }}
+                          />
+                        </Tooltip>
+                      </div>
+                    </div>
+                  </Table.Cell>
+                </Table.Row>
+              ))}
+            </Table.Body>
+            <Table.Pagination
+              shadow
+              noMargin
+              color="secondary"
+              align="center"
+              rowsPerPage={8}
+            />
+          </Table>
+        ) : (
+          <Loading color="secondary">Yükleniyor.</Loading>
+        )}
       </Container>
     </>
   )
 }
 
-export const getServerSideProps = async (ctx) => {
+export async function getServerSideProps(ctx) {
   checkCookie(ctx)
 
   const customerData = (await getServerSideData('Customer')).props.data
@@ -593,5 +595,3 @@ export const getServerSideProps = async (ctx) => {
     }
   }
 }
-
-export default CustomerList
