@@ -281,6 +281,18 @@ html.dark-theme .table-actions:hover {
   border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
 }
 
+.styled-container {
+  @apply bg-purple-100 rounded-lg border border-solid border-black/10 mx-4 shadow-inner p-4;
+}
+
+.center-all {
+  @apply inline-flex items-center justify-center;
+}
+
+.info-container {
+  @apply center-all min-h-[320px] styled-container w-full;
+}
+
 @media (min-width: 720px) {
   .bg-gradient {
     --size: 500px;

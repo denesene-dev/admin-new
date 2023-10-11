@@ -59,7 +59,7 @@ const ListItem = ({ itemId, data }) => {
   const handleDeleteQuestion = React.useCallback(async () => {
     try {
       await axios.delete(
-        `${process.env.NEXT_PUBLIC_NODE_API_URL}/DeleteInterestQuestion/${selectedQuestion.InterestQuestionId}`
+        `${process.env.NEXT_PUBLIC_NODE_API_URL}/InterestQuestion/${selectedQuestion.InterestQuestionId}`
       )
       setQuestions(
         questions.filter(
