@@ -4,7 +4,7 @@ import Container from '@/components/layout/content'
 import { Button, Loading, Text } from '@nextui-org/react'
 import { MdAddCircleOutline, MdArrowBackIosNew } from 'react-icons/md'
 import { toast } from 'react-toastify'
-import { fetcher } from '@/utils'
+import { checkCookie, fetcher } from '@/utils'
 import axios from 'axios'
 import QuestionTree from '@/classes/question-tree'
 
@@ -69,7 +69,7 @@ export default function KutuAnketleri() {
       </Head>
 
       <Container
-        title="Kutu Anketleri"
+        title={`Kutu Anketleri (${currentStep + 1} / 3)`}
         endContent={
           <Button
             color="secondary"
@@ -199,4 +199,10 @@ export default function KutuAnketleri() {
       </Container>
     </React.Fragment>
   )
+}
+
+export const getServerSideProps = async (ctx) => {
+  checkCookie(ctx)
+
+  return { props: {} }
 }
