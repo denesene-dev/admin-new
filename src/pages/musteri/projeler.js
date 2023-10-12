@@ -47,8 +47,7 @@ const Projects = ({ data }) => {
     __KEY__: nanoid()
   }
   const editPayload = {
-    ProjectName: editProjectName,
-    ProjectId: editableprojectID
+    ProjectName: editProjectName
   }
 
   const workOrderPayload = {
@@ -95,9 +94,10 @@ const Projects = ({ data }) => {
   }
   const handleEditprojectSubmit = async () => {
     try {
-      await axios.put(apiUrl(`PutProject`), editPayload, {
-        headers: { Authorization: 'Bearer ' + token }
-      })
+      await axios.put(
+        `https://dene-sene.net/api/UpdateProject/${editableprojectID}`,
+        editPayload
+      )
 
       toast.success('Proje başarıyla düzenlendi!')
       window.location.reload()
@@ -318,7 +318,7 @@ const Projects = ({ data }) => {
           <Modal.Body>
             <Input
               bordered
-              placeholder="Proje Adı"
+              value={editProjectName}
               color="secondary"
               onChange={(e) => setEditProjectName(e.target.value)}
             />
@@ -375,6 +375,7 @@ const Projects = ({ data }) => {
                           className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-green-500 hover:scale-125 ${s['scale-onhover']}`}
                           onClick={() => {
                             setEditVisible(true)
+                            setEditProjectName(project.ProjectName)
                             setEditableprojectID(project.ProjectId)
                           }}
                         />
