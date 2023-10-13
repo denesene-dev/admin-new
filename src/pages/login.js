@@ -4,7 +4,7 @@ import { useCookies } from 'react-cookie'
 import { toast } from 'react-toastify'
 import Image from 'next/image'
 import Head from 'next/head'
-import { $fetch, checkCookie } from '@/utils'
+import { $fetch, checkCookie, decryptData, encryptData } from '@/utils'
 
 import { Button, TextField } from '@mui/material'
 import AccountIcon from '@mui/icons-material/AccountCircle'
@@ -13,6 +13,7 @@ import InputAdornment from '@mui/material/InputAdornment'
 import LinearProgress from '@mui/material/LinearProgress'
 import styles from '@/styles/login.module.css'
 import { useRouter } from 'next/router'
+import axios from 'axios'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -28,19 +29,42 @@ export default function LoginPage() {
 
     setLoading(true)
 
-    const res = await $fetch(
-      `DoUserLogin/${username}/${password}`,
-      'post',
-      'login'
-    )
+    try {
+      const res = await $fetch(
+        `DoUserLogin/${username}/${password}`,
+        'post',
+        'login'
+      )
 
-    if (typeof res !== 'undefined') {
-      setCookie('adminUser', res, {
-        path: '/'
-      })
-      setLoading(false)
-      router.push('/')
-      return
+      if (typeof res !== 'undefined') {
+        const { data, status } = await axios.post(
+          'https://dene-sene.net/api/GetUser',
+          {
+            username,
+            password
+          }
+        )
+
+        if (!data.isAccepted && status !== 200) {
+          throw new Error(data.displayMessage ?? 'Bir sorun oluştu!')
+        }
+
+        let isUserDataStored = encryptData('Secure--user-data', data.data)
+
+        if (!isUserDataStored)
+          throw new Error('Kullanıcı verisi kaydedilirken bir sorun oluştu.')
+
+        console.log(decryptData('Secure--user-data'))
+
+        setCookie('adminUser', res, {
+          path: '/'
+        })
+        setLoading(false)
+        router.push('/')
+        return
+      }
+    } catch (error) {
+      toast.error(error.message)
     }
 
     setPassword('')

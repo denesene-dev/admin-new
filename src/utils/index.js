@@ -1,10 +1,27 @@
 import axios from 'axios'
 import { Cookies, useCookies } from 'react-cookie'
 import { toast } from 'react-toastify'
+import CryptoJS from 'crypto-js'
 
 export const APP_URL = process.env['NEXT_PUBLIC_APP_URL']
 export const API_URL = process.env['NEXT_PUBLIC_API_URL']
 export const BASE_URL = process.env['NEXT_PUBLIC_BASE_URL']
+export const CRPTOJS_SECRET = process.env['NEXT_PUBLIC_CRYPTOJS_SECRET']
+
+export const encryptData = (name, data) => {
+  const jsonData = JSON.stringify(data)
+  const encrypted = CryptoJS.AES.encrypt(jsonData, CRPTOJS_SECRET)
+  localStorage.setItem(name, encrypted.toString())
+  return localStorage.getItem(name) !== null
+}
+
+export const decryptData = (name) => {
+  const encrypted = localStorage.getItem(name)
+  const decrypted = CryptoJS.AES.decrypt(encrypted, CRPTOJS_SECRET).toString(
+    CryptoJS.enc.Utf8
+  )
+  return JSON.parse(decrypted)
+}
 
 /**
  * @param controller
