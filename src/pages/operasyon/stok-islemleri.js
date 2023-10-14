@@ -420,9 +420,7 @@ const Stock = ({ data }) => {
       toast.success('Stok işlemi başarıyla eklendi!')
       window.location.reload()
     } catch (e) {
-      toast.error(
-        'Bir sorunla karşılaştık, ne sen sör ne ben söylim. Ama konsola bakabiliriz'
-      )
+      toast.error('Bir sorun oluştu.')
       console.error('Error details: ', e)
     }
   }

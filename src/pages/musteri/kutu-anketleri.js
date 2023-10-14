@@ -13,8 +13,11 @@ export default function KutuAnketleri() {
   const [isDataLoading, setIsDataLoading] = React.useState(true)
   const [currentStep, setCurrentStep] = React.useState(0)
   const [surveys, setSurveys] = React.useState([])
+  const [questions, setQuestions] = React.useState([])
 
   const brandNameRef = React.useRef(null)
+
+  const surveyNameRef = React.useRef(null)
 
   const dataFetch = React.useCallback(async (signal = undefined) => {
     try {
@@ -40,13 +43,19 @@ export default function KutuAnketleri() {
     }
   }, [])
 
-  const { brands, brandSurveys } = React.useMemo(() => {
+  const { brands, brandSurveys, surveyQuestions } = React.useMemo(() => {
     return new QuestionTree(data)
   }, [data])
 
   const setBrandName = React.useCallback((name) => {
     if (brandNameRef.current && brandNameRef.current !== null) {
       brandNameRef.current.textContent = name
+    }
+  }, [])
+
+  const setSurveyName = React.useCallback((name) => {
+    if (surveyNameRef.current && surveyNameRef.current !== null) {
+      surveyNameRef.current.textContent = name
     }
   }, [])
 
@@ -60,7 +69,31 @@ export default function KutuAnketleri() {
     [data]
   )
 
-  console.log(currentStep)
+  const handleSurveySelection = React.useCallback(
+    (clickedSurveyRow) => {
+      const ques = surveyQuestions(data, clickedSurveyRow)
+      setQuestions(ques)
+      setSurveyName(clickedSurveyRow.ItemName)
+      setCurrentStep(2)
+    },
+    [data]
+  )
+
+  const BackButton = ({ teleportTo, onAnimationEnd, label }) => (
+    <Button
+      icon={<MdArrowBackIosNew />}
+      color="error"
+      onPress={() => {
+        setCurrentStep(teleportTo)
+        setTimeout(() => {
+          onAnimationEnd()
+        }, 250)
+      }}
+      flat
+    >
+      {label} Dön
+    </Button>
+  )
 
   return (
     <React.Fragment>
@@ -69,7 +102,7 @@ export default function KutuAnketleri() {
       </Head>
 
       <Container
-        title={`Kutu Anketleri (${currentStep + 1} / 3)`}
+        title="Kutu Anketleri"
         endContent={
           <Button
             color="secondary"
@@ -124,6 +157,10 @@ export default function KutuAnketleri() {
                 )}
               </>
             )}
+
+            <footer className="px-4 py-8 text-slate-400 font-bold text-xs text-center">
+              1. Adım (Markalar)
+            </footer>
           </div>
 
           <div
@@ -140,44 +177,37 @@ export default function KutuAnketleri() {
           >
             <header className="mb-4">
               <div className="inline-flex items-center gap-3">
-                <Button
-                  icon={<MdArrowBackIosNew />}
-                  size="xs"
-                  color="error"
-                  onPress={() => {
-                    setCurrentStep(0)
-                    setTimeout(() => {
-                      setSurveys([])
-                    }, 250)
-                  }}
-                  flat
-                >
-                  Geri
-                </Button>
+                <BackButton
+                  label="Markalara"
+                  teleportTo={0}
+                  onAnimationEnd={() => setSurveys([])}
+                />
 
                 <Text h6 className="mb-0 font-normal text-lg tracking-normal">
-                  <span ref={brandNameRef}>Damla</span> markasına ait anketler
-                  listeleniyor.
+                  &apos;
+                  <strong>
+                    <span ref={brandNameRef} />
+                  </strong>
+                  &apos; markasına ait anketler listeleniyor.
                 </Text>
               </div>
             </header>
-
-            <p className="my-4 font-medium">
-              Anketlere tıklayarak ilgili soruları görüntüleyebilir,
-              düzenleyebilir veya silebilirsiniz.
-            </p>
 
             <ul className="flex flex-col gap-4 m-0">
               {surveys.map((survey) => (
                 <li
                   key={survey.ItemId}
-                  onClick={() => setCurrentStep(2)}
-                  className="shadow-xl border border-solid rounded-xl border-black/20 p-4 cursor-default hover:border-black/50 transition-colors"
+                  onClick={() => handleSurveySelection(survey)}
+                  className="list-view"
                 >
                   {survey.ItemName}
                 </li>
               ))}
             </ul>
+
+            <footer className="px-4 py-8 text-slate-400 font-bold text-xs text-center">
+              2. Adım (Anketler)
+            </footer>
           </div>
 
           <div
@@ -190,10 +220,35 @@ export default function KutuAnketleri() {
             }}
             className="absolute top-0 left-0 w-full"
           >
-            <button onClick={() => setCurrentStep((prev) => --prev)}>
-              prev
-            </button>
-            <p>questions</p>
+            <header className="mb-4">
+              <div className="inline-flex items-center gap-3">
+                <BackButton
+                  label="Anketlere"
+                  teleportTo={1}
+                  onAnimationEnd={() => setQuestions([])}
+                />
+
+                <Text h6 className="mb-0 font-normal text-lg tracking-normal">
+                  &apos;
+                  <strong>
+                    <span ref={surveyNameRef} />
+                  </strong>
+                  &apos; anketine ait sorular listeleniyor.
+                </Text>
+              </div>
+            </header>
+
+            <ul className="flex flex-col gap-4 m-0">
+              {questions.map((question) => (
+                <li key={question.ItemId} className="list-view">
+                  {question.ItemName}
+                </li>
+              ))}
+            </ul>
+
+            <footer className="px-4 py-8 text-slate-400 font-bold text-xs text-center">
+              3. Adım (Sorular)
+            </footer>
           </div>
         </div>
       </Container>

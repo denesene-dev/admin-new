@@ -88,9 +88,7 @@ const Projects = ({ data }) => {
       toast.success('Proje başarıyla kaydedildi!')
       window.location.reload()
     } catch (e) {
-      toast.error(
-        'Bir sorunla karşılaştık, ne sen sör ne ben söylim. Ama konsola bakabiliriz'
-      )
+      toast.error('Bir sorun oluştu.')
       console.error('Error details: ', e)
     }
   }
@@ -104,9 +102,7 @@ const Projects = ({ data }) => {
       toast.success('Proje başarıyla düzenlendi!')
       window.location.reload()
     } catch (e) {
-      toast.error(
-        'Bir sorunla karşılaştık, ne sen sör ne ben söylim. Ama konsola bakabiliriz'
-      )
+      toast.error('Bir sorun oluştu.')
       console.error('Error details: ', e)
     }
   }
@@ -120,9 +116,7 @@ const Projects = ({ data }) => {
       toast.success('İş Emri başarıyla kaydedildi')
       window.location.reload()
     } catch (e) {
-      toast.error(
-        'Bir sorunla karşılaştık, ne sen sör ne ben söylim. Ama konsola bakabiliriz'
-      )
+      toast.error('Bir sorun oluştu.')
       console.error('Error details: ', e)
     }
   }

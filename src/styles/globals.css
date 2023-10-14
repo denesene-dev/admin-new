@@ -305,6 +305,10 @@ img {
   user-select: none;
 }
 
+.list-view {
+  @apply shadow-xl border border-solid rounded-xl border-black/20 p-4 cursor-default hover:border-black/50 transition-colors;
+}
+
 .MuiOutlinedInput-root {
   border-radius: 12px!important;
 }

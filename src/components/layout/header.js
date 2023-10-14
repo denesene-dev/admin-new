@@ -18,6 +18,7 @@ const Header = () => {
   }
 
   const handleLogout = () => {
+    localStorage.removeItem('Secure--user-data')
     removeCookie(['adminUser'], {
       path: '/'
     })
