@@ -60,6 +60,7 @@ const Projects = ({ data }) => {
     Produced: produced,
     Description: description
   }
+
   const handleDatePicker = (e) => {
     const inputDateString = e.target.value
     let svalue = null
@@ -77,6 +78,7 @@ const Projects = ({ data }) => {
 
     setWorkOrderDate(svalue)
   }
+
   const handleprojectSubmit = async () => {
     try {
       await axios.post(apiUrl(`PostProject/`), payload, {
@@ -188,31 +190,32 @@ const Projects = ({ data }) => {
                 onChange={handleDatePicker}
               />
             </div>
-            <Checkbox.Group
-              label="Ürün İşlemleri"
-              orientation="horizontal"
-              color="secondary"
-              className="mt-2"
-            >
+            <p className="text-[#7408a6]">Ürün İşlemleri</p>
+            <div className="grid grid-cols-3">
               <Checkbox
                 onChange={(isChecked) => setProduced(isChecked ? 1 : 0)}
                 value={produced}
+                color="secondary"
               >
                 Üret
               </Checkbox>
               <Checkbox
                 onChange={(isChecked) => setLabeled(isChecked ? 1 : 0)}
                 value={labeled}
+                className="mr-2"
+                color="secondary"
               >
                 Etiketle
               </Checkbox>
               <Checkbox
                 onChange={(isChecked) => setForwarded(isChecked ? 1 : 0)}
                 value={forwarded}
+                color="secondary"
               >
                 Sevket
               </Checkbox>
-            </Checkbox.Group>
+            </div>
+
             <Input
               type="number"
               min={0}
