@@ -131,3 +131,16 @@ export const fetcher = axios.create({
     Authorization: `Bearer ${cookies.get('adminUser')}`
   }
 })
+
+export const dotnetFetcher = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_NODE_API_URL
+})
+
+export const getDays = (timestamp) => {
+  const now = new Date()
+  const pastDate = new Date(timestamp)
+  var timeDifference = now - pastDate
+  var daysAgo = Math.floor(timeDifference / (1000 * 60 * 60 * 24))
+
+  return daysAgo === 0 ? 'Bugün' : `${daysAgo} gün önce`
+}

@@ -232,16 +232,8 @@ export const sidebarItems = [
         to: '/profiles'
       },
       {
-        name: 'Açık Destek Talepleri',
-        to: '/users'
-      },
-      {
-        name: 'Aktif Destek Talepleri',
-        to: '/users'
-      },
-      {
-        name: 'Kapalı Destek Talepleri',
-        to: '/users'
+        name: 'Destek Talepleri',
+        to: '/uye-yonetimi/destek-talepleri'
       }
     ],
     subUrl: '/admin'

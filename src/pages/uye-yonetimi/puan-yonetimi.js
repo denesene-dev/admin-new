@@ -1,6 +1,6 @@
 import Head from 'next/head'
 import Container from '@/components/layout/content'
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { apiUrl, checkCookie, findAuthToken } from '@/utils'
 import { toast } from 'react-toastify'
 import axios from 'axios'
