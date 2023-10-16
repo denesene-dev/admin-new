@@ -16,7 +16,7 @@ import { getServerSideData } from '@/utils/serverSideData'
 import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
 import { MdOutlineDelete } from 'react-icons/md'
 import { FiEdit2 } from 'react-icons/fi'
-import { useState, useLayoutEffect } from 'react'
+import { useState, useLayoutEffect, useEffect } from 'react'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import { MdOutlineAddLink } from 'react-icons/md'
@@ -67,6 +67,7 @@ function prepareDateFormatForSubmit(inputDate) {
 
 const WorkOrders = ({ data }) => {
   const [delVisible, setDelVisible] = useState(false)
+  const [options, setOptions] = useState([])
   const [deletableOrderID, setDeletableOrderID] = useState(false)
   const [workOrderVisible, setWorkOrderVisible] = useState(false)
   const [selectedProjectID, setSelectedProjectID] = useState(null)
@@ -179,13 +180,21 @@ const WorkOrders = ({ data }) => {
   const pageTitle = title(t)
   const [token] = findAuthToken()
 
-  const options = data?.reduce((acc, val) => {
-    acc.push({
-      label: val?.ProjectName,
-      value: val?.ProjectId
+  const getProjects = async () => {
+    const { data } = await axios.get(apiUrl(`GetProjects`), {
+      headers: {
+        Authorization: 'Bearer ' + token
+      }
     })
-    return acc
+
+    setOptions(data)
+  }
+
+  useEffect(() => {
+    getProjects()
   }, [])
+
+  console.log(options)
 
   const edit = (info) => {
     setPostType('edit')
@@ -254,23 +263,33 @@ const WorkOrders = ({ data }) => {
           <h4 className="text-[#7408a6]">{ui[postType]}</h4>
         </Modal.Header>
         <Modal.Body className="flex items-center justify-center">
-          <Autocomplete
-            fullWidth
-            disablePortal
-            options={options}
-            onChange={handleChange}
-            color="purple"
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label={'Proje seçiniz.'}
-                color="secondary"
-              />
-            )}
-            defaultValue={
-              options?.find((i) => i.value === selectedProjectID)?.label ?? ''
-            }
-          />
+          {options.length > 0 && (
+            <Autocomplete
+              fullWidth
+              disablePortal
+              options={options.reduce((acc, option) => {
+                acc.push({
+                  label: option.ProjectName,
+                  value: option.ProjectId
+                })
+                return acc
+              }, [])}
+              onChange={handleChange}
+              color="purple"
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label={'Proje seçiniz.'}
+                  color="secondary"
+                />
+              )}
+              defaultValue={
+                options.find((i) => i.value === selectedProjectID)
+                  ? i.label
+                  : ''
+              }
+            />
+          )}
           <div className="w-full">
             <Input
               color="secondary"
@@ -283,13 +302,14 @@ const WorkOrders = ({ data }) => {
             />
           </div>
 
-          <p className="text-center mt-2 pt-2 pb-1">Ürün İşlemleri</p>
+          <p className="text-center mt-2 pt-2 pb-1 text-[#7408a6]">
+            Ürün İşlemleri
+          </p>
           <div className="grid grid-cols-3 gap-5">
             <Checkbox
               onChange={(isChecked) => setProduced(isChecked ? 1 : 0)}
               value={produced}
               color="secondary"
-              size="sm"
               defaultSelected={produced === 1}
             >
               Üret
@@ -298,7 +318,6 @@ const WorkOrders = ({ data }) => {
               onChange={(isChecked) => setLabeled(isChecked ? 1 : 0)}
               value={labeled}
               color="secondary"
-              size="sm"
               defaultSelected={labeled === 1}
             >
               Etiketle
@@ -307,7 +326,6 @@ const WorkOrders = ({ data }) => {
               onChange={(isChecked) => setForwarded(isChecked ? 1 : 0)}
               value={forwarded}
               color="secondary"
-              size="sm"
               defaultSelected={forwarded === 1}
             >
               Sevket
