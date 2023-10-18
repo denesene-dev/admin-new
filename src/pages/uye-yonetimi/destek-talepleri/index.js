@@ -60,10 +60,6 @@ function Tickets() {
         <title>Destek Talepleri</title>
       </Head>
 
-      <p className="text-xl tracking-tight text-zinc-800 py-2">
-        Kullanıclardan gelen destek talepleri aşağıda listeleniyor.
-      </p>
-
       <Table
         css={{
           height: 'auto',

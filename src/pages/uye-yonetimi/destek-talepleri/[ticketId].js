@@ -4,6 +4,8 @@ import Container from '@/components/layout/content'
 import { useRouter } from 'next/router'
 import { dotnetFetcher } from '@/utils'
 import axios from 'axios'
+import Image from 'next/image'
+import { Text } from '@nextui-org/react'
 
 function Tickets() {
   const router = useRouter()
@@ -40,34 +42,55 @@ function Tickets() {
         <title>Üye Destek Talebi</title>
       </Head>
 
-      {flow.length === 0 ? (
-        <>Henüz yanıt vermediniz.</>
-      ) : (
-        <div>
-          <ul className="flex flex-col gap-3 max-w-xl">
-            {flow.map((bubble) => (
-              <li
-                key={bubble.response_id}
-                className="bordered bg-slate-100 px-4 py-3 rounded-2xl max-w-[55%] overflow-hidden"
-                style={
-                  bubble.senderId === 1
-                    ? {
-                        color: '#015301',
-                        background: '#d7ffd7',
-                        borderColor: '#015301',
-                        marginLeft: 'auto'
-                      }
-                    : undefined
-                }
+      <div className="grid grid-cols-2 gap-8">
+        {flow.length === 0 ? (
+          <>Henüz yanıt vermediniz.</>
+        ) : (
+          <div className="w-full">
+            <Text h3>Konuşma Geçmişi</Text>
+            <Text p>
+              Destek talebine ait konuşma geçmişi aşağıda gösterilmektedir,
+              biletin durumunu değiştirebilir veya bilete yanıt
+              oluşturabilirsiniz.
+            </Text>
+
+            {flow.map((message) => (
+              <div
+                className={`
+              chat-box ${message.senderId === 1 ? 'right' : 'left'}
+            `}
+                key={message.response_id}
               >
-                {bubble.senderId === 1
-                  ? 'Siz: ' + bubble.answer
-                  : bubble.answer}
-              </li>
+                <div className="header">
+                  {message.senderId === 1 && (
+                    <>
+                      <Image
+                        src="/images/whitelogobutton.svg"
+                        alt="logo"
+                        width={30}
+                        height={30}
+                      />
+                    </>
+                  )}
+
+                  <span
+                    className="tracking-tighter text-sm font-semibold text-[var(--color)]/80"
+                    style={{
+                      '--color': message.senderId === 1 ? '#fff' : '#000'
+                    }}
+                  >
+                    DNSN - {message.senderId === 1 ? 'ADMIN' : 'ÜYE'}
+                  </span>
+                </div>
+
+                {message.answer}
+              </div>
             ))}
-          </ul>
-        </div>
-      )}
+          </div>
+        )}
+
+        <div>side panel</div>
+      </div>
     </Container>
   )
 }

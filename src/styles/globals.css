@@ -350,3 +350,48 @@ img {
 .bordered {
   border: 1px solid #a7a7a7;
 }
+
+.chat-box {
+  --radius: 14px;
+  border: 1px solid #999;
+  padding: 1em;
+  letter-spacing: -.035em;
+  color: #1d1d1f;
+  font-weight: 500;
+  font-size: 1.2rem;
+  margin: 1em 0;
+  max-width: 75%;
+}
+
+.chat-box.left {
+  border-radius: 14px 14px 14px 0;
+}
+
+.chat-box.right {
+  border-radius: 14px 14px 0 14px;
+  background-color: #7408a6;
+  color: #fff;
+  margin-left: auto;
+}
+
+.chat-box .header {
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid;
+  padding-bottom: 10px;
+  pointer-events: none;
+}
+
+.chat-box.right .header {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.chat-box.left .header {
+  border-color: rgba(0, 0, 0, 0.25);
+}
+
+.chat-box.left .header span {
+  border-color: rgba(0, 0, 0, 0.25);
+}
