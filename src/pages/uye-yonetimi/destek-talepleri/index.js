@@ -17,7 +17,7 @@ const tableCols = [
   { name: 'Aksiyonlar', uid: 'actions' }
 ]
 
-const statuses = {
+export const statuses = {
   1: ['primary', 'AÇIK'],
   2: ['secondary', 'İNCELENİYOR'],
   3: ['warning', 'YANIT BEKLENİYOR'],
