@@ -121,10 +121,6 @@ export const sidebarItems = [
         ]
       },
       {
-        name: 'Müşteri Sonuç Raporları',
-        to: '/sample/profiles'
-      },
-      {
         name: 'Müşteri Destek İşlemleri',
         to: '/sample/profiles'
       },

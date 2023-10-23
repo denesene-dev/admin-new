@@ -175,10 +175,7 @@ const BoxDefModal = ({ state, type, setData }) => {
       } else {
         if (
           isDataAvailable &&
-          !(await postImage(
-            `/UploadBoxPhoto?id=${useId}`,
-            'http://api.dene-sene.xyz/api'
-          ))
+          !(await postImage(`/UploadBoxPhoto?id=${useId}`))
         ) {
           toast.error('Seçtiğiniz resim ilgili markaya eklenemedi.')
         }

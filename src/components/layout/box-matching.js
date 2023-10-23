@@ -70,13 +70,17 @@ const MatcingDetails = ({ matches }) => (
   >
     <Table.Header>
       <Table.Column>Kriter Açıklaması</Table.Column>
-      <Table.Column>Eşleşen Üye Sayısı</Table.Column>
+      <Table.Column align="center">Eşleşen Üye Sayısı</Table.Column>
     </Table.Header>
     <Table.Body>
       {matches?.BoxMatchingDetails.map((match) => (
         <Table.Row key={match?.DetailId}>
           <Table.Cell>{match?.Detail}</Table.Cell>
-          <Table.Cell>{match?.NofMembers}</Table.Cell>
+          <Table.Cell>
+            <p className="text-center font-semibold text-[#7408a6]">
+              {match?.NofMembers}
+            </p>
+          </Table.Cell>
         </Table.Row>
       ))}
     </Table.Body>
