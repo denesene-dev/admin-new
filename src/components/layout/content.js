@@ -1,6 +1,6 @@
 import { Text } from '@nextui-org/react'
 
-const ContentLayout = ({ title, children, endContent = null }) => {
+const ContentLayout = ({ title, children, textHead, endContent = null }) => {
   return (
     <>
       <div
@@ -9,13 +9,20 @@ const ContentLayout = ({ title, children, endContent = null }) => {
           justifyContent: endContent !== null ? 'space-between' : 'flex-start'
         }}
       >
-        <Text
-          h2
-          css={{
-            mb: 0
-          }}
-        >
-          {title}
+        {!textHead && (
+          <Text
+            h2
+            className="text-[#7408a6] w-full"
+            css={{
+              mb: 0
+            }}
+          >
+            {title}
+          </Text>
+        )}
+
+        <Text h3 className="w-full text-center text-[#7408a6]">
+          {textHead}
         </Text>
         {endContent}
       </div>

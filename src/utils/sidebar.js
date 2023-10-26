@@ -33,8 +33,8 @@ export const sidebarItems = [
     icon: MdOutlineAdminPanelSettings,
     links: [
       {
-        name: 'Kullanıcı Kartları',
-        to: '/settings'
+        name: 'DNSN Sistem Kullanıcıları',
+        to: '/dnsn/kullanicilar'
       },
       {
         name: 'DNSN Organizasyon',
