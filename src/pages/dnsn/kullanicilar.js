@@ -7,8 +7,7 @@ import {
   Modal,
   Text,
   Input,
-  Checkbox,
-  Textarea
+  Checkbox
 } from '@nextui-org/react'
 import Image from 'next/image'
 import { getServerSideData } from '@/utils/serverSideData'
@@ -16,7 +15,7 @@ import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
 import s from '@/styles/table.module.css'
 import { formatDate } from '@/pages/kutu/kutu-tanim'
 import { useState, useEffect } from 'react'
-import { TbUserPlus, TbUserMinus, TbUserEdit } from 'react-icons/tb'
+import { TbUserPlus, TbUserMinus, TbUsers, TbTrash } from 'react-icons/tb'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import {
@@ -32,6 +31,9 @@ import {
 import PropTypes from 'prop-types'
 import { useTheme } from '@mui/material/styles'
 import { FiEdit3, FiSave } from 'react-icons/fi'
+import { GrGroup } from 'react-icons/gr'
+import { getLabel } from '@/utils/text-editor'
+import { FaTheaterMasks } from 'react-icons/fa'
 
 const DNSN = ({ data }) => {
   const t = 'DNSN Kullanıcı Paneli'
@@ -40,9 +42,14 @@ const DNSN = ({ data }) => {
   const [token] = findAuthToken()
   const [visible, setVisible] = useState(false)
   const [cVisible, setCVisible] = useState(false)
+  const [cgVisible, setCGVisible] = useState(false)
+  const [gVisible, setGVisible] = useState(false)
+  const [rVisible, setRVisible] = useState(false)
   const [customerUsers, setCustomerUsers] = useState([])
   const [groups, setGroups] = useState([])
   const [cGroups, setCGroups] = useState([])
+  const [customers, setCustomers] = useState([])
+  const [roles, setRoles] = useState([])
   const [aUserName, setAUserName] = useState('')
   const [aName, setAName] = useState('')
   const [aPassword, setAPassword] = useState('')
@@ -61,6 +68,9 @@ const DNSN = ({ data }) => {
   const closeHandler = () => {
     setVisible(false)
     setCVisible(false)
+    setCGVisible(false)
+    setGVisible(false)
+    setRVisible(false)
   }
 
   const [value, setValue] = useState(0)
@@ -79,8 +89,26 @@ const DNSN = ({ data }) => {
     }
   }
 
+  const cPayload = {
+    Groups: [],
+    User: {
+      UserId: null,
+      CustomerId: customer,
+      Customer: null,
+      UserCode: cUserName,
+      Name: cName,
+      Password: cPassword,
+      PasswordChangeDate: '',
+      Email: cMail,
+      MobilePhone: cPhoneNumber
+    }
+  }
+
   const handleChange = (event, newValue) => {
     setValue(newValue)
+  }
+  const handleChange2 = (event) => {
+    setCustomer(event.target.value)
   }
 
   const getCustomerUsers = async () => {
@@ -98,11 +126,42 @@ const DNSN = ({ data }) => {
         Authorization: 'Bearer ' + token
       }
     })
-    setCustomerUsers(data)
+    setCGroups(data)
   }
+
+  const getCustomers = async () => {
+    const { data } = await axios.get(apiUrl(`GetCustomersIdAndName`), {
+      headers: {
+        Authorization: 'Bearer ' + token
+      }
+    })
+    setCustomers(data)
+  }
+
+  const getGroups = async () => {
+    const { data } = await axios.get(apiUrl(`GetGroups`), {
+      headers: {
+        Authorization: 'Bearer ' + token
+      }
+    })
+    setGroups(data)
+  }
+
+  const getRoles = async () => {
+    const { data } = await axios.get(apiUrl(`GetRoles`), {
+      headers: {
+        Authorization: 'Bearer ' + token
+      }
+    })
+    setRoles(data)
+  }
+
   useEffect(() => {
     getCustomerUsers()
     getCustomerGroups()
+    getCustomers()
+    getGroups()
+    getRoles()
   }, [])
 
   const addAdminUser = async () => {
@@ -118,17 +177,18 @@ const DNSN = ({ data }) => {
     }
   }
 
-  const getGroups = async () => {
-    const { data } = await axios.get(apiUrl(`GetGroups`), {
-      headers: {
-        Authorization: 'Bearer ' + token
-      }
-    })
-    setGroups(data)
+  const addCustomerUser = async () => {
+    try {
+      await axios.post(apiUrl(`Customer/PostUser`), cPayload, {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      })
+      toast.success('Yeni Müşteri Kullanıcısı başarıyla eklendi!')
+    } catch (err) {
+      toast.error('Müşteri Kullanıcısı oluşturulamadı!')
+    }
   }
-  useEffect(() => {
-    getGroups()
-  }, [])
 
   function TabPanel(props) {
     const { children, value, index, ...other } = props
@@ -271,6 +331,29 @@ const DNSN = ({ data }) => {
           </Text>
         </Modal.Header>
         <Modal.Body>
+          <FormControl
+            color="secondary"
+            variant="filled"
+            sx={{ minWidth: 240 }}
+          >
+            <InputLabel id="selecter">Kullanıcı Müşteri</InputLabel>
+            <Select
+              labelId="selecter"
+              id="selecter"
+              value={customer}
+              color="secondary"
+              label="Seçin"
+              onChange={handleChange2}
+            >
+              {customers?.map(
+                ({ CustomerId: CustomerId, CustomerName: CustomerName }) => (
+                  <MenuItem value={CustomerId} key={CustomerId}>
+                    {CustomerName}
+                  </MenuItem>
+                )
+              )}
+            </Select>
+          </FormControl>
           <div className="grid grid-cols-2 gap-5">
             <Input
               clearable
@@ -329,10 +412,24 @@ const DNSN = ({ data }) => {
             value={cPhoneNumber}
             onChange={(e) => setCPhoneNumber(e.target.value)}
           />
+          <Text color="secondary">Gruplar</Text>
+          <div className="grid grid-cols-3">
+            {cGroups.map((g) => (
+              <Checkbox
+                key={g.GroupId}
+                isRounded
+                value={g.GroupId}
+                color="secondary"
+                size="sm"
+              >
+                {g.GroupName}
+              </Checkbox>
+            ))}
+          </div>
         </Modal.Body>
         <Modal.Footer>
           <div className="flex items-center justify-center w-full">
-            <Button flat color="secondary">
+            <Button flat color="secondary" onClick={addCustomerUser}>
               <FiSave className="mr-2" />
               KAYDET
             </Button>
@@ -340,7 +437,230 @@ const DNSN = ({ data }) => {
         </Modal.Footer>
       </Modal>
 
-      <Container textHead={t}>
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={cgVisible}
+        onClose={closeHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Müşteri Kullanıcı Grupları
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          {cGroups.length > 0 ? (
+            <>
+              <div>
+                <Table
+                  aria-label="Example table with static content"
+                  css={{
+                    height: 'auto',
+                    minWidth: '100%'
+                  }}
+                >
+                  <Table.Header>
+                    <Table.Column>Grup Adı</Table.Column>
+                    <Table.Column align="center">Aksiyonlar</Table.Column>
+                  </Table.Header>
+                  <Table.Body>
+                    {cGroups.map((g) => (
+                      <Table.Row key={g.GroupId}>
+                        <Table.Cell>{g.GroupName}</Table.Cell>
+                        <Table.Cell>
+                          <div
+                            className={`table-actions color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                          >
+                            <Tooltip content="Düzenle" color="primary">
+                              <FiEdit3
+                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                              />
+                            </Tooltip>
+                            <Tooltip content="Sil" color="error">
+                              <TbTrash
+                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                              />
+                            </Tooltip>
+                          </div>
+                        </Table.Cell>
+                      </Table.Row>
+                    ))}
+                  </Table.Body>
+                </Table>
+              </div>
+            </>
+          ) : (
+            <div className="border-2 border-dashed border-[#7408a6] rounded-2xl p-10 text-center font-semibold">
+              Müşteri Grubu bulunamadı!
+            </div>
+          )}
+        </Modal.Body>
+        <Modal.Footer></Modal.Footer>
+      </Modal>
+
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={gVisible}
+        onClose={closeHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Admin Kullanıcı Grupları
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          {groups.length > 0 ? (
+            <>
+              <div>
+                <Table
+                  aria-label="Example table with static content"
+                  css={{
+                    height: 'auto',
+                    minWidth: '100%'
+                  }}
+                >
+                  <Table.Header>
+                    <Table.Column>Grup Adı</Table.Column>
+                    <Table.Column align="center">Aksiyonlar</Table.Column>
+                  </Table.Header>
+                  <Table.Body>
+                    {groups.map((g) => (
+                      <Table.Row key={g.GroupId}>
+                        <Table.Cell>{g.GroupName}</Table.Cell>
+                        <Table.Cell>
+                          <div
+                            className={`table-actions color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                          >
+                            <Tooltip content="Düzenle" color="primary">
+                              <FiEdit3
+                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                              />
+                            </Tooltip>
+                            <Tooltip content="Sil" color="error">
+                              <TbTrash
+                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                              />
+                            </Tooltip>
+                          </div>
+                        </Table.Cell>
+                      </Table.Row>
+                    ))}
+                  </Table.Body>
+                </Table>
+              </div>
+            </>
+          ) : (
+            <div className="border-2 border-dashed border-[#7408a6] rounded-2xl p-10 text-center font-semibold">
+              Admin Grubu bulunamadı!
+            </div>
+          )}
+        </Modal.Body>
+        <Modal.Footer></Modal.Footer>
+      </Modal>
+
+      <Modal
+        closeButton
+        width="700px"
+        aria-labelledby="modal-title"
+        open={rVisible}
+        onClose={closeHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Müşteri Kullanıcı Grupları
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          {cGroups.length > 0 ? (
+            <>
+              <div>
+                <Table
+                  aria-label="Example table with static content"
+                  css={{
+                    height: 'auto',
+                    minWidth: '100%'
+                  }}
+                >
+                  <Table.Header>
+                    <Table.Column>Rol Adı</Table.Column>
+                    <Table.Column>Rol Açıklaması</Table.Column>
+                    <Table.Column align="center">Aksiyonlar</Table.Column>
+                  </Table.Header>
+                  <Table.Body>
+                    {roles.map((g) => (
+                      <Table.Row key={g.RoleId}>
+                        <Table.Cell>
+                          <p className="text-[#7408a6] font-semibold">
+                            {g.RoleName}
+                          </p>
+                        </Table.Cell>
+                        <Table.Cell>
+                          {g.Description.length > 50 ? (
+                            <Tooltip content={g.Description} color="primary">
+                              Açıklama için lütfen üzerine gelin.
+                              <FiEdit3
+                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                              />
+                            </Tooltip>
+                          ) : (
+                            <p>{g.Description}</p>
+                          )}
+                        </Table.Cell>
+                        <Table.Cell>
+                          <div
+                            className={`table-actions color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                          >
+                            <Tooltip content="Düzenle" color="primary">
+                              <FiEdit3
+                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                              />
+                            </Tooltip>
+                            <Tooltip content="Sil" color="error">
+                              <TbTrash
+                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                              />
+                            </Tooltip>
+                          </div>
+                        </Table.Cell>
+                      </Table.Row>
+                    ))}
+                  </Table.Body>
+                </Table>
+              </div>
+            </>
+          ) : (
+            <div className="border-2 border-dashed border-[#7408a6] rounded-2xl p-10 text-center font-semibold">
+              Daha önce oluşturulmuş bir "Rol" bulunamadı!
+            </div>
+          )}
+        </Modal.Body>
+        <Modal.Footer></Modal.Footer>
+      </Modal>
+
+      <Container
+        textHead={t}
+        endContent={
+          <div className="w-full flex absolute px-12 items-end justify-end">
+            <Button flat color="secondary" onClick={() => setRVisible(true)}>
+              <FaTheaterMasks className="mr-3" size={20} />
+              Roller
+            </Button>
+          </div>
+        }
+      >
         <Tabs
           textColor="secondary"
           indicatorColor="secondary"
@@ -353,10 +673,26 @@ const DNSN = ({ data }) => {
         </Tabs>
 
         <TabPanel value={value} index={0}>
-          <Button flat color="secondary" className="mb-4" onClick={handler}>
-            <TbUserPlus className="mr-2" size={20} />
-            Kullanıcı Ekle
-          </Button>
+          <div className="grid grid-cols-2 w-full">
+            <div className="flex items-start justify-start">
+              <Button flat color="secondary" className="mb-4" onClick={handler}>
+                <TbUserPlus className="mr-2" size={20} />
+                Admin Kullanıcısı Ekle
+              </Button>
+            </div>
+            <div className="flex items-end justify-end">
+              <Button
+                flat
+                color="secondary"
+                className="mb-4"
+                onClick={() => setGVisible(true)}
+              >
+                <TbUsers className="mr-2" size={20} />
+                Admin Gruplarını Görüntüle
+              </Button>
+            </div>
+          </div>
+
           {data.length > 0 ? (
             <Table
               aria-label="Example table with static content"
@@ -380,10 +716,14 @@ const DNSN = ({ data }) => {
                   <Table.Row key="1">
                     <Table.Cell>{user.FullName}</Table.Cell>
                     <Table.Cell>
-                      <div className="text-center">{user.UserName}</div>
+                      <div className="text-center text-[#7408a6] font-semibold">
+                        {user.UserName}
+                      </div>
                     </Table.Cell>
                     <Table.Cell>
-                      <div className="text-center">{user.EmailAddress}</div>
+                      <div className="text-center text-[#ff4800] font-semibold">
+                        {user.EmailAddress}
+                      </div>
                     </Table.Cell>
                     <Table.Cell>
                       <div className="text-center">{user.PhoneNumber}</div>
@@ -424,10 +764,30 @@ const DNSN = ({ data }) => {
           )}
         </TabPanel>
         <TabPanel value={value} index={1}>
-          <Button flat color="secondary" className="mb-4" onClick={cHandler}>
-            <TbUserPlus className="mr-2" size={20} />
-            Müşteri Ekle
-          </Button>
+          <div className="grid grid-cols-2 w-full">
+            <div className="flex items-start justify-start">
+              <Button
+                flat
+                color="secondary"
+                className="mb-4"
+                onClick={cHandler}
+              >
+                <TbUserPlus className="mr-2" size={20} />
+                Müşteri Kullanıcısı Ekle
+              </Button>
+            </div>
+            <div className="flex items-end justify-end">
+              <Button
+                flat
+                color="secondary"
+                className="mb-4"
+                onClick={() => setCGVisible(true)}
+              >
+                <TbUsers className="mr-2" size={20} />
+                Müşteri Gruplarını Görüntüle
+              </Button>
+            </div>
+          </div>
           {customerUsers.length > 0 ? (
             <Table
               aria-label="Example table with static content"
@@ -449,7 +809,9 @@ const DNSN = ({ data }) => {
                   <Table.Row key="1">
                     <Table.Cell>{user.Name}</Table.Cell>
                     <Table.Cell>
-                      <div className="text-center">{user.UserCode}</div>
+                      <div className="text-center text-[#7408a6] font-semibold">
+                        {user.UserCode}
+                      </div>
                     </Table.Cell>
                     <Table.Cell>
                       <div className="text-center">{user.Email}</div>
@@ -458,7 +820,9 @@ const DNSN = ({ data }) => {
                       <div className="text-center">{user.MobilePhone}</div>
                     </Table.Cell>
                     <Table.Cell>
-                      <div className="text-center">{user.CustomerName}</div>
+                      <div className="text-center text-[#ff4800] font-semibold">
+                        {user.CustomerName}
+                      </div>
                     </Table.Cell>
                     <Table.Cell>
                       <div
