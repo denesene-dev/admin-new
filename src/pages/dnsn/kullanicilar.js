@@ -233,7 +233,13 @@ const DNSN = ({ data }) => {
           <Text color="secondary">Gruplar</Text>
           <div className="grid grid-cols-3">
             {groups.map((g) => (
-              <Checkbox isRounded value={g.GroupId} color="secondary" size="sm">
+              <Checkbox
+                key={g.GroupId}
+                isRounded
+                value={g.GroupId}
+                color="secondary"
+                size="sm"
+              >
                 {g.GroupName}
               </Checkbox>
             ))}
