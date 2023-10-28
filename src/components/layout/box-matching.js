@@ -162,16 +162,10 @@ export default function BoxMatcing({ boxId, type }) {
   const applyBoxMatching = async () => {
     setIsLoading(true)
     try {
-      /* await axios.get(apiUrl(`${findMatchObj.apply}/${boxId}`), {
+      await axios.get(apiUrl(`${findMatchObj.apply}/${boxId}`), {
         headers: {
           Authorization: 'Bearer ' + token
         }
-      }) */
-
-      await dotnetFetcher.post(`/cargo/cargo-step/${boxId}`)
-
-      await dotnetFetcher.post('/cargo/sms', {
-        boxId: boxId
       })
 
       await getMatches()
