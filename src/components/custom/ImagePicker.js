@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import { Button, Tooltip } from '@nextui-org/react'
+import { Button } from '@nextui-org/react'
 import Image from 'next/image'
 import { BiInfoCircle } from 'react-icons/bi'
 import { TbArrowsExchange, TbTrashX } from 'react-icons/tb'

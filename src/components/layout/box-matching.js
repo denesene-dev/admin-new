@@ -1,5 +1,5 @@
 import { formatDate } from '@/pages/kutu/kutu-tanim'
-import { apiUrl, findAuthToken } from '@/utils'
+import { apiUrl, dotnetFetcher, findAuthToken } from '@/utils'
 import { Alert } from '@mui/material'
 import { Button, Modal, Text, Table } from '@nextui-org/react'
 import axios from 'axios'
@@ -162,10 +162,16 @@ export default function BoxMatcing({ boxId, type }) {
   const applyBoxMatching = async () => {
     setIsLoading(true)
     try {
-      await axios.get(apiUrl(`${findMatchObj.apply}/${boxId}`), {
+      /* await axios.get(apiUrl(`${findMatchObj.apply}/${boxId}`), {
         headers: {
           Authorization: 'Bearer ' + token
         }
+      }) */
+
+      await dotnetFetcher.post(`/cargo/cargo-step/${boxId}`)
+
+      await dotnetFetcher.post('/cargo/sms', {
+        boxId: boxId
       })
 
       await getMatches()

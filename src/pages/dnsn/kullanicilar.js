@@ -643,7 +643,7 @@ const DNSN = ({ data }) => {
             </>
           ) : (
             <div className="border-2 border-dashed border-[#7408a6] rounded-2xl p-10 text-center font-semibold">
-              Daha önce oluşturulmuş bir "Rol" bulunamadı!
+              Daha önce oluşturulmuş bir &apos;Rol&apos; bulunamadı!
             </div>
           )}
         </Modal.Body>
