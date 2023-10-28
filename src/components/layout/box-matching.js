@@ -161,6 +161,7 @@ export default function BoxMatcing({ boxId, type }) {
 
   const applyBoxMatching = async () => {
     setIsLoading(true)
+
     try {
       await axios.get(apiUrl(`${findMatchObj.apply}/${boxId}`), {
         headers: {
@@ -389,7 +390,20 @@ export default function BoxMatcing({ boxId, type }) {
                           'Bu işlemin geri dönüşü olmayacaktır. İstediğinize emin misiniz?',
                         actions: {
                           no: closeModal,
-                          yes: applyBoxMatching
+                          yes: async () => {
+                            try {
+                              await dotnetFetcher.post(
+                                `/cargo/cargo-step/${boxId}`
+                              )
+
+                              await dotnetFetcher.post('/cargo/sms', {
+                                boxId: boxId
+                              })
+                            } catch (error) {
+                              console.error("Couldn't apply cargo step")
+                              toast.error('Eşleşme Uygulanamadı')
+                            }
+                          }
                         }
                       })
                     }}

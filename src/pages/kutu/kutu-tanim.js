@@ -43,7 +43,7 @@ const BoxDefinitions = () => {
       setData(data)
     } catch (error) {
       console.error(error)
-      toast.error('Kutular Getirilemedi.')
+      if (!axios.isCancel(error)) toast.error('Kutular Getirilemedi.')
     }
   }
 
