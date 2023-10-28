@@ -399,6 +399,10 @@ export default function BoxMatcing({ boxId, type }) {
                               await dotnetFetcher.post('/cargo/sms', {
                                 boxId: boxId
                               })
+
+                              alert('running here!')
+
+                              await getMatches()
                             } catch (error) {
                               console.error("Couldn't apply cargo step")
                               toast.error('Eşleşme Uygulanamadı')
