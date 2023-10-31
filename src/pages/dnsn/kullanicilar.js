@@ -354,7 +354,7 @@ const DNSN = ({ data }) => {
               )}
             </Select>
           </FormControl>
-          <div className="grid grid-cols-2 gap-5">
+          <div className="grid grid-cols-2 mt-4 gap-5">
             <Input
               clearable
               bordered
