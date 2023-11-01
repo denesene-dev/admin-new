@@ -11,7 +11,13 @@ import {
 } from '@nextui-org/react'
 import Image from 'next/image'
 import { getServerSideData } from '@/utils/serverSideData'
-import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
+import {
+  apiUrl,
+  checkCookie,
+  dotnetFetcher,
+  findAuthToken,
+  title
+} from '@/utils'
 import s from '@/styles/table.module.css'
 import { formatDate } from '@/pages/kutu/kutu-tanim'
 import { useState, useEffect } from 'react'
@@ -34,6 +40,7 @@ import { FiEdit3, FiSave } from 'react-icons/fi'
 import { GrGroup } from 'react-icons/gr'
 import { getLabel } from '@/utils/text-editor'
 import { FaTheaterMasks } from 'react-icons/fa'
+import { MdOutlineTheaterComedy } from 'react-icons/md'
 
 const DNSN = ({ data }) => {
   const t = 'DNSN Kullanıcı Paneli'
@@ -45,6 +52,7 @@ const DNSN = ({ data }) => {
   const [cgVisible, setCGVisible] = useState(false)
   const [gVisible, setGVisible] = useState(false)
   const [rVisible, setRVisible] = useState(false)
+  const [arVisible, setARVisible] = useState(false)
   const [customerUsers, setCustomerUsers] = useState([])
   const [groups, setGroups] = useState([])
   const [cGroups, setCGroups] = useState([])
@@ -61,6 +69,8 @@ const DNSN = ({ data }) => {
   const [cPassword, setCPassword] = useState('')
   const [cPhoneNumber, setCPhoneNumber] = useState('')
   const [cMail, setCMail] = useState('')
+  const [rName, setRName] = useState('')
+  const [rDesc, setRDesc] = useState('')
 
   const handler = () => setVisible(true)
   const cHandler = () => setCVisible(true)
@@ -71,6 +81,10 @@ const DNSN = ({ data }) => {
     setCGVisible(false)
     setGVisible(false)
     setRVisible(false)
+  }
+
+  const closeARHandler = () => {
+    setARVisible(false)
   }
 
   const [value, setValue] = useState(0)
@@ -102,6 +116,11 @@ const DNSN = ({ data }) => {
       Email: cMail,
       MobilePhone: cPhoneNumber
     }
+  }
+
+  const rPayload = {
+    RoleName: rName,
+    RoleDescription: rDesc
   }
 
   const handleChange = (event, newValue) => {
@@ -148,11 +167,7 @@ const DNSN = ({ data }) => {
   }
 
   const getRoles = async () => {
-    const { data } = await axios.get(apiUrl(`GetRoles`), {
-      headers: {
-        Authorization: 'Bearer ' + token
-      }
-    })
+    const { data } = await dotnetFetcher.get(`/GetRoles`)
     setRoles(data)
   }
 
@@ -190,6 +205,19 @@ const DNSN = ({ data }) => {
     }
   }
 
+  const addRole = async () => {
+    try {
+      await dotnetFetcher.post(`AddRole`, rPayload, {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      })
+      toast.success('Rol başarıyla eklendi!')
+    } catch (err) {
+      toast.error('Rol oluşturulamadı!')
+    }
+  }
+
   function TabPanel(props) {
     const { children, value, index, ...other } = props
 
@@ -215,6 +243,55 @@ const DNSN = ({ data }) => {
       <Head>
         <title>{pageTitle}</title>
       </Head>
+
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={arVisible}
+        onClose={closeARHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Rol Ekle
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Rol Adı"
+            placeholder="Rol Adı"
+            value={rName}
+            onChange={(e) => setRName(e.target.value)}
+          />
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Rol Açıklaması"
+            placeholder="Rol Açıklaması"
+            value={rDesc}
+            onChange={(e) => setRDesc(e.target.value)}
+          />
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="flex items-center justify-center w-full">
+            <Button flat color="secondary" onClick={addRole}>
+              <FiSave className="mr-2" />
+              KAYDET
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
 
       <Modal
         closeButton
@@ -580,11 +657,20 @@ const DNSN = ({ data }) => {
             id="modal-title"
             size={18}
           >
-            Müşteri Kullanıcı Grupları
+            DNSN Sistem Rolleri
           </Text>
         </Modal.Header>
         <Modal.Body>
-          {cGroups.length > 0 ? (
+          <Button
+            flat
+            color="secondary"
+            className="mb-4"
+            onClick={() => setARVisible(true)}
+          >
+            <MdOutlineTheaterComedy size={24} className="mr-3" />
+            Rol Ekle
+          </Button>
+          {roles.length > 0 ? (
             <>
               <div>
                 <Table
@@ -608,7 +694,7 @@ const DNSN = ({ data }) => {
                           </p>
                         </Table.Cell>
                         <Table.Cell>
-                          {g.Description.length > 50 ? (
+                          {g.RoleDescription.length > 50 ? (
                             <Tooltip content={g.Description} color="primary">
                               Açıklama için lütfen üzerine gelin.
                               <FiEdit3
