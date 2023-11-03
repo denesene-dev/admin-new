@@ -9,7 +9,6 @@ import {
   Input,
   Checkbox
 } from '@nextui-org/react'
-import Image from 'next/image'
 import { getServerSideData } from '@/utils/serverSideData'
 import {
   apiUrl,
@@ -34,11 +33,7 @@ import {
   Tabs,
   Typography
 } from '@mui/material'
-import PropTypes from 'prop-types'
-import { useTheme } from '@mui/material/styles'
 import { FiEdit3, FiSave } from 'react-icons/fi'
-import { GrGroup } from 'react-icons/gr'
-import { getLabel } from '@/utils/text-editor'
 import { FaTheaterMasks } from 'react-icons/fa'
 import { MdOutlineTheaterComedy } from 'react-icons/md'
 
@@ -46,9 +41,15 @@ const DNSN = ({ data }) => {
   const t = 'DNSN Kullanıcı Paneli'
   const pageTitle = title(t)
   const [delVisible, setDelVisible] = useState(false)
+  const [delUserId, setDelUserId] = useState('')
+  const [delUserName, setDelUserName] = useState('')
+  const [delCVisible, setDelCVisible] = useState(false)
+  const [delCUserId, setDelCUserId] = useState('')
+  const [delCUserName, setDelCUserName] = useState('')
   const [token] = findAuthToken()
   const [visible, setVisible] = useState(false)
   const [cVisible, setCVisible] = useState(false)
+  const [ucVisible, setUCVisible] = useState(false)
   const [cgVisible, setCGVisible] = useState(false)
   const [gVisible, setGVisible] = useState(false)
   const [rVisible, setRVisible] = useState(false)
@@ -69,12 +70,22 @@ const DNSN = ({ data }) => {
   const [uaPassword, setUAPassword] = useState('')
   const [uaPhoneNumber, setUAPhoneNumber] = useState('')
   const [uaMail, setUAMail] = useState('')
+  const [uaPasswordChangeDate, setUAPasswordChangeDate] = useState('')
+  const [UAUserID, setUAUserID] = useState('')
   const [customer, setCustomer] = useState('')
   const [cUserName, setCUserName] = useState('')
   const [cName, setCName] = useState('')
   const [cPassword, setCPassword] = useState('')
   const [cPhoneNumber, setCPhoneNumber] = useState('')
   const [cMail, setCMail] = useState('')
+  const [uCustomer, setUCustomer] = useState('')
+  const [ucUserName, setUCUserName] = useState('')
+  const [ucName, setUCName] = useState('')
+  const [ucPassword, setUCPassword] = useState('')
+  const [ucPhoneNumber, setUCPhoneNumber] = useState('')
+  const [ucMail, setUCMail] = useState('')
+  const [ucPasswordChangeDate, setUCPasswordChangeDate] = useState('')
+  const [UCUserID, setUCUserID] = useState('')
   const [rName, setRName] = useState('')
   const [rDesc, setRDesc] = useState('')
 
@@ -88,6 +99,9 @@ const DNSN = ({ data }) => {
     setGVisible(false)
     setRVisible(false)
     setUVisible(false)
+    setUCVisible(false)
+    setDelVisible(false)
+    setDelCVisible(false)
   }
 
   const closeARHandler = () => {
@@ -110,6 +124,20 @@ const DNSN = ({ data }) => {
     }
   }
 
+  const uaPayload = {
+    Groups: [],
+    User: {
+      UserId: UAUserID,
+      UserName: uaUserName,
+      FullName: uaName,
+      EmailAddress: uaMail,
+      PhoneNumber: uaPhoneNumber,
+      Password: uaPassword,
+      LastPaswordChangeDate: uaPasswordChangeDate,
+      Groups: []
+    }
+  }
+
   const cPayload = {
     Groups: [],
     User: {
@@ -125,6 +153,21 @@ const DNSN = ({ data }) => {
     }
   }
 
+  const ucPayload = {
+    Groups: [],
+    User: {
+      UserId: UCUserID,
+      CustomerId: uCustomer,
+      Customer: null,
+      UserCode: ucUserName,
+      Name: ucName,
+      Password: ucPassword,
+      PasswordChangeDate: ucPasswordChangeDate,
+      Email: ucMail,
+      MobilePhone: ucPhoneNumber
+    }
+  }
+
   const rPayload = {
     RoleName: rName,
     RoleDescription: rDesc
@@ -135,6 +178,10 @@ const DNSN = ({ data }) => {
   }
   const handleChange2 = (event) => {
     setCustomer(event.target.value)
+  }
+
+  const handleChange3 = (event) => {
+    setUCustomer(event.target.value)
   }
 
   const getCustomerUsers = async () => {
@@ -199,6 +246,58 @@ const DNSN = ({ data }) => {
     }
   }
 
+  const updateAdminUser = async () => {
+    try {
+      await axios.put(apiUrl(`PutUser`), uaPayload, {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      })
+      toast.success('Admin Kullanıcısı başarıyla düzenlendi!')
+    } catch (err) {
+      toast.error('Admin kullanıcısı düzenlenemedi!')
+    }
+  }
+
+  const updateCustomerUser = async () => {
+    try {
+      await axios.put(apiUrl(`Customer/PutUser`), ucPayload, {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      })
+      toast.success('Müşteri Kullanıcısı başarıyla düzenlendi!')
+    } catch (err) {
+      toast.error('Müşteri kullanıcısı düzenlenemedi!')
+    }
+  }
+
+  const deleteAdminUser = async () => {
+    try {
+      await dotnetFetcher.delete(`DeleteUser/${delUserId}`, {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      })
+      toast.success('Admin Kullanıcısı başarıyla silindi!')
+    } catch (err) {
+      toast.error('Admin kullanıcısı silinemedi!')
+    }
+  }
+
+  const deleteCustomerUser = async () => {
+    try {
+      await dotnetFetcher.delete(`DeleteCustomerUser/${delCUserId}`, {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      })
+      toast.success('Müşteri Kullanıcısı başarıyla silindi!')
+    } catch (err) {
+      toast.error('Müşteri kullanıcısı silinemedi!')
+    }
+  }
+
   const addCustomerUser = async () => {
     try {
       await axios.post(apiUrl(`Customer/PostUser`), cPayload, {
@@ -250,6 +349,88 @@ const DNSN = ({ data }) => {
       <Head>
         <title>{pageTitle}</title>
       </Head>
+
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={delVisible}
+        onClose={closeHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Admin Kullanıcı Silme
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          <p>
+            Seçili admin kullanıcısı:{' '}
+            <b className="text-[#7408a6]">{delUserName}</b>
+            <br />
+            Admin Kullanıcısı silme işlemini sürdürmek istediğinize emin
+            misiniz?
+          </p>
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="flex items-center justify-center w-full">
+            <Button
+              flat
+              color="error"
+              onClick={() => {
+                deleteAdminUser()
+                setDelVisible(false)
+              }}
+            >
+              <TbUserMinus className="mr-2" />
+              Eminim
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
+
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={delCVisible}
+        onClose={closeHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Müşteri Kullanıcı Silme
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          <p>
+            Seçili müşteri kullanıcısı:{' '}
+            <b className="text-[#7408a6]">{delCUserName}</b>
+            <br />
+            Müşteri Kullanıcısı silme işlemini sürdürmek istediğinize emin
+            misiniz?
+          </p>
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="flex items-center justify-center w-full">
+            <Button
+              flat
+              color="error"
+              onClick={() => {
+                deleteCustomerUser()
+                setDelCVisible(false)
+              }}
+            >
+              <TbUserMinus className="mr-2" />
+              Eminim
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
 
       <Modal
         closeButton
@@ -400,16 +581,16 @@ const DNSN = ({ data }) => {
       </Modal>
 
       <Modal
-          closeButton
-          aria-labelledby="modal-title"
-          open={uVisible}
-          onClose={closeHandler}
+        closeButton
+        aria-labelledby="modal-title"
+        open={uVisible}
+        onClose={closeHandler}
       >
         <Modal.Header>
           <Text
-              className="text-[#7408a6] font-semibold"
-              id="modal-title"
-              size={18}
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
           >
             Admin Kullanıcısı Düzenle
           </Text>
@@ -417,80 +598,87 @@ const DNSN = ({ data }) => {
         <Modal.Body>
           <div className="grid grid-cols-2 gap-5">
             <Input
-                clearable
-                bordered
-                rounded
-                fullWidth
-                color="secondary"
-                label="Kullanıcı Adı"
-                placeholder="Kullanıcı Adı"
-                value={uaUserName}
-                onChange={(e) => setUAUserName(e.target.value)}
+              clearable
+              bordered
+              rounded
+              fullWidth
+              color="secondary"
+              label="Kullanıcı Adı"
+              placeholder="Kullanıcı Adı"
+              value={uaUserName}
+              onChange={(e) => setUAUserName(e.target.value)}
             />
             <Input
-                clearable
-                bordered
-                rounded
-                fullWidth
-                color="secondary"
-                label="Şifre"
-                type="password"
-                placeholder="Şifre"
-                value={uaPassword}
-                onChange={(e) => setUAPassword(e.target.value)}
+              clearable
+              bordered
+              rounded
+              fullWidth
+              color="secondary"
+              label="Şifre"
+              type="password"
+              placeholder="Şifre"
+              value={uaPassword}
+              onChange={(e) => setUAPassword(e.target.value)}
             />
           </div>
           <Input
-              clearable
-              bordered
-              rounded
-              fullWidth
-              color="secondary"
-              label="Adı Soyadı"
-              placeholder="Adı Soyadı"
-              value={uaName}
-              onChange={(e) => setUAName(e.target.value)}
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Adı Soyadı"
+            placeholder="Adı Soyadı"
+            value={uaName}
+            onChange={(e) => setUAName(e.target.value)}
           />
           <Input
-              clearable
-              bordered
-              rounded
-              fullWidth
-              color="secondary"
-              label="E-Posta Adresi"
-              placeholder="örn@adres.com"
-              value={uaMail}
-              onChange={(e) => setUAMail(e.target.value)}
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="E-Posta Adresi"
+            placeholder="örn@adres.com"
+            value={uaMail}
+            onChange={(e) => setUAMail(e.target.value)}
           />
           <Input
-              clearable
-              bordered
-              rounded
-              fullWidth
-              color="secondary"
-              label="Telefon Numarası"
-              placeholder="Telefon Numarası"
-              value={uaPhoneNumber}
-              onChange={(e) => setUPhoneNumber(e.target.value)}
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Telefon Numarası"
+            placeholder="Telefon Numarası"
+            value={uaPhoneNumber}
+            onChange={(e) => setUAPhoneNumber(e.target.value)}
           />
           <Text color="secondary">Gruplar</Text>
           <div className="grid grid-cols-3">
             {groups.map((g) => (
-                <Checkbox
-                    key={g.GroupId}
-                    isRounded
-                    value={g.GroupId}
-                    color="secondary"
-                    size="sm"
-                >
-                  {g.GroupName}
-                </Checkbox>
+              <Checkbox
+                key={g.GroupId}
+                isRounded
+                value={g.GroupId}
+                color="secondary"
+                size="sm"
+              >
+                {g.GroupName}
+              </Checkbox>
             ))}
           </div>
         </Modal.Body>
         <Modal.Footer>
           <div className="flex items-center justify-center w-full">
-            <Button flat color="secondary" onClick={addAdminUser}>
+            <Button
+              flat
+              color="secondary"
+              onClick={() => {
+                updateAdminUser()
+                setUVisible(false)
+              }}
+            >
               <FiEdit3 className="mr-2" />
               DÜZENLE
             </Button>
@@ -615,6 +803,128 @@ const DNSN = ({ data }) => {
             <Button flat color="secondary" onClick={addCustomerUser}>
               <FiSave className="mr-2" />
               KAYDET
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
+
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={ucVisible}
+        onClose={closeHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Müşteri Kullanıcısı Düzenle
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          <FormControl
+            color="secondary"
+            variant="filled"
+            sx={{ minWidth: 240 }}
+          >
+            <InputLabel id="selecter">Kullanıcı Müşteri</InputLabel>
+            <Select
+              labelId="selecter"
+              id="selecter"
+              value={uCustomer}
+              color="secondary"
+              label="Seçin"
+              onChange={handleChange3}
+            >
+              {customers?.map(
+                ({ CustomerId: CustomerId, CustomerName: CustomerName }) => (
+                  <MenuItem value={CustomerId} key={CustomerId}>
+                    {CustomerName}
+                  </MenuItem>
+                )
+              )}
+            </Select>
+          </FormControl>
+          <div className="grid grid-cols-2 mt-4 gap-5">
+            <Input
+              clearable
+              bordered
+              rounded
+              fullWidth
+              color="secondary"
+              label="Kullanıcı Adı"
+              placeholder="Kullanıcı Adı"
+              value={ucUserName}
+              onChange={(e) => setUCUserName(e.target.value)}
+            />
+            <Input
+              clearable
+              bordered
+              rounded
+              fullWidth
+              color="secondary"
+              label="Şifre"
+              type="password"
+              placeholder="Şifre"
+              value={ucPassword}
+              onChange={(e) => setUCPassword(e.target.value)}
+            />
+          </div>
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Adı Soyadı"
+            placeholder="Adı Soyadı"
+            value={ucName}
+            onChange={(e) => setUCName(e.target.value)}
+          />
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="E-Posta Adresi"
+            placeholder="örn@adres.com"
+            value={ucMail}
+            onChange={(e) => setUCMail(e.target.value)}
+          />
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Telefon Numarası"
+            placeholder="Telefon Numarası"
+            value={ucPhoneNumber}
+            onChange={(e) => setUCPhoneNumber(e.target.value)}
+          />
+          <Text color="secondary">Gruplar</Text>
+          <div className="grid grid-cols-3">
+            {cGroups.map((g) => (
+              <Checkbox
+                key={g.GroupId}
+                isRounded
+                value={g.GroupId}
+                color="secondary"
+                size="sm"
+              >
+                {g.GroupName}
+              </Checkbox>
+            ))}
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="flex items-center justify-center w-full">
+            <Button flat color="secondary" onClick={updateCustomerUser}>
+              <FiEdit3 className="mr-2" />
+              DÜZENLE
             </Button>
           </div>
         </Modal.Footer>
@@ -932,13 +1242,28 @@ const DNSN = ({ data }) => {
                         <Tooltip content="Düzenle" color="primary">
                           <FiEdit3
                             className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                            onClick={() => setUVisible(true)}
+                            onClick={() => {
+                              setUVisible(true)
+                              setUAUserID(user.UserId)
+                              setUAUserName(user.UserName)
+                              setUAPassword(user.Password)
+                              setUAName(user.FullName)
+                              setUAMail(user.EmailAddress)
+                              setUAPhoneNumber(user.PhoneNumber)
+                              setUAPasswordChangeDate(
+                                user.LastPaswordChangeDate
+                              )
+                            }}
                           />
                         </Tooltip>
                         <Tooltip content="Sil" color="error">
                           <TbUserMinus
                             className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
-                            onClick={() => onAddOption(item)}
+                            onClick={() => {
+                              setDelUserId(user.UserId)
+                              setDelUserName(user.FullName)
+                              setDelVisible(true)
+                            }}
                           />
                         </Tooltip>
                       </div>
@@ -1023,13 +1348,27 @@ const DNSN = ({ data }) => {
                         <Tooltip content="Düzenle" color="primary">
                           <FiEdit3
                             className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                            onClick={() => onEdit(item)}
+                            onClick={() => {
+                              setUCVisible(true)
+                              setUCUserID(user.UserId)
+                              setUCustomer(user.CustomerId)
+                              setUCUserName(user.UserCode)
+                              setUCPassword(user.Password)
+                              setUCName(user.Name)
+                              setUCMail(user.Email)
+                              setUCPhoneNumber(user.MobilePhone)
+                              setUCPasswordChangeDate(user.PaswordChangeDate)
+                            }}
                           />
                         </Tooltip>
                         <Tooltip content="Sil" color="error">
                           <TbUserMinus
                             className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
-                            onClick={() => onAddOption(item)}
+                            onClick={() => {
+                              setDelCUserId(user.UserId)
+                              setDelCUserName(user.Name)
+                              setDelCVisible(true)
+                            }}
                           />
                         </Tooltip>
                       </div>
