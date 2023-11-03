@@ -53,6 +53,7 @@ const DNSN = ({ data }) => {
   const [gVisible, setGVisible] = useState(false)
   const [rVisible, setRVisible] = useState(false)
   const [arVisible, setARVisible] = useState(false)
+  const [uVisible, setUVisible] = useState(false)
   const [customerUsers, setCustomerUsers] = useState([])
   const [groups, setGroups] = useState([])
   const [cGroups, setCGroups] = useState([])
@@ -63,6 +64,11 @@ const DNSN = ({ data }) => {
   const [aPassword, setAPassword] = useState('')
   const [aPhoneNumber, setAPhoneNumber] = useState('')
   const [aMail, setAMail] = useState('')
+  const [uaUserName, setUAUserName] = useState('')
+  const [uaName, setUAName] = useState('')
+  const [uaPassword, setUAPassword] = useState('')
+  const [uaPhoneNumber, setUAPhoneNumber] = useState('')
+  const [uaMail, setUAMail] = useState('')
   const [customer, setCustomer] = useState('')
   const [cUserName, setCUserName] = useState('')
   const [cName, setCName] = useState('')
@@ -81,6 +87,7 @@ const DNSN = ({ data }) => {
     setCGVisible(false)
     setGVisible(false)
     setRVisible(false)
+    setUVisible(false)
   }
 
   const closeARHandler = () => {
@@ -387,6 +394,105 @@ const DNSN = ({ data }) => {
             <Button flat color="secondary" onClick={addAdminUser}>
               <FiSave className="mr-2" />
               KAYDET
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
+
+      <Modal
+          closeButton
+          aria-labelledby="modal-title"
+          open={uVisible}
+          onClose={closeHandler}
+      >
+        <Modal.Header>
+          <Text
+              className="text-[#7408a6] font-semibold"
+              id="modal-title"
+              size={18}
+          >
+            Admin Kullanıcısı Düzenle
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          <div className="grid grid-cols-2 gap-5">
+            <Input
+                clearable
+                bordered
+                rounded
+                fullWidth
+                color="secondary"
+                label="Kullanıcı Adı"
+                placeholder="Kullanıcı Adı"
+                value={uaUserName}
+                onChange={(e) => setUAUserName(e.target.value)}
+            />
+            <Input
+                clearable
+                bordered
+                rounded
+                fullWidth
+                color="secondary"
+                label="Şifre"
+                type="password"
+                placeholder="Şifre"
+                value={uaPassword}
+                onChange={(e) => setUAPassword(e.target.value)}
+            />
+          </div>
+          <Input
+              clearable
+              bordered
+              rounded
+              fullWidth
+              color="secondary"
+              label="Adı Soyadı"
+              placeholder="Adı Soyadı"
+              value={uaName}
+              onChange={(e) => setUAName(e.target.value)}
+          />
+          <Input
+              clearable
+              bordered
+              rounded
+              fullWidth
+              color="secondary"
+              label="E-Posta Adresi"
+              placeholder="örn@adres.com"
+              value={uaMail}
+              onChange={(e) => setUAMail(e.target.value)}
+          />
+          <Input
+              clearable
+              bordered
+              rounded
+              fullWidth
+              color="secondary"
+              label="Telefon Numarası"
+              placeholder="Telefon Numarası"
+              value={uaPhoneNumber}
+              onChange={(e) => setUPhoneNumber(e.target.value)}
+          />
+          <Text color="secondary">Gruplar</Text>
+          <div className="grid grid-cols-3">
+            {groups.map((g) => (
+                <Checkbox
+                    key={g.GroupId}
+                    isRounded
+                    value={g.GroupId}
+                    color="secondary"
+                    size="sm"
+                >
+                  {g.GroupName}
+                </Checkbox>
+            ))}
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="flex items-center justify-center w-full">
+            <Button flat color="secondary" onClick={addAdminUser}>
+              <FiEdit3 className="mr-2" />
+              DÜZENLE
             </Button>
           </div>
         </Modal.Footer>
@@ -826,7 +932,7 @@ const DNSN = ({ data }) => {
                         <Tooltip content="Düzenle" color="primary">
                           <FiEdit3
                             className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                            onClick={() => onEdit(item)}
+                            onClick={() => setUVisible(true)}
                           />
                         </Tooltip>
                         <Tooltip content="Sil" color="error">

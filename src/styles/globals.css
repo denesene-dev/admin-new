@@ -29,6 +29,12 @@ div[data-overlay-container='true'] {
   font-family: 'Montserrat', sans-serif !important;
 }
 
+button {
+  outline: none;
+  background: transparent;
+  border: none;
+}
+
 .hidden-scrollbar::-webkit-scrollbar {
   width: 0px;
 }

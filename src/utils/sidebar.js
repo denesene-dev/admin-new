@@ -42,7 +42,7 @@ export const sidebarItems = [
       },
       {
         name: 'Rol Tanımları',
-        to: '/text-editor'
+        to: '/dnsn/rol-tanimlari'
       }
     ],
     subUrl: '/admin'
