@@ -29,6 +29,18 @@ div[data-overlay-container='true'] {
   font-family: 'Montserrat', sans-serif !important;
 }
 
+.container-gradient-blue {
+  background: linear-gradient(to bottom right, #d8b4fe60 , #6366f160) !important;
+}
+
+.container-gradient-orange {
+  background: linear-gradient(to bottom right, #6ee7b760 , #0f766e60) !important;
+}
+
+.items-no-margin .draggable-grid-item {
+  margin-top: 0!important;
+}
+
 button {
   outline: none;
   background: transparent;
