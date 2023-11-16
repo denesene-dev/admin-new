@@ -1,16 +1,15 @@
 import * as React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { APP_URL } from '@/utils'
+import { APP_URL, dotnetFetcher } from '@/utils'
 
 import { useImmer } from 'use-immer'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 
-import { WithTooltip } from '@/utils/sidebar'
+import { WithTooltip, sidebarItemIconPair } from '@/utils/sidebar'
 import { Text, Button, Collapse, Grid, Badge } from '@nextui-org/react'
 import styles from '@/styles/sidebar.module.css'
 import {
-  sidebarItems,
   HiExternalLink,
   IoIosArrowBack,
   CollapseIcon,
@@ -20,9 +19,12 @@ import {
   CloseIcon
 } from '@/utils/sidebar'
 import { useSidebarStore } from '@/store'
+import { RxHome } from 'react-icons/rx'
+import { nanoid } from 'nanoid'
 
 const Sidebar = () => {
-  const [menuItems, setMenuItems] = React.useState(sidebarItems)
+  const [sidebarData, setSidebarData] = React.useState([])
+  const [menuItems, setMenuItems] = React.useState([])
   const [open, setOpen] = React.useState(false)
   const [search, setSearch] = useImmer({
     key: '',
@@ -30,10 +32,100 @@ const Sidebar = () => {
     status: null
   })
   const [animateRef] = useAutoAnimate()
+  const [isLoading, setIsLoading] = React.useState(true)
 
   const { filter, toggle, reset } = useSidebarStore()
 
-  React.useEffect(() => {}, [])
+  React.useEffect(() => {
+    const controller = new AbortController()
+
+    if (isLoading === false) setIsLoading(true)
+
+    // Fetch data from API
+    dotnetFetcher
+      .get('/auth/sidebar-links', { signal: controller.signal })
+      .then((res) => res.data)
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          // Start data conversion
+
+          function rootItemConv(item) {
+            const { link_id, text_content, children } = item
+
+            const getIconObj = sidebarItemIconPair.find(
+              (pair) => pair.link_id === link_id
+            )
+
+            if (typeof getIconObj === 'undefined') {
+              throw new Error('Icon not found!')
+            }
+
+            let result = {
+              id: link_id,
+              name: text_content,
+              icon: getIconObj.Icon,
+              links: []
+            }
+
+            return [result, children]
+          }
+
+          const whenRootConvDone = data.map(rootItemConv)
+
+          function makeChildrenConv(rootItem) {
+            // root item syntax: [convertedRootItem, it's children]
+            const [root, children] = rootItem
+            let rootRef = { ...root }
+
+            // make recursive function that converts children to specific syntax above
+            function recursiveConv(children) {
+              let result = []
+
+              children.forEach((child) => {
+                const { text_content, redirect_endpoint, children } = child
+
+                let childItem = {
+                  name: text_content,
+                  to: redirect_endpoint
+                }
+
+                if (Array.isArray(children) && children.length > 0) {
+                  childItem.children = recursiveConv(children)
+                }
+
+                result.push(childItem)
+              })
+
+              return result
+            }
+
+            rootRef.links = recursiveConv(children)
+            return rootRef
+          }
+
+          const homepageBtn = {
+            id: nanoid(),
+            name: 'Ana Sayfa',
+            icon: RxHome,
+            isActive: true,
+            type: 'button',
+            to: '/'
+          }
+
+          const x = [homepageBtn, ...whenRootConvDone.map(makeChildrenConv)]
+
+          // Set state
+          setSidebarData(x)
+          setMenuItems(x)
+        }
+      })
+      .catch((err) => console.error(err))
+      .finally(() => setIsLoading(false))
+
+    return () => {
+      controller.abort()
+    }
+  }, [])
 
   React.useEffect(() => {
     if (filter.length > 0 && !open) {
@@ -63,7 +155,7 @@ const Sidebar = () => {
       (status !== 'no_results' && !results.length) ||
       status === 'cleared'
     ) {
-      setMenuItems(sidebarItems)
+      setMenuItems(sidebarData)
     } else {
       setMenuItems([])
     }
@@ -80,7 +172,7 @@ const Sidebar = () => {
   const expandMenuItem = (id) => {
     setOpen(true)
     const expandItem = menuItems.find((item) => item.id === id)
-    const others = sidebarItems.filter((item) => item.id !== id)
+    const others = sidebarData.filter((item) => item.id !== id)
 
     const expanded = [
       ...others,
@@ -105,7 +197,7 @@ const Sidebar = () => {
       const lowercase = (str) => str.toLocaleLowerCase('tr-TR')
       const searchVal = lowercase(value.trim())
 
-      sidebarItems.forEach((item) => {
+      sidebarData.forEach((item) => {
         const name = lowercase(item.name)
         const { links } = item
 
@@ -268,7 +360,7 @@ const Sidebar = () => {
                                   ({ id, name, to: childrenLink }) => (
                                     <Link
                                       className="hover:text-[#9750DD] hover:underline hover:underline-offset-8 hover:animate-pulse sidebar-children-link"
-                                      href={`${to}/${childrenLink}`}
+                                      href={childrenLink}
                                       key={id}
                                     >
                                       {name}
@@ -278,7 +370,10 @@ const Sidebar = () => {
                                 )}
                               </Collapse>
                             ) : (
-                              <Link className="w-full" href={to}>
+                              <Link
+                                className="w-full"
+                                href={to === null ? '/404' : to}
+                              >
                                 <Button
                                   light
                                   className="w-full hover:underline hover:underline-offset-3 text-base"

@@ -1,0 +1,293 @@
+import React, { useState } from 'react'
+import {
+  DndContext,
+  DragOverlay,
+  closestCorners,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors
+} from '@dnd-kit/core'
+import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
+import LayoutContainer from '@/components/layout/content'
+
+import Head from 'next/head'
+import Container from '@/components/custom/dnd/Container'
+import { Item } from '@/components/custom/dnd/SortableItem'
+import { dotnetFetcher } from '@/utils'
+import { Text, Tooltip, Badge, Button } from '@nextui-org/react'
+import { TbInfoCircle } from 'react-icons/tb'
+import { FaTheaterMasks } from 'react-icons/fa'
+import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry'
+import { UsersContext } from './rol-tanimlari'
+
+export default function RoleDefs({ data, result }) {
+  const [items, setItems] = useState({
+    root: [],
+    ...result
+  })
+  const [activeId, setActiveId] = useState()
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates
+    })
+  )
+  const { externalUsers, internalUsers, roles } = data
+
+  return (
+    <LayoutContainer
+      title="Admin Grupları"
+      endContent={
+        <Button flat color="secondary">
+          <FaTheaterMasks className="mr-3" size={20} />
+          Rol Ekle
+        </Button>
+      }
+    >
+      <Head>
+        <title>Admin Grupları | DNSN Admin Paneli</title>
+      </Head>
+
+      <UsersContext.Provider
+        value={{
+          all: [...internalUsers, ...externalUsers],
+          partial: [internalUsers, externalUsers]
+        }}
+      >
+        <div className="flex flex-col gap-10">
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCorners}
+            onDragStart={handleDragStart}
+            onDragOver={handleDragOver}
+            onDragEnd={handleDragEnd}
+          >
+            <div>
+              <div className="grid xl:grid-cols-2 gap-8 mb-10">
+                <div className="px-6">
+                  <Text h3>DNSN Admin Grup Tanımları</Text>
+                  <Text>
+                    DNSN Admin Grup Tanımları a.dnsn.com.tr içerisinde bulunan
+                    kullanıcıların hangi sayfalara erişebileceğini ve bu
+                    kullanıcıların yetkilerini belirlemek için
+                    oluşturulmuştur.Atanmamış Kullanıcılar yetkilendirilmemiş
+                    kullanıcılardır. Kullanıcıların yanında bulunan{' '}
+                    <Badge isSquared color="secondary" variant="flat">
+                      Admin
+                    </Badge>{' '}
+                    ve{' '}
+                    <Badge isSquared color="warning" variant="flat">
+                      Müşteri
+                    </Badge>{' '}
+                    kullanıcıların Admin Kullanıcısı veya Müşteri Kullanıcısı
+                    olduğunu belirtir. Kullanıcıları bir gruptan ötekine sürükle
+                    bırak yaparak yetkilerini arttırıp azaltabilirsiniz.
+                  </Text>
+                  <Text className="text-sm text-gray-400 font-semibold">
+                    &#8226; Sürükle bırak yapıldıktan sonra biten her işlem
+                    veritabanında otomatik olarak işlenir ve yetkilendirme
+                    yapılır.
+                  </Text>
+                </div>
+                <div className="p-4">
+                  <Text className="mb-3" h3>
+                    Atanmamış Kullanıcılar
+                  </Text>
+
+                  <Container id="root" items={items.root} />
+                </div>
+              </div>
+
+              <ResponsiveMasonry
+                columnsCountBreakPoints={{ 350: 1, 750: 2, 900: 3, 1200: 4 }}
+              >
+                <Masonry>
+                  {Object.entries(items).map(([id, items]) => {
+                    const roleId = Number(id[id.length - 1])
+                    const { RoleName, RoleDescription } =
+                      roles.find(({ RoleId }) => RoleId === roleId) ?? {}
+
+                    if (id === 'root') return
+
+                    return (
+                      <div className="p-4" key={id}>
+                        <div className="flex justify-between gap-2 items-center mb-4">
+                          <Text className="w-full mb-0" h3>
+                            {RoleName}
+                          </Text>
+
+                          <div className="inline-flex items-center gap-2">
+                            <Text className="whitespace-nowrap mr-2 text-sm">
+                              Rol bilgisi:
+                            </Text>
+
+                            <Tooltip
+                              color="secondary"
+                              content={RoleDescription}
+                            >
+                              <TbInfoCircle
+                                size={24}
+                                className=" hover:scale-105 hover:text-[#7408A6] transition-all"
+                              />
+                            </Tooltip>
+                          </div>
+                        </div>
+                        <Container id={id} items={items} />
+                      </div>
+                    )
+                  })}
+                </Masonry>
+              </ResponsiveMasonry>
+            </div>
+
+            <DragOverlay>
+              {activeId ? (
+                <div className="opacity-60">
+                  <Item id={activeId} />
+                </div>
+              ) : null}
+            </DragOverlay>
+          </DndContext>
+        </div>
+      </UsersContext.Provider>
+    </LayoutContainer>
+  )
+
+  function findContainer(id) {
+    if (id in items) {
+      return id
+    }
+
+    return Object.keys(items).find((key) => items[key].includes(id))
+  }
+
+  function handleDragStart(event) {
+    const { active } = event
+    const { id } = active
+
+    setActiveId(id)
+  }
+
+  function handleDragOver(event) {
+    const { active, over, draggingRect } = event
+    const { id } = active
+    const { id: overId } = over
+
+    // Find the containers
+    const activeContainer = findContainer(id)
+    const overContainer = findContainer(overId)
+
+    if (
+      !activeContainer ||
+      !overContainer ||
+      activeContainer === overContainer
+    ) {
+      return
+    }
+
+    setItems((prev) => {
+      const activeItems = prev[activeContainer]
+      const overItems = prev[overContainer]
+
+      // Find the indexes for the items
+      const activeIndex = activeItems.indexOf(id)
+      const overIndex = overItems.indexOf(overId)
+
+      let newIndex
+      if (overId in prev) {
+        // We're at the root droppable of a container
+        newIndex = overItems.length + 1
+      } else {
+        const isBelowLastItem =
+          over &&
+          overIndex === overItems.length - 1 &&
+          draggingRect?.offsetTop > over.rect.offsetTop + over.rect.height
+
+        const modifier = isBelowLastItem ? 1 : 0
+
+        newIndex = overIndex >= 0 ? overIndex + modifier : overItems.length + 1
+      }
+
+      return {
+        ...prev,
+        [activeContainer]: [
+          ...prev[activeContainer].filter((item) => item !== active.id)
+        ],
+        [overContainer]: [
+          ...prev[overContainer].slice(0, newIndex),
+          items[activeContainer][activeIndex],
+          ...prev[overContainer].slice(newIndex, prev[overContainer].length)
+        ]
+      }
+    })
+  }
+
+  function handleDragEnd(event) {
+    const { active, over } = event
+    const { id } = active
+    const { id: overId } = over
+
+    const activeContainer = findContainer(id)
+    const overContainer = findContainer(overId)
+
+    if (
+      !activeContainer ||
+      !overContainer ||
+      activeContainer !== overContainer
+    ) {
+      return
+    }
+
+    const activeIndex = items[activeContainer].indexOf(active.id)
+    const overIndex = items[overContainer].indexOf(overId)
+
+    if (activeIndex !== overIndex) {
+      setItems((items) => ({
+        ...items,
+        [overContainer]: arrayMove(items[overContainer], activeIndex, overIndex)
+      }))
+    }
+
+    setActiveId(null)
+  }
+}
+
+export async function getServerSideProps() {
+  try {
+    const { data } = await dotnetFetcher.get('/getRolesData')
+
+    const { externalUsers, internalUsers, roles } = data
+
+    const groupedUsers = {}
+    const nullRoleIdUsers = []
+
+    ;[...internalUsers, ...externalUsers].forEach((user) => {
+      const roleId = user.RoleId
+      if (roleId === null) {
+        nullRoleIdUsers.push(user.UserId)
+      } else {
+        if (!groupedUsers[roleId]) {
+          groupedUsers[roleId] = []
+        }
+        groupedUsers[roleId].push(user.UserId)
+      }
+    })
+
+    const allRoleIds = roles.map((role) => role.RoleId)
+
+    const result = {}
+    allRoleIds.forEach((roleId) => {
+      result[`droppable${roleId}`] = groupedUsers[roleId] || []
+    })
+    result['root'] = nullRoleIdUsers
+
+    return { props: { result, data } }
+  } catch (error) {
+    console.log(error)
+    return {
+      notFound: true
+    }
+  }
+}

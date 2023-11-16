@@ -10,32 +10,32 @@ const helpers = [
   {
     icon: 'adminsettings.svg',
     name: 'Kullanıcı Ayarları',
-    sidebarButtonId: 2
+    sidebarButtonId: 1
   },
   {
     icon: 'customersettings.svg',
     name: 'Müşteri Yönetimi',
-    sidebarButtonId: 4
+    sidebarButtonId: 5
   },
   {
     icon: 'websitesettings.svg',
     name: 'Site Yönetimi',
-    sidebarButtonId: 3
+    sidebarButtonId: 21
   },
   {
     icon: 'boxsettings.svg',
     name: 'DNSN Kutu',
-    sidebarButtonId: 6
+    sidebarButtonId: 30
   },
   {
     icon: 'membersettings.svg',
     name: 'Üye Yönetimi',
-    sidebarButtonId: 5
+    sidebarButtonId: 38
   },
   {
     icon: 'stocksettings.svg',
     name: 'Operasyon Yönetimi',
-    sidebarButtonId: 7
+    sidebarButtonId: 42
   }
 ]
 

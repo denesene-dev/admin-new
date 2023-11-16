@@ -18,6 +18,15 @@ import { GoSearch } from 'react-icons/go'
 import { Tooltip } from '@nextui-org/react'
 import Link from 'next/link'
 
+export const sidebarItemIconPair = [
+  { link_id: 1, Icon: MdOutlineAdminPanelSettings }, // Kullanıcı Ayarları
+  { link_id: 5, Icon: RiSuitcaseLine }, // Müşteri Yönetimi
+  { link_id: 21, Icon: RxGlobe }, // Site Yönetimi,
+  { link_id: 30, Icon: TfiDropbox }, // Kutu Yönetimi
+  { link_id: 38, Icon: RiUserSettingsLine }, // Üye Yönetimi
+  { link_id: 42, Icon: RxCube } // Operasyon Yönetimi
+]
+
 export const sidebarItems = [
   {
     id: 1,
