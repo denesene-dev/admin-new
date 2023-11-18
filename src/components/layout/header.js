@@ -5,11 +5,13 @@ import { useState } from 'react'
 import { useRouter } from 'next/router'
 import WeatherWidget from '@/components/widgets/weatherService'
 import ThemeChanger from '@/components/widgets/ThemeChanger'
+import { useUserData } from '@/hooks/user'
 
 const Header = () => {
   const router = useRouter()
   const removeCookie = useCookies(['adminUser'])[2]
   const [showModal, setShowModal] = useState(false)
+  const userData = useUserData()
 
   const handleDropdownAction = (key) => {
     if (key === 'logout') {
@@ -19,6 +21,7 @@ const Header = () => {
 
   const handleLogout = () => {
     localStorage.removeItem('Secure--user-data')
+    localStorage.removeItem('apiToken-v2')
     removeCookie(['adminUser'], {
       path: '/'
     })
@@ -86,7 +89,7 @@ const Header = () => {
                     }}
                     weight="bold"
                   >
-                    Murat Aydın
+                    {userData?.FullName}
                   </Text>
                   <Text p size="$xs">
                     Admin Kullanıcısı

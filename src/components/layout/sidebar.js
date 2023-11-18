@@ -21,6 +21,7 @@ import {
 import { useSidebarStore } from '@/store'
 import { RxHome } from 'react-icons/rx'
 import { nanoid } from 'nanoid'
+import axios from 'axios'
 
 const Sidebar = () => {
   const [sidebarData, setSidebarData] = React.useState([])
@@ -43,7 +44,12 @@ const Sidebar = () => {
 
     // Fetch data from API
     dotnetFetcher
-      .get('/auth/sidebar-links', { signal: controller.signal })
+      .get('/auth/sidebar-links', {
+        headers: {
+          Authorization: 'Bearer ' + localStorage.getItem('apiToken-v2')
+        },
+        signal: controller.signal
+      })
       .then((res) => res.data)
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {

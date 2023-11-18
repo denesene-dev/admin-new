@@ -4,7 +4,14 @@ import { useCookies } from 'react-cookie'
 import { toast } from 'react-toastify'
 import Image from 'next/image'
 import Head from 'next/head'
-import { $fetch, checkCookie, decryptData, encryptData } from '@/utils'
+
+import {
+  $fetch,
+  checkCookie,
+  decryptData,
+  dotnetFetcher,
+  encryptData
+} from '@/utils'
 
 import { Button, TextField } from '@mui/material'
 import AccountIcon from '@mui/icons-material/AccountCircle'
@@ -54,10 +61,20 @@ export default function LoginPage() {
         if (!isUserDataStored)
           throw new Error('Kullanıcı verisi kaydedilirken bir sorun oluştu.')
 
-        console.log(decryptData('Secure--user-data'))
+        const { UserId } = decryptData('Secure--user-data')
+
+        const { data: loginV2Reponse } = await dotnetFetcher.post(
+          '/auth/login-v2',
+          {
+            authenticatedUserId: UserId
+          }
+        )
+
+        localStorage.setItem('apiToken-v2', loginV2Reponse.accessToken)
 
         setCookie('adminUser', res, {
-          path: '/'
+          path: '/',
+          maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
         })
         setLoading(false)
         router.push('/')
@@ -69,15 +86,6 @@ export default function LoginPage() {
 
     setPassword('')
     setLoading(false)
-  }
-
-  const goHomeAction = (e) => {
-    const { adminUser } = cookies
-
-    if (!adminUser) {
-      e.preventDefault()
-      toast('Lütfen önce giriş yapın!')
-    }
   }
 
   return (
