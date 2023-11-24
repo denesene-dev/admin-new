@@ -1,5 +1,17 @@
-import React, { useState } from 'react'
+// * Utilities
+import { dotnetFetcher } from '@/utils'
+import { useState } from 'react'
+
+// * Components
+import LayoutContainer from '@/components/layout/content'
+import { Button } from '@nextui-org/react'
+
+// * Icons
+import { AiOutlineUsergroupAdd } from 'react-icons/ai'
+
+// * Dnd-Kit
 import {
+  useDroppable,
   DndContext,
   DragOverlay,
   closestCorners,
@@ -8,23 +20,20 @@ import {
   useSensor,
   useSensors
 } from '@dnd-kit/core'
+import {
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
-import LayoutContainer from '@/components/layout/content'
-
 import Head from 'next/head'
-import Container from '@/components/custom/dnd/Container'
-import { Item } from '@/components/custom/dnd/SortableItem'
-import { dotnetFetcher } from '@/utils'
-import { Text, Tooltip, Badge, Button } from '@nextui-org/react'
-import { TbInfoCircle } from 'react-icons/tb'
-import { FaTheaterMasks } from 'react-icons/fa'
-import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry'
-import { UsersContext } from './rol-tanimlari'
 
-export default function RoleDefs({ data, result }) {
+export default function AdminGroups({ data }) {
   const [items, setItems] = useState({
     root: [],
-    ...result
+    container1: [1],
+    container2: [2, 3]
   })
   const [activeId, setActiveId] = useState()
 
@@ -34,124 +43,40 @@ export default function RoleDefs({ data, result }) {
       coordinateGetter: sortableKeyboardCoordinates
     })
   )
-  const { externalUsers, internalUsers, roles } = data
 
   return (
     <LayoutContainer
       title="Admin Grupları"
       endContent={
         <Button flat color="secondary">
-          <FaTheaterMasks className="mr-3" size={20} />
-          Rol Ekle
+          <AiOutlineUsergroupAdd className="mr-2" size={22} />
+          Grup Oluştur
         </Button>
       }
     >
       <Head>
-        <title>Admin Grupları | DNSN Admin Paneli</title>
+        <title>Admin Grupları | DNSN Admin</title>
       </Head>
 
-      <UsersContext.Provider
-        value={{
-          all: [...internalUsers, ...externalUsers],
-          partial: [internalUsers, externalUsers]
-        }}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={handleDragStart}
+        onDragOver={handleDragOver}
+        onDragEnd={handleDragEnd}
       >
-        <div className="flex flex-col gap-10">
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCorners}
-            onDragStart={handleDragStart}
-            onDragOver={handleDragOver}
-            onDragEnd={handleDragEnd}
-          >
-            <div>
-              <div className="grid xl:grid-cols-2 gap-8 mb-10">
-                <div className="px-6">
-                  <Text h3>DNSN Admin Grup Tanımları</Text>
-                  <Text>
-                    DNSN Admin Grup Tanımları a.dnsn.com.tr içerisinde bulunan
-                    kullanıcıların hangi sayfalara erişebileceğini ve bu
-                    kullanıcıların yetkilerini belirlemek için
-                    oluşturulmuştur.Atanmamış Kullanıcılar yetkilendirilmemiş
-                    kullanıcılardır. Kullanıcıların yanında bulunan{' '}
-                    <Badge isSquared color="secondary" variant="flat">
-                      Admin
-                    </Badge>{' '}
-                    ve{' '}
-                    <Badge isSquared color="warning" variant="flat">
-                      Müşteri
-                    </Badge>{' '}
-                    kullanıcıların Admin Kullanıcısı veya Müşteri Kullanıcısı
-                    olduğunu belirtir. Kullanıcıları bir gruptan ötekine sürükle
-                    bırak yaparak yetkilerini arttırıp azaltabilirsiniz.
-                  </Text>
-                  <Text className="text-sm text-gray-400 font-semibold">
-                    &#8226; Sürükle bırak yapıldıktan sonra biten her işlem
-                    veritabanında otomatik olarak işlenir ve yetkilendirme
-                    yapılır.
-                  </Text>
-                </div>
-                <div className="p-4">
-                  <Text className="mb-3" h3>
-                    Atanmamış Kullanıcılar
-                  </Text>
+        <Droppable id="root" items={items.root} />
+        <Droppable id="container1" items={items.container1} />
+        <Droppable id="container2" items={items.container2} />
 
-                  <Container id="root" items={items.root} />
-                </div>
-              </div>
-
-              <ResponsiveMasonry
-                columnsCountBreakPoints={{ 350: 1, 750: 2, 900: 3, 1200: 4 }}
-              >
-                <Masonry>
-                  {Object.entries(items).map(([id, items]) => {
-                    const roleId = Number(id[id.length - 1])
-                    const { RoleName, RoleDescription } =
-                      roles.find(({ RoleId }) => RoleId === roleId) ?? {}
-
-                    if (id === 'root') return
-
-                    return (
-                      <div className="p-4" key={id}>
-                        <div className="flex justify-between gap-2 items-center mb-4">
-                          <Text className="w-full mb-0" h3>
-                            {RoleName}
-                          </Text>
-
-                          <div className="inline-flex items-center gap-2">
-                            <Text className="whitespace-nowrap mr-2 text-sm">
-                              Rol bilgisi:
-                            </Text>
-
-                            <Tooltip
-                              color="secondary"
-                              content={RoleDescription}
-                            >
-                              <TbInfoCircle
-                                size={24}
-                                className=" hover:scale-105 hover:text-[#7408A6] transition-all"
-                              />
-                            </Tooltip>
-                          </div>
-                        </div>
-                        <Container id={id} items={items} />
-                      </div>
-                    )
-                  })}
-                </Masonry>
-              </ResponsiveMasonry>
+        <DragOverlay>
+          {activeId ? (
+            <div className="opacity-60">
+              <Item id={activeId} />
             </div>
-
-            <DragOverlay>
-              {activeId ? (
-                <div className="opacity-60">
-                  <Item id={activeId} />
-                </div>
-              ) : null}
-            </DragOverlay>
-          </DndContext>
-        </div>
-      </UsersContext.Provider>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
     </LayoutContainer>
   )
 
@@ -255,39 +180,58 @@ export default function RoleDefs({ data, result }) {
 }
 
 export async function getServerSideProps() {
-  try {
-    const { data } = await dotnetFetcher.get('/getRolesData')
+  const { data } = await dotnetFetcher.get('/getAdminGroups')
+  return { props: { data } }
+}
 
-    const { externalUsers, internalUsers, roles } = data
+/* Dnd Kit */
 
-    const groupedUsers = {}
-    const nullRoleIdUsers = []
+function Droppable({ id, items }) {
+  const { setNodeRef } = useDroppable({ id })
 
-    ;[...internalUsers, ...externalUsers].forEach((user) => {
-      const roleId = user.RoleId
-      if (roleId === null) {
-        nullRoleIdUsers.push(user.UserId)
-      } else {
-        if (!groupedUsers[roleId]) {
-          groupedUsers[roleId] = []
-        }
-        groupedUsers[roleId].push(user.UserId)
-      }
-    })
+  return (
+    <SortableContext
+      id={id}
+      items={items}
+      strategy={verticalListSortingStrategy}
+    >
+      <div ref={setNodeRef} className="border p-3 rounded-lg border-solid">
+        {items.length > 0 ? (
+          <>
+            {items.map((_id) => (
+              <SortableItem id={_id} key={_id} />
+            ))}
+          </>
+        ) : (
+          <>
+            <span>No Item Found.</span>
+          </>
+        )}
+      </div>
+    </SortableContext>
+  )
+}
 
-    const allRoleIds = roles.map((role) => role.RoleId)
+function SortableItem({ id }) {
+  const { attributes, listeners, setNodeRef, transform, transition } =
+    useSortable({ id })
 
-    const result = {}
-    allRoleIds.forEach((roleId) => {
-      result[`droppable${roleId}`] = groupedUsers[roleId] || []
-    })
-    result['root'] = nullRoleIdUsers
-
-    return { props: { result, data } }
-  } catch (error) {
-    console.log(error)
-    return {
-      notFound: true
-    }
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition
   }
+
+  return (
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
+      <Item id={id} />
+    </div>
+  )
+}
+
+function Item({ id }) {
+  return (
+    <div className="draggable-grid-item bg-white dark:bg-white/10 rounded-3xl select-none w-full shadow-inner font-semibold flex items-center justify-between my-4 py-3 px-5">
+      Item[{id}]
+    </div>
+  )
 }

@@ -17,7 +17,7 @@ export const encryptData = (name, data) => {
 
 export const decryptData = (name) => {
   const encrypted = localStorage.getItem(name)
-  const decrypted = CryptoJS.AES.decrypt(encrypted, CRPTOJS_SECRET).toString(
+  const decrypted = CryptoJS.AES?.decrypt(encrypted, CRPTOJS_SECRET).toString(
     CryptoJS.enc.Utf8
   )
   return JSON.parse(decrypted)

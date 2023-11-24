@@ -17,6 +17,10 @@ import {
   createTheme as mdCreateTheme
 } from '@mui/material/styles'
 
+App.getInitialProps = async (appContext) => {
+  return { count: 1 }
+}
+
 export default function App({ Component, pageProps }) {
   const router = useRouter()
   const isDark = useDarkMode()

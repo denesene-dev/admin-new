@@ -15,10 +15,12 @@ import Head from 'next/head'
 import Container from '@/components/custom/dnd/Container'
 import { Item } from '@/components/custom/dnd/SortableItem'
 import { dotnetFetcher } from '@/utils'
-import { Text, Tooltip, Badge, Button } from '@nextui-org/react'
+import { Text, Tooltip, Badge, Button, Modal, Input } from '@nextui-org/react'
 import { TbInfoCircle } from 'react-icons/tb'
 import { FaTheaterMasks } from 'react-icons/fa'
+import { FiSave } from 'react-icons/fi'
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry'
+import { toast } from 'react-toastify'
 
 export const UsersContext = createContext(null)
 
@@ -28,6 +30,27 @@ export default function RoleDefs({ data, result }) {
     ...result
   })
   const [activeId, setActiveId] = useState()
+  const [arVisible, setARVisible] = useState(false)
+  const closeARHandler = () => {
+    setARVisible(false)
+  }
+  const [rName, setRName] = useState('')
+  const [rDesc, setRDesc] = useState('')
+
+  const rPayload = {
+    RoleName: rName,
+    RoleDescription: rDesc
+  }
+
+  const addRole = async () => {
+    try {
+      await dotnetFetcher.post(`/AddRole`, rPayload)
+      toast.success('Rol başarıyla eklendi!')
+      window.location.reload()
+    } catch (err) {
+      toast.error('Rol oluşturulamadı!')
+    }
+  }
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -41,7 +64,7 @@ export default function RoleDefs({ data, result }) {
     <LayoutContainer
       title="Roller"
       endContent={
-        <Button flat color="secondary">
+        <Button flat color="secondary" onClick={() => setARVisible(true)}>
           <FaTheaterMasks className="mr-3" size={20} />
           Rol Ekle
         </Button>
@@ -50,6 +73,55 @@ export default function RoleDefs({ data, result }) {
       <Head>
         <title>Roller | DNSN Admin Paneli</title>
       </Head>
+
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={arVisible}
+        onClose={closeARHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Rol Ekle
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Rol Adı"
+            placeholder="Rol Adı"
+            value={rName}
+            onChange={(e) => setRName(e.target.value)}
+          />
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Rol Açıklaması"
+            placeholder="Rol Açıklaması"
+            value={rDesc}
+            onChange={(e) => setRDesc(e.target.value)}
+          />
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="flex items-center justify-center w-full">
+            <Button flat color="secondary" onClick={addRole}>
+              <FiSave className="mr-2" />
+              KAYDET
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
 
       <UsersContext.Provider
         value={{
@@ -97,7 +169,11 @@ export default function RoleDefs({ data, result }) {
                     Atanmamış Kullanıcılar
                   </Text>
 
-                  <Container id="root" items={items.root} />
+                  <Container
+                    id="root"
+                    items={items.root}
+                    context={UsersContext}
+                  />
                 </div>
               </div>
 
@@ -135,7 +211,11 @@ export default function RoleDefs({ data, result }) {
                             </Tooltip>
                           </div>
                         </div>
-                        <Container id={id} items={items} />
+                        <Container
+                          id={id}
+                          items={items}
+                          context={UsersContext}
+                        />
                       </div>
                     )
                   })}
