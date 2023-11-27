@@ -144,3 +144,10 @@ export const getDays = (timestamp) => {
 
   return daysAgo === 0 ? 'Bugün' : `${daysAgo} gün önce`
 }
+
+export function limitString(str, maxLen = 10) {
+  if (str.length > maxLen + 3) {
+    return str.substring(0, maxLen) + '...'
+  }
+  return str
+}

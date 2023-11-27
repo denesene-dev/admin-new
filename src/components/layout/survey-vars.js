@@ -331,6 +331,7 @@ export default function SurveyVars({ formState, boxId, type }) {
                             <Image
                               src={manipulateURL(interest.InterestImageUrl)}
                               fill
+                              alt='interest_img'
                               className="object-cover"
                             />
 

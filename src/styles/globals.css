@@ -30,11 +30,23 @@ div[data-overlay-container='true'] {
 }
 
 .container-gradient-blue {
-  background: linear-gradient(to bottom right, #d8b4fe60 , #6366f160) !important;
+  background: linear-gradient(to bottom right, #d8b4fe60 , #6366f160);
 }
 
 .container-gradient-orange {
-  background: linear-gradient(to bottom right, #6ee7b760 , #0f766e60) !important;
+  background: linear-gradient(to bottom right, #6ee7b760 , #0f766e60);
+}
+
+.container-gradient-admin {
+  background: linear-gradient(to bottom right, #7408a640 , #7408a6);
+}
+
+.container-gradient-customer {
+  background: linear-gradient(to bottom right, #ff480040 , #ff4800);
+}
+
+.container-gradient-yellow {
+  background: linear-gradient(to bottom right, rgba(223, 21, 122, 0.251) , rgba(223, 21, 122, 1));
 }
 
 .items-no-margin .draggable-grid-item {

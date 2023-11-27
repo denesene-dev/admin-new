@@ -14,6 +14,7 @@ import { Button } from '@nextui-org/react'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import { findAuthToken } from '@/utils'
+import Image from 'next/image'
 
 const modal = ({ state, setState, item, modalType = 'add' }) => {
   const [orderNo, setOrderNo] = useState('')
@@ -274,7 +275,7 @@ const modal = ({ state, setState, item, modalType = 'add' }) => {
             <input type="file" onChange={handleFileChange} />
             {imagePreview && (
               <div className="w-[250px] h-full overflow-hidden rounded-2xl">
-                <img
+                <Image
                   src={`data:image/jpeg;base64,${btoa(imagePreview)}`}
                   alt="Uploaded"
                   className="object-fit w-full h-full"
