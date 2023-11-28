@@ -115,11 +115,7 @@ export default function AdminGroups({ result, ctxVal }) {
           onDragOver={handleDragOver}
           onDragEnd={handleDragEnd}
         >
-          <section className="mb-4 grid grid-cols-2 gap-8">
-            <div>
-              <Text h3>Admin Kullanıcıları</Text>
-              <Droppable id="users" items={items?.users} />
-            </div>
+          <section className="mb-4 grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div>
               <Text h3 className="text-[#7408a6]">
                 DNSN Admin Grupları
@@ -134,6 +130,11 @@ export default function AdminGroups({ result, ctxVal }) {
                 sayfalara erişebileceğini belirlemeniz için oluşturulmuş bir
                 ekrandır.
               </Text>
+            </div>
+
+            <div>
+              <Text h3>Admin Kullanıcıları</Text>
+              <Droppable id="users" items={items?.users} />
             </div>
           </section>
 
@@ -458,29 +459,13 @@ function RemoveUserButton({ id, groupId }) {
   const handleClick = async () => {
     // make an async call
     const { value: userId } = _.find((o) => o.id === id)
-    console.log(`Removed user #${userId} from group #${groupId}`)
 
     const payload = {
       uid: userId,
       gid: groupId
     }
 
-    const { status } = await dotnetFetcher.put(
-      '/auth/revokeUserPermission',
-      payload
-    )
-
-    if (status === 200) {
-      console.log(
-        '%200-DELETE-AdminGroupManagement',
-        'color:green;font-size:20px;'
-      )
-    } else {
-      console.log(
-        '%400-DELETE-AdminGroupManagement',
-        'color:red;font-size:20px;'
-      )
-    }
+    await dotnetFetcher.put('/auth/revokeUserPermission', payload)
 
     // and finally..
     $$(`${DROPPABLE_PREFIX}-${groupId}`, 'remove', [id])
@@ -492,7 +477,7 @@ function RemoveUserButton({ id, groupId }) {
       <button
         type="button"
         onClick={handleClick}
-        className="bg-white transition-colors hover:border-slate-400 duration-200  inline-flex items-center justify-center min-w-[32px] w-[32px] h-[32px] rounded-full"
+        className="bg-red-100 transition-colors hover:border-slate-400 duration-200  inline-flex items-center justify-center min-w-[32px] w-[32px] h-[32px] rounded-full"
       >
         <TbX color="red" />
       </button>
@@ -541,10 +526,7 @@ function Item({ id }) {
   const { FullName } = users.find((u) => u.UserId === userID)
 
   return (
-    <div
-      title={id}
-      className="draggable-grid-item bg-white dark:bg-white/10 rounded-3xl select-none w-full shadow-inner font-semibold flex items-center justify-between my-4 py-3 px-5"
-    >
+    <div className="cursor-pointer bg-white dark:bg-white/10 rounded-3xl select-none w-full shadow-xl outline-0 hover:bg-slate-100 dark:hover:bg-white/20 transition-shadow font-semibold flex items-center justify-between my-4 py-3 px-5">
       {limitString(FullName, 20)}
     </div>
   )
