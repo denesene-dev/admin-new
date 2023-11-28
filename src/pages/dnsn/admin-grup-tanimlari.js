@@ -40,6 +40,8 @@ import { nanoid } from 'nanoid'
 
 const PageContext = createContext(null)
 
+const DROPPABLE_PREFIX = 'droppable'
+
 export default function AdminGroups({ result, ctxVal }) {
   const [items, setItems] = useState(result ?? {})
   const [activeId, setActiveId] = useState()
@@ -113,9 +115,26 @@ export default function AdminGroups({ result, ctxVal }) {
           onDragOver={handleDragOver}
           onDragEnd={handleDragEnd}
         >
-          <section className="mb-4">
-            <Text h3>Admin Kullanıcıları</Text>
-            <Droppable id="users" items={items?.users} />
+          <section className="mb-4 grid grid-cols-2 gap-8">
+            <div>
+              <Text h3>Admin Kullanıcıları</Text>
+              <Droppable id="users" items={items?.users} />
+            </div>
+            <div>
+              <Text h3 className="text-[#7408a6]">
+                DNSN Admin Grupları
+              </Text>
+              <Text>
+                DNSN Admin Grupları ekranı,{' '}
+                <span className="text-[#7408a6] underline font-semibold">
+                  a.dnsn.com.tr
+                </span>{' '}
+                içerisinde bulunan Admin Kullanıcılarının hangi gruplara dahil
+                olacağını belirlemek ve bu gruplar aracılığıyla rollenip hangi
+                sayfalara erişebileceğini belirlemeniz için oluşturulmuş bir
+                ekrandır.
+              </Text>
+            </div>
           </section>
 
           <ResponsiveMasonry
@@ -166,6 +185,21 @@ export default function AdminGroups({ result, ctxVal }) {
     const activeContainer = findContainer(id)
     const overContainer = findContainer(overId)
 
+    const overContainerItems = items[overContainer]
+
+    const { value: activeItemUserId } = tempIds.find((o) => o.id === activeId)
+
+    const overContainerUserIDs = overContainerItems.map((item) => {
+      const { value } = tempIds.find((o) => o.id === item)
+      return value
+    })
+
+    const isAssignedBefore = overContainerUserIDs.includes(activeItemUserId)
+
+    if (isAssignedBefore) {
+      return
+    }
+
     if (
       !activeContainer ||
       !overContainer ||
@@ -197,15 +231,78 @@ export default function AdminGroups({ result, ctxVal }) {
         newIndex = overIndex >= 0 ? overIndex + modifier : overItems.length + 1
       }
 
-      return {
+      /**
+       * This func returns a group id of the container by
+       *
+       * @param {string} full
+       * @returns {string} gid
+       */
+      const getGid = (full) => {
+        if (typeof full !== 'string')
+          console.error('Please make sure that the `full` param is a string')
+        return Number(full.slice(DROPPABLE_PREFIX.length + 1))
+      }
+
+      const activeContainerGid = getGid(activeContainer)
+
+      const payload = {
+        uid: activeItemUserId,
+        to: getGid(overContainer)
+      }
+
+      if (activeContainerGid > 0) {
+        payload.from = activeContainerGid
+      }
+
+      dotnetFetcher
+        .post('/auth/AdminGroupManagement', payload)
+        .then(({ data }) => {
+          if (data.status === 200) {
+            console.log(
+              '%200-POST-AdminGroupManagement',
+              'color:green;font-size:20px;'
+            )
+          } else {
+            console.log(
+              '%200-POST-AdminGroupManagement',
+              'color:red;font-size:20px;'
+            )
+          }
+        })
+
+      let baseDiff = {
         ...prev,
-        [activeContainer]: [
-          ...prev[activeContainer].filter((item) => item !== active.id)
-        ],
         [overContainer]: [
           ...prev[overContainer].slice(0, newIndex),
           items[activeContainer][activeIndex],
           ...prev[overContainer].slice(newIndex, prev[overContainer].length)
+        ]
+      }
+
+      if (activeContainer === 'users') {
+        const genId = nanoid()
+
+        setTempIds((prev) => [
+          ...prev,
+          {
+            id: genId,
+            value: activeItemUserId
+          }
+        ])
+
+        return {
+          ...baseDiff,
+          [activeContainer]: [
+            ...prev[activeContainer].filter((item) => item !== active.id),
+            genId
+          ]
+        }
+      }
+
+      return {
+        ...baseDiff,
+        [activeContainer]: [
+          ...prev[activeContainer].filter((item) => item !== active.id)
         ]
       }
     })
@@ -215,8 +312,6 @@ export default function AdminGroups({ result, ctxVal }) {
     const { active, over } = event
     const { id } = active
     const { id: overId } = over
-
-    //const { users } = ctxVal.users ?? {}
 
     const activeContainer = findContainer(id)
     const overContainer = findContainer(overId)
@@ -231,17 +326,6 @@ export default function AdminGroups({ result, ctxVal }) {
 
     const activeIndex = items[activeContainer].indexOf(active.id)
     const overIndex = items[overContainer].indexOf(overId)
-
-    /* const where = active.data.current.sortable.containerId
-    const destinationItems = items[where].filter((_id) => _id !== overId)
-
-    const destUserItemVals = destinationItems.map((item) => {
-      console.log(item)
-      const { value } = tempIds.find((o) => o.id === item)
-      return value
-    })
-
-    console.log(destUserItemVals) */
 
     if (activeIndex !== overIndex) {
       setItems((items) => ({
@@ -276,14 +360,14 @@ export async function getServerSideProps() {
     let assignedUsers = []
 
     Users.map(({ GroupIds, UserId }) => {
-      if (GroupIds.includes(GroupId)) {
+      if (Array.isArray(GroupIds) && GroupIds.includes(GroupId)) {
         const asGenId = nanoid()
         uniqueIDs.push({ id: asGenId, value: UserId })
         assignedUsers.push(asGenId)
       }
     })
 
-    result[`droppable-${GroupId}`] = assignedUsers
+    result[`${DROPPABLE_PREFIX}-${GroupId}`] = assignedUsers
   }
 
   return {
@@ -295,7 +379,7 @@ const GroupContainer = ({ id, items }) => {
   const { groups } = useContext(PageContext)
 
   const { GroupName, GroupDescription } = groups.find(
-    (group) => id === `droppable-${group.GroupId}`
+    (group) => id === `${DROPPABLE_PREFIX}-${group.GroupId}`
   )
 
   return (
@@ -303,7 +387,9 @@ const GroupContainer = ({ id, items }) => {
       <div className="flex items-center justify-between mb-3">
         <Text h4>{GroupName}</Text>
         <div className="flex items-center">
-          <p className="mr-2">Grup Açıklaması:</p>
+          <Text p className="mr-2 whitespace-nowrap" size="$sm">
+            Grup Açıklaması:
+          </Text>
           <Tooltip content={GroupDescription} color="secondary">
             <TbInfoCircle className="hover:text-[#7408a6] go" size={22} />
           </Tooltip>
@@ -332,8 +418,13 @@ function Droppable({ id, items }) {
 
   styles += ' ' + gradient
 
+  const warnText =
+    id === 'users'
+      ? 'Atanacak kullanıcı bulunamadı.'
+      : 'Bu gruba atanmış herhangi bir kullanıcı bulunmamaktadır.'
+
   const { GroupId } =
-    groups.find((group) => id === `droppable-${group.GroupId}`) ?? {}
+    groups.find((group) => id === `${DROPPABLE_PREFIX}-${group.GroupId}`) ?? {}
 
   return (
     <SortableContext
@@ -349,11 +440,9 @@ function Droppable({ id, items }) {
             ))}
           </>
         ) : (
-          <>
-            <div className="text-center border-2 border-dashed border-white rounded-xl p-4 font-semibold text-white">
-              Bu gruba atanmış herhangi bir kullanıcı bulunmamaktadır.
-            </div>
-          </>
+          <div className="text-center border-2 border-dashed border-white rounded-xl p-4 font-semibold text-white text-sm">
+            {warnText}
+          </div>
         )}
       </div>
     </SortableContext>
@@ -364,15 +453,37 @@ function RemoveUserButton({ id, groupId }) {
   const { tempIds, items } = useContext(PageContext)
 
   const [_, __] = tempIds
-  const [$, $$] = items
+  const [, $$] = items
 
   const handleClick = async () => {
     // make an async call
     const { value: userId } = _.find((o) => o.id === id)
     console.log(`Removed user #${userId} from group #${groupId}`)
 
+    const payload = {
+      uid: userId,
+      gid: groupId
+    }
+
+    const { status } = await dotnetFetcher.put(
+      '/auth/revokeUserPermission',
+      payload
+    )
+
+    if (status === 200) {
+      console.log(
+        '%200-DELETE-AdminGroupManagement',
+        'color:green;font-size:20px;'
+      )
+    } else {
+      console.log(
+        '%400-DELETE-AdminGroupManagement',
+        'color:red;font-size:20px;'
+      )
+    }
+
     // and finally..
-    $$(`droppable-${groupId}`, 'remove', [id])
+    $$(`${DROPPABLE_PREFIX}-${groupId}`, 'remove', [id])
     __(id)
   }
 
