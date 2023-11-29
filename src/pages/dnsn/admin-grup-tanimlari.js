@@ -50,10 +50,8 @@ export default function AdminGroups({ result, ctxVal }) {
   const [activeId, setActiveId] = useState()
   const [tempIds, setTempIds] = useState(ctxVal?.uniqueIDs)
   const [visible, setVisible] = useState(false)
-  const [uVisible, setUVisible] = useState(false)
   const closeHandler = () => {
     setVisible(false)
-    setUVisible(false)
   }
   const [gName, setGName] = useState('')
   const [gDesc, setGDesc] = useState('')

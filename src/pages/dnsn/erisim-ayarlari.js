@@ -9,9 +9,16 @@ import { dotnetFetcher } from '@/utils'
 import { RiSendPlane2Line } from 'react-icons/ri'
 import { toast } from 'react-toastify'
 
-export default function Permissions({ pages, roles }) {
+export default function Permissions({
+  pages,
+  roles,
+  adminGroups,
+  customerGroups
+}) {
   const [selectedId, setSelectedId] = useState(null)
   const [checkboxState, setCheckboxState] = useState([1])
+  const [adminCheckboxState, setAdminCheckboxState] = useState([1])
+  const [customerCheckboxState, setCustomerCheckboxState] = useState([1])
 
   const current = pages.find((page) => page.link_id === selectedId) ?? {}
 
@@ -83,22 +90,58 @@ export default function Permissions({ pages, roles }) {
 
       {selectedId > 0 ? (
         <>
-          <Checkbox.Group
-            label="Rolleri Seçiniz"
-            color="secondary"
-            value={checkboxState}
-            onChange={setCheckboxState}
-          >
-            {roles?.map((role) => (
-              <Checkbox
-                key={role.RoleId}
-                value={role.RoleId}
-                title={role.RoleDescription}
-              >
-                {role.RoleName}
-              </Checkbox>
-            ))}
-          </Checkbox.Group>
+          <div className="grid grid-cols-3">
+            <Checkbox.Group
+              label="Rolleri Seçiniz"
+              color="secondary"
+              value={checkboxState}
+              onChange={setCheckboxState}
+            >
+              {roles?.map((role) => (
+                <Checkbox
+                  key={role.RoleId}
+                  value={role.RoleId}
+                  title={role.RoleDescription}
+                >
+                  {role.RoleName}
+                </Checkbox>
+              ))}
+            </Checkbox.Group>
+
+            <Checkbox.Group
+              label="Admin Grubu Seçiniz"
+              color="success"
+              value={adminCheckboxState}
+              onChange={setAdminCheckboxState}
+            >
+              {adminGroups?.map((ag) => (
+                <Checkbox
+                  key={ag.GroupId}
+                  value={ag.GroupId}
+                  title={ag.GroupDescription}
+                >
+                  {ag.GroupName}
+                </Checkbox>
+              ))}
+            </Checkbox.Group>
+
+            <Checkbox.Group
+              label="Müşteri Grubu Seçiniz"
+              color="warning"
+              value={customerCheckboxState}
+              onChange={setCustomerCheckboxState}
+            >
+              {customerGroups?.map((cg) => (
+                <Checkbox
+                  key={cg.GroupId}
+                  value={cg.GroupId}
+                  title={cg.GroupDescription}
+                >
+                  {cg.GroupName}
+                </Checkbox>
+              ))}
+            </Checkbox.Group>
+          </div>
 
           <div className="flex items-center gap-2 py-2 mt-4">
             <Button
@@ -108,13 +151,14 @@ export default function Permissions({ pages, roles }) {
             >
               KAYDET
             </Button>
-
-            <Button size="xs" color="success" onPress={selectAll}>
-              Tümünü Seç
-            </Button>
-            <Button size="xs" color="error" onPress={reset}>
-              Sıfırla
-            </Button>
+            <div className="absolute top-0 grid grid-cols-2 right-2 gap-4 mt-3">
+              <Button size="sm" color="success" ghost onPress={selectAll}>
+                Tümünü Seç
+              </Button>
+              <Button size="sm" color="error" ghost onPress={reset}>
+                Sıfırla
+              </Button>
+            </div>
           </div>
         </>
       ) : (
@@ -133,11 +177,17 @@ export default function Permissions({ pages, roles }) {
 export async function getServerSideProps() {
   const { data: pages } = await dotnetFetcher.get('/auth/allPages')
   const { data: roles } = await dotnetFetcher.get('/auth/allRoles')
+  const { data: adminGroups } = await dotnetFetcher.get('/auth/allAdminGroups')
+  const { data: customerGroups } = await dotnetFetcher.get(
+    '/auth/allCustomerGroups'
+  )
 
   return {
     props: {
       pages,
-      roles
+      roles,
+      adminGroups,
+      customerGroups
     }
   }
 }
