@@ -7,14 +7,16 @@ import {
   useContext,
   useState
 } from 'react'
+import s from '@/styles/table.module.css'
 
 // * Components
 import LayoutContainer from '@/components/layout/content'
-import { Button, Text, Tooltip } from '@nextui-org/react'
+import { Button, Text, Tooltip, Modal, Input } from '@nextui-org/react'
 
 // * Icons
 import { AiOutlineUsergroupAdd } from 'react-icons/ai'
-import { TbInfoCircle, TbX } from 'react-icons/tb'
+import { FiSave, FiEdit2 } from 'react-icons/fi'
+import { TbInfoCircle, TbX, TbTrash } from 'react-icons/tb'
 
 // * Dnd-Kit
 import {
@@ -37,13 +39,39 @@ import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import Head from 'next/head'
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry'
 import { nanoid } from 'nanoid'
+import { toast } from 'react-toastify'
 
 const PageContext = createContext(null)
+
+const DROPPABLE_PREFIX = 'droppable'
 
 export default function AdminGroups({ result, ctxVal }) {
   const [items, setItems] = useState(result ?? {})
   const [activeId, setActiveId] = useState()
   const [tempIds, setTempIds] = useState(ctxVal?.uniqueIDs)
+  const [visible, setVisible] = useState(false)
+  const [uVisible, setUVisible] = useState(false)
+  const closeHandler = () => {
+    setVisible(false)
+    setUVisible(false)
+  }
+  const [gName, setGName] = useState('')
+  const [gDesc, setGDesc] = useState('')
+
+  const gPayload = {
+    GroupName: gName,
+    GroupDescription: gDesc
+  }
+
+  const addGroup = async () => {
+    try {
+      await dotnetFetcher.post(`/AddCustomerGroup`, gPayload)
+      toast.success('Grup başarıyla eklendi!')
+      window.location.reload()
+    } catch (err) {
+      toast.error('Grup oluşturulamadı!')
+    }
+  }
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -95,7 +123,7 @@ export default function AdminGroups({ result, ctxVal }) {
     <LayoutContainer
       title="Müşteri Grupları"
       endContent={
-        <Button flat color="secondary">
+        <Button flat color="secondary" onClick={() => setVisible(true)}>
           <AiOutlineUsergroupAdd className="mr-2" size={22} />
           Grup Oluştur
         </Button>
@@ -105,6 +133,55 @@ export default function AdminGroups({ result, ctxVal }) {
         <title>Müşteri Grupları | DNSN Admin</title>
       </Head>
 
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={visible}
+        onClose={closeHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Grup Ekle
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Grup Adı"
+            placeholder="Grup Adı"
+            value={gName}
+            onChange={(e) => setGName(e.target.value)}
+          />
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Grup Açıklaması"
+            placeholder="Grup Açıklaması"
+            value={gDesc}
+            onChange={(e) => setGDesc(e.target.value)}
+          />
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="flex items-center justify-center w-full">
+            <Button flat color="secondary" onClick={addGroup}>
+              <FiSave className="mr-2" />
+              KAYDET
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
+
       <PageContext.Provider value={contextValues}>
         <DndContext
           sensors={sensors}
@@ -113,9 +190,27 @@ export default function AdminGroups({ result, ctxVal }) {
           onDragOver={handleDragOver}
           onDragEnd={handleDragEnd}
         >
-          <section className="mb-4">
-            <Text h3>Müşteri Kullanıcıları</Text>
-            <Droppable id="users" items={items?.users} />
+          <section className="mb-4 grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div>
+              <Text h3 className="text-[#7408a6]">
+                DNSN Müşteri Grupları
+              </Text>
+              <Text>
+                DNSN Müşteri Grupları ekranı,{' '}
+                <span className="text-[#7408a6] underline font-semibold">
+                  a.dnsn.com.tr
+                </span>{' '}
+                içerisinde bulunan Müşteri Kullanıcılarının hangi gruplara dahil
+                olacağını belirlemek ve bu gruplar aracılığıyla rollenip hangi
+                sayfalara erişebileceğini belirlemeniz için oluşturulmuş bir
+                ekrandır.
+              </Text>
+            </div>
+
+            <div>
+              <Text h3>Müşteri Kullanıcıları</Text>
+              <Droppable id="users" items={items?.users} />
+            </div>
           </section>
 
           <ResponsiveMasonry
@@ -166,6 +261,21 @@ export default function AdminGroups({ result, ctxVal }) {
     const activeContainer = findContainer(id)
     const overContainer = findContainer(overId)
 
+    const overContainerItems = items[overContainer]
+
+    const { value: activeItemUserId } = tempIds.find((o) => o.id === activeId)
+
+    const overContainerUserIDs = overContainerItems.map((item) => {
+      const { value } = tempIds.find((o) => o.id === item)
+      return value
+    })
+
+    const isAssignedBefore = overContainerUserIDs.includes(activeItemUserId)
+
+    if (isAssignedBefore) {
+      return
+    }
+
     if (
       !activeContainer ||
       !overContainer ||
@@ -197,15 +307,78 @@ export default function AdminGroups({ result, ctxVal }) {
         newIndex = overIndex >= 0 ? overIndex + modifier : overItems.length + 1
       }
 
-      return {
+      /**
+       * This func returns a group id of the container by
+       *
+       * @param {string} full
+       * @returns {string} gid
+       */
+      const getGid = (full) => {
+        if (typeof full !== 'string')
+          console.error('Please make sure that the `full` param is a string')
+        return Number(full.slice(DROPPABLE_PREFIX.length + 1))
+      }
+
+      const activeContainerGid = getGid(activeContainer)
+
+      const payload = {
+        uid: activeItemUserId,
+        to: getGid(overContainer)
+      }
+
+      if (activeContainerGid > 0) {
+        payload.from = activeContainerGid
+      }
+
+      dotnetFetcher
+        .post('/auth/CustomerGroupManagement', payload)
+        .then(({ data }) => {
+          if (data.status === 200) {
+            console.log(
+              '%200-POST-CustomerGroupManagement',
+              'color:green;font-size:20px;'
+            )
+          } else {
+            console.log(
+              '%200-POST-CustomerGroupManagement',
+              'color:red;font-size:20px;'
+            )
+          }
+        })
+
+      let baseDiff = {
         ...prev,
-        [activeContainer]: [
-          ...prev[activeContainer].filter((item) => item !== active.id)
-        ],
         [overContainer]: [
           ...prev[overContainer].slice(0, newIndex),
           items[activeContainer][activeIndex],
           ...prev[overContainer].slice(newIndex, prev[overContainer].length)
+        ]
+      }
+
+      if (activeContainer === 'users') {
+        const genId = nanoid()
+
+        setTempIds((prev) => [
+          ...prev,
+          {
+            id: genId,
+            value: activeItemUserId
+          }
+        ])
+
+        return {
+          ...baseDiff,
+          [activeContainer]: [
+            ...prev[activeContainer].filter((item) => item !== active.id),
+            genId
+          ]
+        }
+      }
+
+      return {
+        ...baseDiff,
+        [activeContainer]: [
+          ...prev[activeContainer].filter((item) => item !== active.id)
         ]
       }
     })
@@ -215,8 +388,6 @@ export default function AdminGroups({ result, ctxVal }) {
     const { active, over } = event
     const { id } = active
     const { id: overId } = over
-
-    //const { users } = ctxVal.users ?? {}
 
     const activeContainer = findContainer(id)
     const overContainer = findContainer(overId)
@@ -231,17 +402,6 @@ export default function AdminGroups({ result, ctxVal }) {
 
     const activeIndex = items[activeContainer].indexOf(active.id)
     const overIndex = items[overContainer].indexOf(overId)
-
-    /* const where = active.data.current.sortable.containerId
-    const destinationItems = items[where].filter((_id) => _id !== overId)
-
-    const destUserItemVals = destinationItems.map((item) => {
-      console.log(item)
-      const { value } = tempIds.find((o) => o.id === item)
-      return value
-    })
-
-    console.log(destUserItemVals) */
 
     if (activeIndex !== overIndex) {
       setItems((items) => ({
@@ -276,14 +436,14 @@ export async function getServerSideProps() {
     let assignedUsers = []
 
     Users.map(({ GroupIds, UserId }) => {
-      if (GroupIds.includes(GroupId)) {
+      if (Array.isArray(GroupIds) && GroupIds.includes(GroupId)) {
         const asGenId = nanoid()
         uniqueIDs.push({ id: asGenId, value: UserId })
         assignedUsers.push(asGenId)
       }
     })
 
-    result[`droppable-${GroupId}`] = assignedUsers
+    result[`${DROPPABLE_PREFIX}-${GroupId}`] = assignedUsers
   }
 
   return {
@@ -293,19 +453,143 @@ export async function getServerSideProps() {
 
 const GroupContainer = ({ id, items }) => {
   const { groups } = useContext(PageContext)
+  const [uVisible, setUVisible] = useState(false)
+  const [dVisible, setDVisible] = useState(false)
+  const closeHandler = () => {
+    setUVisible(false)
+    setDVisible(false)
+  }
+  const [gName, setGName] = useState('')
+  const [gDesc, setGDesc] = useState('')
 
-  const { GroupName, GroupDescription } = groups.find(
-    (group) => id === `droppable-${group.GroupId}`
+  const ugPayload = {
+    GroupName: gName,
+    GroupDescription: gDesc
+  }
+
+  const { GroupId, GroupName, GroupDescription } = groups.find(
+    (group) => id === `${DROPPABLE_PREFIX}-${group.GroupId}`
   )
+
+  const updateGroup = async () => {
+    try {
+      await dotnetFetcher.put(`/UpdateCustomerGroup/${GroupId}`, ugPayload)
+      toast.success('Grup başarıyla güncellendi!')
+      window.location.reload()
+    } catch (err) {
+      toast.error('Grup güncellenemedi!')
+    }
+  }
 
   return (
     <Fragment>
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={uVisible}
+        onClose={closeHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Grubu Düzenle
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Grup Adı"
+            placeholder="Grup Adı"
+            value={gName}
+            onChange={(e) => setGName(e.target.value)}
+          />
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Grup Açıklaması"
+            placeholder="Grup Açıklaması"
+            value={gDesc}
+            onChange={(e) => setGDesc(e.target.value)}
+          />
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="flex items-center justify-center w-full">
+            <Button flat color="secondary" onClick={updateGroup}>
+              <FiEdit2 className="mr-2" />
+              DÜZENLE
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
+
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={dVisible}
+        onClose={closeHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Grubu Sil
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          <p className="font-semibold text-center">
+            {GroupName} grubunu silmek istediğinize emin misiniz?
+          </p>
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="flex items-center justify-center w-full">
+            <Button flat color="error" onClick={updateGroup}>
+              <TbTrash className="mr-2" size={20} />
+              Eminim
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
+
       <div className="flex items-center justify-between mb-3">
         <Text h4>{GroupName}</Text>
-        <div className="flex items-center">
-          <p className="mr-2">Grup Açıklaması:</p>
+        <div className="grid grid-cols-3 items-center gap-1">
           <Tooltip content={GroupDescription} color="secondary">
-            <TbInfoCircle className="hover:text-[#7408a6] go" size={22} />
+            <TbInfoCircle
+              className={`hover:text-[#7408a6] hover:scale-125 transition-all ${s['scale-onhover']}`}
+              size={21}
+            />
+          </Tooltip>
+          <Tooltip content="Düzenle" color="success">
+            <FiEdit2
+              className={`hover:text-green-500 hover:scale-125 transition-all ${s['scale-onhover']}`}
+              size={19}
+              onClick={() => {
+                setGName(GroupName)
+                setGDesc(GroupDescription)
+                setUVisible(true)
+              }}
+            />
+          </Tooltip>
+          <Tooltip content="Kaldır" color="error">
+            <TbTrash
+              className={`hover:text-red-500 hover:scale-125 transition-all ${s['scale-onhover']}`}
+              size={20}
+              onClick={() => {
+                setDVisible(true)
+              }}
+            />
           </Tooltip>
         </div>
       </div>
@@ -322,7 +606,7 @@ function Droppable({ id, items }) {
   const { groups } = useContext(PageContext)
 
   const gradient =
-    id !== 'users' ? 'container-gradient-customer' : 'container-gradient-yellow'
+    id !== 'users' ? 'container-gradient-customer' : 'container-gradient-admin'
 
   let styles = 'p-3 rounded-xl'
 
@@ -332,8 +616,13 @@ function Droppable({ id, items }) {
 
   styles += ' ' + gradient
 
+  const warnText =
+    id === 'users'
+      ? 'Atanacak kullanıcı bulunamadı.'
+      : 'Bu gruba atanmış herhangi bir kullanıcı bulunmamaktadır.'
+
   const { GroupId } =
-    groups.find((group) => id === `droppable-${group.GroupId}`) ?? {}
+    groups.find((group) => id === `${DROPPABLE_PREFIX}-${group.GroupId}`) ?? {}
 
   return (
     <SortableContext
@@ -349,11 +638,9 @@ function Droppable({ id, items }) {
             ))}
           </>
         ) : (
-          <>
-            <div className="text-center border-2 border-dashed border-white rounded-xl p-4 font-semibold text-white">
-              Bu gruba atanmış herhangi bir kullanıcı bulunmamaktadır.
-            </div>
-          </>
+          <div className="text-center border-2 border-dashed border-white rounded-xl p-4 font-semibold text-white text-sm">
+            {warnText}
+          </div>
         )}
       </div>
     </SortableContext>
@@ -364,15 +651,21 @@ function RemoveUserButton({ id, groupId }) {
   const { tempIds, items } = useContext(PageContext)
 
   const [_, __] = tempIds
-  const [$, $$] = items
+  const [, $$] = items
 
   const handleClick = async () => {
     // make an async call
     const { value: userId } = _.find((o) => o.id === id)
-    console.log(`Removed user #${userId} from group #${groupId}`)
+
+    const payload = {
+      uid: userId,
+      gid: groupId
+    }
+
+    await dotnetFetcher.put('/auth/revokeCustomerUserPermission', payload)
 
     // and finally..
-    $$(`droppable-${groupId}`, 'remove', [id])
+    $$(`${DROPPABLE_PREFIX}-${groupId}`, 'remove', [id])
     __(id)
   }
 
@@ -381,7 +674,7 @@ function RemoveUserButton({ id, groupId }) {
       <button
         type="button"
         onClick={handleClick}
-        className="bg-white transition-colors hover:border-slate-400 duration-200  inline-flex items-center justify-center min-w-[32px] w-[32px] h-[32px] rounded-full"
+        className="bg-red-100 transition-colors hover:border-slate-400 duration-200  inline-flex items-center justify-center min-w-[32px] w-[32px] h-[32px] rounded-full"
       >
         <TbX color="red" />
       </button>
@@ -430,10 +723,7 @@ function Item({ id }) {
   const { Name } = users.find((u) => u.UserId === userID)
 
   return (
-    <div
-      title={id}
-      className="draggable-grid-item bg-white dark:bg-white/10 rounded-3xl select-none w-full shadow-inner font-semibold flex items-center justify-between my-4 py-3 px-5"
-    >
+    <div className="cursor-pointer bg-white dark:bg-white/10 rounded-3xl select-none w-full shadow-xl outline-0 hover:bg-slate-100 dark:hover:bg-white/20 transition-shadow font-semibold flex items-center justify-between my-4 py-3 px-5">
       {limitString(Name, 20)}
     </div>
   )

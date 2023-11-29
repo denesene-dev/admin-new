@@ -2,7 +2,10 @@ import React, { useContext } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { UsersContext } from '@/pages/dnsn/rol-tanimlari'
-import { Badge } from '@nextui-org/react'
+import { Badge, Tooltip } from '@nextui-org/react'
+import { TbX } from 'react-icons/tb'
+import { dotnetFetcher } from '@/utils'
+import { toast } from 'react-toastify'
 
 export function Item(props) {
   const { id } = props
@@ -33,14 +36,62 @@ export default function SortableItem(props) {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: props.id })
 
+  const { state: ctxState, partial } = useContext(UsersContext)
+
+  const [state, setState] = ctxState
+  const [adminUsers] = partial
+
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition
+    transition,
+    flex: 1
+  }
+
+  const isAssigned = !state.root.includes(props.id)
+
+  async function handleClick() {
+    try {
+      const isAdminUser = adminUsers.some((u) => u.UserId === props.id)
+      const reqEndpoint = `Update${isAdminUser ? 'Admin' : 'Customer'}UserRole`
+
+      await dotnetFetcher.put('/auth/' + reqEndpoint, {
+        uid: props.id,
+        roleId: 0
+      })
+
+      const move = Object.entries(state).reduce((acc, [key, val]) => {
+        if (key === 'root') {
+          acc['root'] = [...val, props.id]
+        } else {
+          acc[key] = val.filter((id) => id !== props.id)
+        }
+        return acc
+      }, {})
+
+      setState(move)
+    } catch (err) {
+      console.error(err)
+      toast.error('Başarısız!')
+    }
   }
 
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
-      <Item id={props.id} />
+    <div className="flex items-center justify-between px-1 gap-3">
+      <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
+        <Item id={props.id} />
+      </div>
+
+      {isAssigned && (
+        <Tooltip content="Gruptan Çıkar" color="error">
+          <button
+            type="button"
+            onClick={handleClick}
+            className="bg-red-100 transition-colors hover:border-slate-400 duration-200  inline-flex items-center justify-center min-w-[32px] w-[32px] h-[32px] rounded-full"
+          >
+            <TbX color="red" />
+          </button>
+        </Tooltip>
+      )}
     </div>
   )
 }

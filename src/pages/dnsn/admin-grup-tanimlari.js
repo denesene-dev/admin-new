@@ -7,14 +7,16 @@ import {
   useContext,
   useState
 } from 'react'
+import s from '@/styles/table.module.css'
 
 // * Components
 import LayoutContainer from '@/components/layout/content'
-import { Button, Text, Tooltip } from '@nextui-org/react'
+import { Button, Text, Tooltip, Modal, Input } from '@nextui-org/react'
 
 // * Icons
 import { AiOutlineUsergroupAdd } from 'react-icons/ai'
-import { TbInfoCircle, TbX } from 'react-icons/tb'
+import { FiSave, FiEdit2 } from 'react-icons/fi'
+import { TbInfoCircle, TbX, TbTrash } from 'react-icons/tb'
 
 // * Dnd-Kit
 import {
@@ -37,6 +39,7 @@ import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import Head from 'next/head'
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry'
 import { nanoid } from 'nanoid'
+import { toast } from 'react-toastify'
 
 const PageContext = createContext(null)
 
@@ -46,6 +49,29 @@ export default function AdminGroups({ result, ctxVal }) {
   const [items, setItems] = useState(result ?? {})
   const [activeId, setActiveId] = useState()
   const [tempIds, setTempIds] = useState(ctxVal?.uniqueIDs)
+  const [visible, setVisible] = useState(false)
+  const [uVisible, setUVisible] = useState(false)
+  const closeHandler = () => {
+    setVisible(false)
+    setUVisible(false)
+  }
+  const [gName, setGName] = useState('')
+  const [gDesc, setGDesc] = useState('')
+
+  const gPayload = {
+    GroupName: gName,
+    GroupDescription: gDesc
+  }
+
+  const addGroup = async () => {
+    try {
+      await dotnetFetcher.post(`/AddGroup`, gPayload)
+      toast.success('Grup başarıyla eklendi!')
+      window.location.reload()
+    } catch (err) {
+      toast.error('Grup oluşturulamadı!')
+    }
+  }
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -97,7 +123,7 @@ export default function AdminGroups({ result, ctxVal }) {
     <LayoutContainer
       title="Admin Grupları"
       endContent={
-        <Button flat color="secondary">
+        <Button flat color="secondary" onClick={() => setVisible(true)}>
           <AiOutlineUsergroupAdd className="mr-2" size={22} />
           Grup Oluştur
         </Button>
@@ -106,6 +132,55 @@ export default function AdminGroups({ result, ctxVal }) {
       <Head>
         <title>Admin Grupları | DNSN Admin</title>
       </Head>
+
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={visible}
+        onClose={closeHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Grup Ekle
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Grup Adı"
+            placeholder="Grup Adı"
+            value={gName}
+            onChange={(e) => setGName(e.target.value)}
+          />
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Grup Açıklaması"
+            placeholder="Grup Açıklaması"
+            value={gDesc}
+            onChange={(e) => setGDesc(e.target.value)}
+          />
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="flex items-center justify-center w-full">
+            <Button flat color="secondary" onClick={addGroup}>
+              <FiSave className="mr-2" />
+              KAYDET
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
 
       <PageContext.Provider value={contextValues}>
         <DndContext
@@ -378,21 +453,143 @@ export async function getServerSideProps() {
 
 const GroupContainer = ({ id, items }) => {
   const { groups } = useContext(PageContext)
+  const [uVisible, setUVisible] = useState(false)
+  const [dVisible, setDVisible] = useState(false)
+  const closeHandler = () => {
+    setUVisible(false)
+    setDVisible(false)
+  }
+  const [gName, setGName] = useState('')
+  const [gDesc, setGDesc] = useState('')
 
-  const { GroupName, GroupDescription } = groups.find(
+  const ugPayload = {
+    GroupName: gName,
+    GroupDescription: gDesc
+  }
+
+  const { GroupId, GroupName, GroupDescription } = groups.find(
     (group) => id === `${DROPPABLE_PREFIX}-${group.GroupId}`
   )
 
+  const updateGroup = async () => {
+    try {
+      await dotnetFetcher.put(`/UpdateGroup/${GroupId}`, ugPayload)
+      toast.success('Grup başarıyla güncellendi!')
+      window.location.reload()
+    } catch (err) {
+      toast.error('Grup güncellenemedi!')
+    }
+  }
+
   return (
     <Fragment>
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={uVisible}
+        onClose={closeHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Grubu Düzenle
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Grup Adı"
+            placeholder="Grup Adı"
+            value={gName}
+            onChange={(e) => setGName(e.target.value)}
+          />
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Grup Açıklaması"
+            placeholder="Grup Açıklaması"
+            value={gDesc}
+            onChange={(e) => setGDesc(e.target.value)}
+          />
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="flex items-center justify-center w-full">
+            <Button flat color="secondary" onClick={updateGroup}>
+              <FiEdit2 className="mr-2" />
+              DÜZENLE
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
+
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={dVisible}
+        onClose={closeHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Grubu Sil
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          <p className="font-semibold text-center">
+            {GroupName} grubunu silmek istediğinize emin misiniz?
+          </p>
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="flex items-center justify-center w-full">
+            <Button flat color="error" onClick={updateGroup}>
+              <TbTrash className="mr-2" size={20} />
+              Eminim
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
+
       <div className="flex items-center justify-between mb-3">
         <Text h4>{GroupName}</Text>
-        <div className="flex items-center">
-          <Text p className="mr-2 whitespace-nowrap" size="$sm">
-            Grup Açıklaması:
-          </Text>
+        <div className="grid grid-cols-3 items-center gap-1">
           <Tooltip content={GroupDescription} color="secondary">
-            <TbInfoCircle className="hover:text-[#7408a6] go" size={22} />
+            <TbInfoCircle
+              className={`hover:text-[#7408a6] hover:scale-125 transition-all ${s['scale-onhover']}`}
+              size={21}
+            />
+          </Tooltip>
+          <Tooltip content="Düzenle" color="success">
+            <FiEdit2
+              className={`hover:text-green-500 hover:scale-125 transition-all ${s['scale-onhover']}`}
+              size={19}
+              onClick={() => {
+                setGName(GroupName)
+                setGDesc(GroupDescription)
+                setUVisible(true)
+              }}
+            />
+          </Tooltip>
+          <Tooltip content="Kaldır" color="error">
+            <TbTrash
+              className={`hover:text-red-500 hover:scale-125 transition-all ${s['scale-onhover']}`}
+              size={20}
+              onClick={() => {
+                setDVisible(true)
+              }}
+            />
           </Tooltip>
         </div>
       </div>

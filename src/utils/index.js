@@ -53,7 +53,6 @@ export const $fetch = async (
     return data
   } catch (error) {
     toast.error(ERROR_MESSAGES[errorCode])
-    console.error(`An error occurred while fetching: ${error.message}`)
   }
 }
 

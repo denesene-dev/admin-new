@@ -1,4 +1,5 @@
 import React, { createContext, useState } from 'react'
+
 import {
   DndContext,
   DragOverlay,
@@ -8,6 +9,7 @@ import {
   useSensor,
   useSensors
 } from '@dnd-kit/core'
+
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import LayoutContainer from '@/components/layout/content'
 
@@ -23,6 +25,8 @@ import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry'
 import { toast } from 'react-toastify'
 
 export const UsersContext = createContext(null)
+
+const DROPPABLE_PREFIX = 'droppable'
 
 export default function RoleDefs({ data, result }) {
   const [items, setItems] = useState({
@@ -126,7 +130,8 @@ export default function RoleDefs({ data, result }) {
       <UsersContext.Provider
         value={{
           all: [...internalUsers, ...externalUsers],
-          partial: [internalUsers, externalUsers]
+          partial: [internalUsers, externalUsers],
+          state: [items, setItems]
         }}
       >
         <div className="flex flex-col gap-10">
@@ -268,6 +273,33 @@ export default function RoleDefs({ data, result }) {
       return
     }
 
+    /**
+     * This func returns a group id of the container by
+     *
+     * @param {string} full
+     * @returns {string} gid
+     */
+    const getGid = (full) => {
+      if (typeof full !== 'string')
+        console.error('Please make sure that the `full` param is a string')
+      return Number(full.slice(DROPPABLE_PREFIX.length))
+    }
+
+    const payload = {
+      uid: activeId,
+      roleId: getGid(overContainer)
+    }
+
+    const isAdminUser = data.internalUsers.some((o) => o.UserId === activeId)
+
+    dotnetFetcher
+      .put(`/auth/Update${isAdminUser ? 'Admin' : 'Customer'}UserRole`, payload)
+      .then(({ status }) => {
+        if (status !== 200) {
+          toast.error('Kullanıcı rolü güncellenemedi.')
+        }
+      })
+
     setItems((prev) => {
       const activeItems = prev[activeContainer]
       const overItems = prev[overContainer]
@@ -360,7 +392,7 @@ export async function getServerSideProps() {
 
     const result = {}
     allRoleIds.forEach((roleId) => {
-      result[`droppable${roleId}`] = groupedUsers[roleId] || []
+      result[`${DROPPABLE_PREFIX}${roleId}`] = groupedUsers[roleId] || []
     })
     result['root'] = nullRoleIdUsers
 
