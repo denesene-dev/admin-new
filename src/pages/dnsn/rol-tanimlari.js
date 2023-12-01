@@ -10,6 +10,7 @@ import {
   useSensors
 } from '@dnd-kit/core'
 
+import s from '@/styles/table.module.css'
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import LayoutContainer from '@/components/layout/content'
 
@@ -17,10 +18,18 @@ import Head from 'next/head'
 import Container from '@/components/custom/dnd/Container'
 import { Item } from '@/components/custom/dnd/SortableItem'
 import { dotnetFetcher } from '@/utils'
-import { Text, Tooltip, Badge, Button, Modal, Input } from '@nextui-org/react'
-import { TbInfoCircle } from 'react-icons/tb'
+import {
+  Text,
+  Tooltip,
+  Badge,
+  Button,
+  Modal,
+  Input,
+  Textarea
+} from '@nextui-org/react'
+import { TbInfoCircle, TbTrash } from 'react-icons/tb'
 import { FaTheaterMasks } from 'react-icons/fa'
-import { FiSave } from 'react-icons/fi'
+import { FiSave, FiEdit2 } from 'react-icons/fi'
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry'
 import { toast } from 'react-toastify'
 
@@ -35,15 +44,29 @@ export default function RoleDefs({ data, result }) {
   })
   const [activeId, setActiveId] = useState()
   const [arVisible, setARVisible] = useState(false)
+  const [uVisible, setUVisible] = useState(false)
+
   const closeARHandler = () => {
     setARVisible(false)
+    setUVisible(false)
+    setURName('')
+    setURDesc('')
   }
+
   const [rName, setRName] = useState('')
+  const [urName, setURName] = useState('')
   const [rDesc, setRDesc] = useState('')
+  const [urDesc, setURDesc] = useState('')
+  const [roleId, setRoleId] = useState(null)
 
   const rPayload = {
     RoleName: rName,
     RoleDescription: rDesc
+  }
+
+  const urPayload = {
+    RoleName: urName,
+    RoleDescription: urDesc
   }
 
   const addRole = async () => {
@@ -53,6 +76,16 @@ export default function RoleDefs({ data, result }) {
       window.location.reload()
     } catch (err) {
       toast.error('Rol oluşturulamadı!')
+    }
+  }
+
+  const updateRole = async () => {
+    try {
+      await dotnetFetcher.put(`/UpdateRole/${roleId}`, urPayload)
+      toast.success('Rol başarıyla güncellendi!')
+      window.location.reload()
+    } catch (err) {
+      toast.error('Rol güncellenemedi!')
     }
   }
 
@@ -81,6 +114,55 @@ export default function RoleDefs({ data, result }) {
       <Modal
         closeButton
         aria-labelledby="modal-title"
+        open={uVisible}
+        onClose={closeARHandler}
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold"
+            id="modal-title"
+            size={18}
+          >
+            Rol Düzenle
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          <Input
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Rol Adı"
+            placeholder="Rol Adı"
+            value={urName}
+            onChange={(e) => setURName(e.target.value)}
+          />
+          <Textarea
+            clearable
+            bordered
+            rounded
+            fullWidth
+            color="secondary"
+            label="Rol Açıklaması"
+            placeholder="Rol Açıklaması"
+            value={urDesc}
+            onChange={(e) => setURDesc(e.target.value)}
+          />
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="flex items-center justify-center w-full">
+            <Button flat color="secondary" onClick={updateRole}>
+              <FiEdit2 className="mr-2" />
+              DÜZENLE
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
+
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
         open={arVisible}
         onClose={closeARHandler}
       >
@@ -105,7 +187,7 @@ export default function RoleDefs({ data, result }) {
             value={rName}
             onChange={(e) => setRName(e.target.value)}
           />
-          <Input
+          <Textarea
             clearable
             bordered
             rounded
@@ -188,7 +270,7 @@ export default function RoleDefs({ data, result }) {
                 <Masonry>
                   {Object.entries(items).map(([id, items]) => {
                     const roleId = Number(id[id.length - 1])
-                    const { RoleName, RoleDescription } =
+                    const { RoleId, RoleName, RoleDescription } =
                       roles.find(({ RoleId }) => RoleId === roleId) ?? {}
 
                     if (id === 'root') return
@@ -200,18 +282,33 @@ export default function RoleDefs({ data, result }) {
                             {RoleName}
                           </Text>
 
-                          <div className="inline-flex items-center gap-2">
-                            <Text className="whitespace-nowrap mr-2 text-sm">
-                              Rol bilgisi:
-                            </Text>
-
+                          <div className="grid grid-cols-3 items-center gap-1">
                             <Tooltip
-                              color="secondary"
                               content={RoleDescription}
+                              color="secondary"
                             >
                               <TbInfoCircle
-                                size={24}
-                                className=" hover:scale-105 hover:text-[#7408A6] transition-all"
+                                className={`hover:text-[#7408a6] hover:scale-125 transition-all ${s['scale-onhover']}`}
+                                size={21}
+                              />
+                            </Tooltip>
+                            <Tooltip content="Düzenle" color="success">
+                              <FiEdit2
+                                className={`hover:text-green-500 hover:scale-125 transition-all ${s['scale-onhover']}`}
+                                size={19}
+                                onClick={() => {
+                                  setRoleId(RoleId)
+                                  setURName(RoleName)
+                                  setURDesc(RoleDescription)
+                                  setUVisible(true)
+                                }}
+                              />
+                            </Tooltip>
+                            <Tooltip content="Kaldır" color="error">
+                              <TbTrash
+                                className={`hover:text-red-500 hover:scale-125 transition-all ${s['scale-onhover']}`}
+                                size={20}
+                                onClick={() => {}}
                               />
                             </Tooltip>
                           </div>

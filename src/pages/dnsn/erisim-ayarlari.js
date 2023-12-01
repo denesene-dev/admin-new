@@ -57,11 +57,17 @@ export default function Permissions({
 
   const selectAll = () => {
     const roleIDs = roles.map((role) => role.RoleId)
+    const adminIDs = adminGroups.map((admin) => admin.GroupId)
+    const customerIDs = customerGroups.map((customer) => customer.GroupId)
     setCheckboxState(roleIDs)
+    setAdminCheckboxState(adminIDs)
+    setCustomerCheckboxState(customerIDs)
   }
 
   const reset = () => {
     setCheckboxState([])
+    setAdminCheckboxState([])
+    setCustomerCheckboxState([])
   }
 
   const saveChanges = async () => {
@@ -143,13 +149,9 @@ export default function Permissions({
             </Checkbox.Group>
           </div>
 
-          <div className="flex items-center gap-2 py-2 mt-4">
-            <Button
-              color="secondary"
-              icon={<RiSendPlane2Line />}
-              onPress={saveChanges}
-            >
-              KAYDET
+          <div className="flex items-center gap-2 py-2 mt-4 w-full">
+            <Button color="secondary" className="w-full" onPress={saveChanges}>
+              <RiSendPlane2Line className="mr-2" /> KAYDET
             </Button>
             <div className="absolute top-0 grid grid-cols-2 right-2 gap-4 mt-3">
               <Button size="sm" color="success" ghost onPress={selectAll}>

@@ -11,7 +11,14 @@ import s from '@/styles/table.module.css'
 
 // * Components
 import LayoutContainer from '@/components/layout/content'
-import { Button, Text, Tooltip, Modal, Input } from '@nextui-org/react'
+import {
+  Button,
+  Text,
+  Tooltip,
+  Modal,
+  Input,
+  Textarea
+} from '@nextui-org/react'
 
 // * Icons
 import { AiOutlineUsergroupAdd } from 'react-icons/ai'
@@ -158,7 +165,7 @@ export default function AdminGroups({ result, ctxVal }) {
             value={gName}
             onChange={(e) => setGName(e.target.value)}
           />
-          <Input
+          <Textarea
             clearable
             bordered
             rounded
@@ -508,7 +515,7 @@ const GroupContainer = ({ id, items }) => {
             value={gName}
             onChange={(e) => setGName(e.target.value)}
           />
-          <Input
+          <Textarea
             clearable
             bordered
             rounded
