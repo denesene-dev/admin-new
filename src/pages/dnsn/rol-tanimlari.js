@@ -32,6 +32,7 @@ import { FaTheaterMasks } from 'react-icons/fa'
 import { FiSave, FiEdit2 } from 'react-icons/fi'
 import Masonry, { ResponsiveMasonry } from 'react-responsive-masonry'
 import { toast } from 'react-toastify'
+import { useRouter } from 'next/router'
 
 export const UsersContext = createContext(null)
 
@@ -45,6 +46,7 @@ export default function RoleDefs({ data, result }) {
   const [activeId, setActiveId] = useState()
   const [arVisible, setARVisible] = useState(false)
   const [uVisible, setUVisible] = useState(false)
+  const router = useRouter()
 
   const closeARHandler = () => {
     setARVisible(false)
@@ -308,7 +310,17 @@ export default function RoleDefs({ data, result }) {
                               <TbTrash
                                 className={`hover:text-red-500 hover:scale-125 transition-all ${s['scale-onhover']}`}
                                 size={20}
-                                onClick={() => {}}
+                                onClick={async () => {
+                                  try {
+                                    await dotnetFetcher.delete(
+                                      '/auth/role/' + roleId
+                                    )
+                                    toast.success('Başarıyla silindi!')
+                                    router.reload()
+                                  } catch (error) {
+                                    toast.error('Başarısız')
+                                  }
+                                }}
                               />
                             </Tooltip>
                           </div>
