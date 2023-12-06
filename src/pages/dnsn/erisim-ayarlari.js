@@ -30,6 +30,20 @@ export default function Permissions({
       if (val !== 0) {
         const findSelectedRole = pages.find((page) => page.link_id === val)
         setCheckboxState(JSON.parse(findSelectedRole.allowed_roles))
+        if (findSelectedRole.allowed_admin_groups !== null) {
+          setAdminCheckboxState(
+            JSON.parse(findSelectedRole.allowed_admin_groups)
+          )
+        } else {
+          setAdminCheckboxState([])
+        }
+        if (findSelectedRole.allowed_customer_groups !== null) {
+          setCustomerCheckboxState(
+            JSON.parse(findSelectedRole.allowed_customer_groups)
+          )
+        } else {
+          setCustomerCheckboxState([])
+        }
       }
     }
 
@@ -76,8 +90,23 @@ export default function Permissions({
         linkId: current.link_id,
         updatedRoles: checkboxState
       })
+      const { status: status2 } = await dotnetFetcher.put(
+        '/auth/updatePageAdminGroups',
+        {
+          linkId: current.link_id,
+          updatedAdminGroups: adminCheckboxState
+        }
+      )
+      const { status: status3 } = await dotnetFetcher.put(
+        '/auth/updatePageCustomerGroups',
+        {
+          linkId: current.link_id,
+          updatedCustomerGroups: customerCheckboxState
+        }
+      )
 
-      if (status !== 200) throw new Error('')
+      if (status !== 200 || status2 !== 200 || status3 !== 200)
+        throw new Error('')
 
       toast.success('Yetkilendirme başarıyla gerçekleşti')
     } catch (e) {
@@ -150,7 +179,12 @@ export default function Permissions({
           </div>
 
           <div className="flex items-center gap-2 py-2 mt-4 w-full">
-            <Button color="secondary" className="w-full" onPress={saveChanges}>
+            <Button
+              color="secondary"
+              flat
+              className="w-full"
+              onPress={saveChanges}
+            >
               <RiSendPlane2Line className="mr-2" /> KAYDET
             </Button>
             <div className="absolute top-0 grid grid-cols-2 right-2 gap-4 mt-3">
