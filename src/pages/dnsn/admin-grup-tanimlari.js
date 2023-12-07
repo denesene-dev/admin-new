@@ -486,6 +486,18 @@ const GroupContainer = ({ id, items }) => {
     }
   }
 
+  const deleteGroup = async () => {
+    try {
+      await dotnetFetcher.delete(`/auth/admin/group/${delGroupId}`)
+      toast.success('Admin Grubu başarıyla silindi!')
+      window.location.reload()
+    } catch (err) {
+      toast.error('Admin grubu silinemedi!')
+    }
+  }
+
+  const [delGroupId, setDelGroupId] = useState('')
+
   return (
     <Fragment>
       <Modal
@@ -559,7 +571,7 @@ const GroupContainer = ({ id, items }) => {
         </Modal.Body>
         <Modal.Footer>
           <div className="flex items-center justify-center w-full">
-            <Button flat color="error" onClick={updateGroup}>
+            <Button flat color="error" onClick={deleteGroup}>
               <TbTrash className="mr-2" size={20} />
               Eminim
             </Button>
@@ -592,6 +604,7 @@ const GroupContainer = ({ id, items }) => {
               className={`hover:text-red-500 hover:scale-125 transition-all ${s['scale-onhover']}`}
               size={20}
               onClick={() => {
+                setDelGroupId(GroupId)
                 setDVisible(true)
               }}
             />
