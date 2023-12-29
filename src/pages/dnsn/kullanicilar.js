@@ -20,7 +20,13 @@ import {
 import s from '@/styles/table.module.css'
 import { formatDate } from '@/pages/kutu/kutu-tanim'
 import { useState, useEffect } from 'react'
-import { TbUserPlus, TbUserMinus, TbUsers, TbTrash } from 'react-icons/tb'
+import {
+  TbUserPlus,
+  TbUserMinus,
+  TbUsers,
+  TbTrash,
+  TbInfoCircle
+} from 'react-icons/tb'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import {
@@ -36,6 +42,30 @@ import {
 import { FiEdit3, FiSave } from 'react-icons/fi'
 import { FaTheaterMasks } from 'react-icons/fa'
 import { MdOutlineTheaterComedy } from 'react-icons/md'
+import * as React from 'react'
+import { useTheme } from '@mui/material/styles'
+import OutlinedInput from '@mui/material/OutlinedInput'
+import Chip from '@mui/material/Chip'
+
+const ITEM_HEIGHT = 48
+const ITEM_PADDING_TOP = 8
+const MenuProps = {
+  PaperProps: {
+    style: {
+      maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
+      width: 250
+    }
+  }
+}
+
+function getStyles(name, personName, theme) {
+  return {
+    fontWeight:
+      personName.indexOf(name) === -1
+        ? theme.typography.fontWeightRegular
+        : theme.typography.fontWeightMedium
+  }
+}
 
 const DNSN = ({ data }) => {
   const t = 'DNSN Kullanıcı Paneli'
@@ -60,6 +90,7 @@ const DNSN = ({ data }) => {
   const [cGroups, setCGroups] = useState([])
   const [customers, setCustomers] = useState([])
   const [roles, setRoles] = useState([])
+  const [pages, setPages] = useState([])
   const [aUserName, setAUserName] = useState('')
   const [aName, setAName] = useState('')
   const [aPassword, setAPassword] = useState('')
@@ -88,6 +119,7 @@ const DNSN = ({ data }) => {
   const [UCUserID, setUCUserID] = useState('')
   const [rName, setRName] = useState('')
   const [rDesc, setRDesc] = useState('')
+  const [selected, setSelected] = useState(true)
 
   const handler = () => setVisible(true)
   const cHandler = () => setCVisible(true)
@@ -225,12 +257,18 @@ const DNSN = ({ data }) => {
     setRoles(data)
   }
 
+  const getPages = async () => {
+    const { data } = await dotnetFetcher.get(`/auth/allPages`)
+    setPages(data)
+  }
+
   useEffect(() => {
     getCustomerUsers()
     getCustomerGroups()
     getCustomers()
     getGroups()
     getRoles()
+    getPages()
   }, [])
 
   const addAdminUser = async () => {
@@ -341,6 +379,19 @@ const DNSN = ({ data }) => {
           </Box>
         )}
       </div>
+    )
+  }
+
+  const theme = useTheme()
+  const [personName, setPersonName] = React.useState([])
+
+  const selectChange = (event) => {
+    const {
+      target: { value }
+    } = event
+    setPersonName(
+      // On autofill we get a stringified value.
+      typeof value === 'string' ? value.split(',') : value
     )
   }
 
@@ -482,6 +533,7 @@ const DNSN = ({ data }) => {
       </Modal>
 
       <Modal
+        width="1700px"
         closeButton
         aria-labelledby="modal-title"
         open={visible}
@@ -497,77 +549,163 @@ const DNSN = ({ data }) => {
           </Text>
         </Modal.Header>
         <Modal.Body>
-          <div className="grid grid-cols-2 gap-5">
-            <Input
-              clearable
-              bordered
-              rounded
-              fullWidth
-              color="secondary"
-              label="Kullanıcı Adı"
-              placeholder="Kullanıcı Adı"
-              value={aUserName}
-              onChange={(e) => setAUserName(e.target.value)}
-            />
-            <Input
-              clearable
-              bordered
-              rounded
-              fullWidth
-              color="secondary"
-              label="Şifre"
-              type="password"
-              placeholder="Şifre"
-              value={aPassword}
-              onChange={(e) => setAPassword(e.target.value)}
-            />
-          </div>
-          <Input
-            clearable
-            bordered
-            rounded
-            fullWidth
-            color="secondary"
-            label="Adı Soyadı"
-            placeholder="Adı Soyadı"
-            value={aName}
-            onChange={(e) => setAName(e.target.value)}
-          />
-          <Input
-            clearable
-            bordered
-            rounded
-            fullWidth
-            color="secondary"
-            label="E-Posta Adresi"
-            placeholder="örn@adres.com"
-            value={aMail}
-            onChange={(e) => setAMail(e.target.value)}
-          />
-          <Input
-            clearable
-            bordered
-            rounded
-            fullWidth
-            color="secondary"
-            label="Telefon Numarası"
-            placeholder="Telefon Numarası"
-            value={aPhoneNumber}
-            onChange={(e) => setAPhoneNumber(e.target.value)}
-          />
-          <Text color="secondary">Gruplar</Text>
-          <div className="grid grid-cols-3">
-            {groups.map((g) => (
-              <Checkbox
-                key={g.GroupId}
-                isRounded
-                value={g.GroupId}
+          <div className="grid grid-cols-2">
+            <div className="px-12 p-8 border-[#7408a660] border-solid rounded-3xl shadow-md border-[2px] gap-8">
+              <div className="grid grid-cols-2 gap-5 mb-3">
+                <Input
+                  clearable
+                  bordered
+                  rounded
+                  fullWidth
+                  color="secondary"
+                  label="Kullanıcı Adı"
+                  placeholder="Kullanıcı Adı"
+                  value={aUserName}
+                  onChange={(e) => setAUserName(e.target.value)}
+                />
+                <Input
+                  clearable
+                  bordered
+                  rounded
+                  fullWidth
+                  color="secondary"
+                  label="Şifre"
+                  type="password"
+                  placeholder="Şifre"
+                  value={aPassword}
+                  onChange={(e) => setAPassword(e.target.value)}
+                />
+              </div>
+              <Input
+                clearable
+                bordered
+                rounded
+                fullWidth
+                className="mb-3"
                 color="secondary"
-                size="sm"
-              >
-                {g.GroupName}
-              </Checkbox>
-            ))}
+                label="Adı Soyadı"
+                placeholder="Adı Soyadı"
+                value={aName}
+                onChange={(e) => setAName(e.target.value)}
+              />
+              <div className="grid grid-cols-2 gap-5 mb-2">
+                <Input
+                  clearable
+                  bordered
+                  rounded
+                  fullWidth
+                  className="mb-3"
+                  color="secondary"
+                  label="E-Posta Adresi"
+                  placeholder="örn@adres.com"
+                  value={aMail}
+                  onChange={(e) => setAMail(e.target.value)}
+                />
+                <Input
+                  clearable
+                  bordered
+                  rounded
+                  fullWidth
+                  className="mb-3"
+                  color="secondary"
+                  label="Telefon Numarası"
+                  placeholder="Telefon Numarası"
+                  value={aPhoneNumber}
+                  onChange={(e) => setAPhoneNumber(e.target.value)}
+                />
+              </div>
+              <Box>
+                <FormControl fullWidth>
+                  <InputLabel id="demo-simple-select-label" color="secondary">
+                    Roller
+                  </InputLabel>
+                  <Select
+                    labelId="demo-simple-select-label"
+                    id="demo-simple-select"
+                    label="Roller"
+                    onChange={handleChange}
+                    className="mb-2"
+                    color="secondary"
+                    disabled={selected}
+                  >
+                    {roles.map((role) => (
+                      <MenuItem key={role.RoleId} value={role.RoleName}>
+                        {role.RoleName}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Box>
+              <Text color="secondary">Gruplar</Text>
+              <div className="grid grid-cols-6">
+                {groups.map((g) => (
+                  <Checkbox
+                    isDisabled={selected}
+                    key={g.GroupId}
+                    isRounded
+                    value={g.GroupId}
+                    color="secondary"
+                    size="sm"
+                  >
+                    {g.GroupName}
+                  </Checkbox>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-col px-8">
+              <div className="flex items-center justify-between">
+                <p className="flex items-center justify-center text-gray-500">
+                  <TbInfoCircle className="mr-1" />
+                  Kullanıcının erişebileceği sayfaları özelleştirmek için
+                  etkinleştirin.
+                </p>
+                <Checkbox
+                  isSelected={selected}
+                  color="secondary"
+                  onChange={setSelected}
+                >
+                  <p className="text-md">Özelleştir</p>
+                </Checkbox>
+              </div>
+              <p className="text-[#7408a6] font-semibold mt-2">
+                Erişebileceği Sayfalar
+              </p>
+              <FormControl className="w-full" sx={{ m: 1, width: 300 }}>
+                <InputLabel color="secondary" id="demo-multiple-chip-label">
+                  Sayfalar
+                </InputLabel>
+                <Select
+                  disabled={!selected}
+                  color="secondary"
+                  labelId="demo-multiple-chip-label"
+                  id="demo-multiple-chip"
+                  multiple
+                  value={personName}
+                  onChange={selectChange}
+                  input={
+                    <OutlinedInput id="select-multiple-chip" label="Sayfalar" />
+                  }
+                  renderValue={(selectedPages) => (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                      {selectedPages.map((value) => (
+                        <Chip
+                          color={selected ? 'secondary' : 'default'}
+                          key={value}
+                          label={value}
+                        />
+                      ))}
+                    </Box>
+                  )}
+                  MenuProps={MenuProps}
+                >
+                  {pages.map((page) => (
+                    <MenuItem key={page.link_id} value={page.text_content}>
+                      {page.text_content}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </div>
           </div>
         </Modal.Body>
         <Modal.Footer>
@@ -585,6 +723,7 @@ const DNSN = ({ data }) => {
         aria-labelledby="modal-title"
         open={uVisible}
         onClose={closeHandler}
+        width="1700px"
       >
         <Modal.Header>
           <Text
@@ -596,77 +735,162 @@ const DNSN = ({ data }) => {
           </Text>
         </Modal.Header>
         <Modal.Body>
-          <div className="grid grid-cols-2 gap-5">
-            <Input
-              clearable
-              bordered
-              rounded
-              fullWidth
-              color="secondary"
-              label="Kullanıcı Adı"
-              placeholder="Kullanıcı Adı"
-              value={uaUserName}
-              onChange={(e) => setUAUserName(e.target.value)}
-            />
-            <Input
-              clearable
-              bordered
-              rounded
-              fullWidth
-              color="secondary"
-              label="Şifre"
-              type="password"
-              placeholder="Şifre"
-              value={uaPassword}
-              onChange={(e) => setUAPassword(e.target.value)}
-            />
-          </div>
-          <Input
-            clearable
-            bordered
-            rounded
-            fullWidth
-            color="secondary"
-            label="Adı Soyadı"
-            placeholder="Adı Soyadı"
-            value={uaName}
-            onChange={(e) => setUAName(e.target.value)}
-          />
-          <Input
-            clearable
-            bordered
-            rounded
-            fullWidth
-            color="secondary"
-            label="E-Posta Adresi"
-            placeholder="örn@adres.com"
-            value={uaMail}
-            onChange={(e) => setUAMail(e.target.value)}
-          />
-          <Input
-            clearable
-            bordered
-            rounded
-            fullWidth
-            color="secondary"
-            label="Telefon Numarası"
-            placeholder="Telefon Numarası"
-            value={uaPhoneNumber}
-            onChange={(e) => setUAPhoneNumber(e.target.value)}
-          />
-          <Text color="secondary">Gruplar</Text>
-          <div className="grid grid-cols-3">
-            {groups.map((g) => (
-              <Checkbox
-                key={g.GroupId}
-                isRounded
-                value={g.GroupId}
+          <div className="grid grid-cols-2">
+            <div className="px-12 p-8 border-[#7408a660] border-solid rounded-3xl shadow-md border-[2px] gap-8">
+              <div className="grid grid-cols-2 gap-5 mb-3">
+                <Input
+                  clearable
+                  bordered
+                  rounded
+                  fullWidth
+                  color="secondary"
+                  label="Kullanıcı Adı"
+                  placeholder="Kullanıcı Adı"
+                  value={uaUserName}
+                  onChange={(e) => setUAUserName(e.target.value)}
+                />
+                <Input
+                  clearable
+                  bordered
+                  rounded
+                  fullWidth
+                  color="secondary"
+                  label="Şifre"
+                  type="password"
+                  placeholder="Şifre"
+                  value={uaPassword}
+                  onChange={(e) => setUAPassword(e.target.value)}
+                />
+              </div>
+              <Input
+                clearable
+                bordered
+                rounded
+                fullWidth
+                className="mb-3"
                 color="secondary"
-                size="sm"
-              >
-                {g.GroupName}
-              </Checkbox>
-            ))}
+                label="Adı Soyadı"
+                placeholder="Adı Soyadı"
+                value={uaName}
+                onChange={(e) => setUAName(e.target.value)}
+              />
+              <div className="grid grid-cols-2 gap-5 mb-3">
+                <Input
+                  clearable
+                  bordered
+                  rounded
+                  fullWidth
+                  color="secondary"
+                  label="E-Posta Adresi"
+                  placeholder="örn@adres.com"
+                  value={uaMail}
+                  onChange={(e) => setUAMail(e.target.value)}
+                />
+                <Input
+                  clearable
+                  bordered
+                  rounded
+                  fullWidth
+                  color="secondary"
+                  label="Telefon Numarası"
+                  placeholder="Telefon Numarası"
+                  value={uaPhoneNumber}
+                  onChange={(e) => setUAPhoneNumber(e.target.value)}
+                />
+              </div>
+
+              <Box>
+                <FormControl fullWidth>
+                  <InputLabel id="demo-simple-select-label" color="secondary">
+                    Roller
+                  </InputLabel>
+                  <Select
+                    labelId="demo-simple-select-label"
+                    id="demo-simple-select"
+                    label="Roller"
+                    onChange={handleChange}
+                    className="mb-2"
+                    color="secondary"
+                    disabled={selected}
+                  >
+                    {roles.map((role) => (
+                      <MenuItem key={role.RoleId} value={role.RoleName}>
+                        {role.RoleName}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Box>
+              <Text color="secondary">Gruplar</Text>
+              <div className="grid grid-cols-6">
+                {groups.map((g) => (
+                  <Checkbox
+                    isDisabled={selected}
+                    key={g.GroupId}
+                    isRounded
+                    value={g.GroupId}
+                    color="secondary"
+                    size="sm"
+                  >
+                    {g.GroupName}
+                  </Checkbox>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-col px-8">
+              <div className="flex items-center justify-between">
+                <p className="flex items-center justify-center text-gray-500">
+                  <TbInfoCircle className="mr-1" />
+                  Kullanıcının erişebileceği sayfaları özelleştirmek için
+                  etkinleştirin.
+                </p>
+                <Checkbox
+                  isSelected={selected}
+                  color="secondary"
+                  onChange={setSelected}
+                >
+                  <p className="text-md">Özelleştir</p>
+                </Checkbox>
+              </div>
+              <p className="text-[#7408a6] font-semibold mt-2">
+                Erişebileceği Sayfalar
+              </p>
+              <FormControl className="w-full" sx={{ m: 1, width: 300 }}>
+                <InputLabel color="secondary" id="demo-multiple-chip-label">
+                  Sayfalar
+                </InputLabel>
+                <Select
+                  disabled={!selected}
+                  color="secondary"
+                  labelId="demo-multiple-chip-label"
+                  id="demo-multiple-chip"
+                  multiple
+                  value={personName}
+                  onChange={selectChange}
+                  input={
+                    <OutlinedInput id="select-multiple-chip" label="Sayfalar" />
+                  }
+                  renderValue={(selectedPages) => (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                      {selectedPages.map((value) => (
+                        <Chip
+                          color={selected ? 'secondary' : 'default'}
+                          key={value}
+                          label={value}
+                        />
+                      ))}
+                    </Box>
+                  )}
+                  MenuProps={MenuProps}
+                >
+                  {pages.map((page) => (
+                    <MenuItem key={page.link_id} value={page.text_content}>
+                      {page.text_content}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </div>
           </div>
         </Modal.Body>
         <Modal.Footer>
@@ -783,20 +1007,6 @@ const DNSN = ({ data }) => {
             value={cPhoneNumber}
             onChange={(e) => setCPhoneNumber(e.target.value)}
           />
-          <Text color="secondary">Gruplar</Text>
-          <div className="grid grid-cols-3">
-            {cGroups.map((g) => (
-              <Checkbox
-                key={g.GroupId}
-                isRounded
-                value={g.GroupId}
-                color="secondary"
-                size="sm"
-              >
-                {g.GroupName}
-              </Checkbox>
-            ))}
-          </div>
         </Modal.Body>
         <Modal.Footer>
           <div className="flex items-center justify-center w-full">
@@ -905,20 +1115,6 @@ const DNSN = ({ data }) => {
             value={ucPhoneNumber}
             onChange={(e) => setUCPhoneNumber(e.target.value)}
           />
-          <Text color="secondary">Gruplar</Text>
-          <div className="grid grid-cols-3">
-            {cGroups.map((g) => (
-              <Checkbox
-                key={g.GroupId}
-                isRounded
-                value={g.GroupId}
-                color="secondary"
-                size="sm"
-              >
-                {g.GroupName}
-              </Checkbox>
-            ))}
-          </div>
         </Modal.Body>
         <Modal.Footer>
           <div className="flex items-center justify-center w-full">
