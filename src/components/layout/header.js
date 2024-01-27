@@ -41,12 +41,11 @@ const Header = () => {
         onClose={() => setShowModal(false)}
         blur
       >
-        <Modal.Header>
-          <Text b size={18}>
+        <Modal.Header></Modal.Header>
+        <Modal.Body>
+          <Text className="text-center" b size={18}>
             Oturum sonlandırılsın mı?
           </Text>
-        </Modal.Header>
-        <Modal.Body>
           <Grid.Container gap={2} justify="center">
             <Grid xs={6}>
               <Button

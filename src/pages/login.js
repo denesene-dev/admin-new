@@ -191,9 +191,7 @@ export default function LoginPage() {
             </label>
             <Button
               type="submit"
-              color="secondary"
-              variant="contained"
-              style={{ borderRadius: '10px' }}
+              className="hover:bg-white bg-[#7408a6] hover:text-[#7408a6] font-semibold text-white py-2 px-4 border-2 border-solid rounded-xl border-[#7408a6] disabled:border-transparent disabled:text-[#7408a620] disabled:bg-[#7408a610]"
               disabled={!username || !password}
             >
               GİRİŞ YAP

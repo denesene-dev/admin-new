@@ -114,6 +114,7 @@ const TextEditor = () => {
       <Head>
         <title>Text Editor - Admin</title>
       </Head>
+
       <ContentLayout
         title="Text Editor"
         endContent={

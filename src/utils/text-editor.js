@@ -23,10 +23,10 @@ export const getLabel = (id) => {
 
   switch (id) {
     case 1:
-      res = 'DNSN Nedir?'
+      res = 'Hakkımızda'
       break
     case 2:
-      res = 'Nasıl Çalışır?'
+      res = 'DNSN Nedir?'
       break
     case 3:
       res = 'DNSN Künye'
