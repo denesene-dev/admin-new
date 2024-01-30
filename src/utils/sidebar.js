@@ -177,7 +177,7 @@ export const sidebarItems = [
         ]
       },
       {
-        name: 'DNSN Nedir? Yönetimi',
+        name: 'DNSN Kurumsal Yönetimi',
         to: '/text-editor'
       },
       {

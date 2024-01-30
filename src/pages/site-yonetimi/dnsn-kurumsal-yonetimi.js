@@ -3,8 +3,14 @@ import Head from 'next/head'
 import ContentLayout from '@/components/layout/content'
 
 // Utils
-import { $fetch, checkCookie, BASE_URL, apiUrl, findAuthToken } from '@/utils'
-import { SkeletonView, editorSettings, getLabel } from '@/utils/text-editor'
+import {
+  checkCookie,
+  BASE_URL,
+  apiUrl,
+  findAuthToken,
+  dotnetFetcher
+} from '@/utils'
+import { SkeletonView, editorSettings } from '@/utils/text-editor'
 
 import axios from 'axios'
 import { toast } from 'react-toastify'
@@ -29,35 +35,40 @@ const TextEditor = () => {
   const [content, setContent] = React.useState('')
   const [trigger, setTrigger] = React.useState(false)
 
-  // EDITOR SETTINGS
   const editor = React.useRef(null)
   const contentCSS = [`${BASE_URL}/editor.css`]
 
   if (isDark) {
     contentCSS.push('dark')
   }
-  // EDITOR SETTINGS END
 
   React.useEffect(() => {
-    $fetch('GetWhatIsDnsnsAdminTexts').then((res) => {
+    /*$fetch('GetWhatIsDnsnsAdminTexts').then((res) => {
       setAdminTexts(res)
-    })
+    })*/
+    dotnetFetcher.get('/dnsn-corporate').then((res) => setAdminTexts(res.data))
   }, [trigger])
 
   React.useEffect(() => {
-    const filterText = adminTexts.filter(
-      (i) => i.WhatIsDnsnsTextId === selectedId
-    )[0]
-    setContent(filterText?.Text ?? '')
+    const findSelectedTextObject = adminTexts.find(
+      (i) => i.textId === selectedId
+    )
+    if (findSelectedTextObject) {
+      setContent(findSelectedTextObject.htmlContent)
+    }
   }, [selectedId])
 
   const saveEditor = async () => {
     setLoading(true)
 
     const updateVal = editor.current.getContent()
+    const { __typeId } = adminTexts.find(
+      (textItem) => textItem.textId === selectedId
+    )
+
     const body = {
       Text: updateVal,
-      WhatIsDnsnTextTypeId: selectedId,
+      WhatIsDnsnTextTypeId: __typeId,
       WhatIsDnsnsTextId: ''
     }
 
@@ -99,9 +110,9 @@ const TextEditor = () => {
           onChange={handleChange}
         >
           <MenuItem value={0}>Seçin</MenuItem>
-          {adminTexts?.map(({ WhatIsDnsnsTextId: TextID }) => (
-            <MenuItem value={TextID} key={TextID}>
-              {getLabel(TextID)}
+          {adminTexts.map(({ textId, title }) => (
+            <MenuItem value={textId} key={textId}>
+              {title}
             </MenuItem>
           ))}
         </Select>
