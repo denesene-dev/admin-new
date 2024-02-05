@@ -16,6 +16,7 @@ import {
   ThemeProvider as MdThemeProvider,
   createTheme as mdCreateTheme
 } from '@mui/material/styles'
+import Script from 'next/script'
 
 App.getInitialProps = async (appContext) => {
   return { count: 1 }
@@ -47,6 +48,7 @@ export default function App({ Component, pageProps }) {
 
   const BaseAppLayout = ({ children }) => (
     <>
+      <Script src="//code.jivosite.com/widget/5iNDkT0Rpd" async />
       <ProgressBar color={isDark ? '#fff' : '#000'} />
       <ToastContainer position="top-right" />
       {children}
