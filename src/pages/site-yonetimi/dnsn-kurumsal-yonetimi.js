@@ -33,7 +33,13 @@ import {
   ListItemText
 } from '@mui/material'
 
-import { FaCheckCircle, FaRegCheckCircle, FaRegStar, FaStar } from 'react-icons/fa'
+import {
+  FaCheck,
+  FaCheckCircle,
+  FaRegCheckCircle,
+  FaRegStar,
+  FaStar
+} from 'react-icons/fa'
 
 const ToolHelperStorageName = 'donotshow-texteditor-toolhelper'
 
@@ -191,7 +197,7 @@ const TextEditor = () => {
                     onClick={() => handleCopyClick('mor_yildiz_1')}
                   >
                     <ListItemIcon>
-                      <FaRegStar color="#7408a6" size={24} />
+                      <FaStar color="#7408a6" size={24} />
                     </ListItemIcon>
                     <ListItemText primary="Mor İçi Dolu Yıldız" />
                   </ListItemButton>
@@ -200,7 +206,7 @@ const TextEditor = () => {
                     onClick={() => handleCopyClick('mor_yildiz_2')}
                   >
                     <ListItemIcon>
-                      <FaStar color="#7408a6" size={24} />
+                      <FaRegStar color="#7408a6" size={24} />
                     </ListItemIcon>
                     <ListItemText primary="Mor Çizgi Yıldızı" />
                   </ListItemButton>
@@ -235,7 +241,7 @@ const TextEditor = () => {
                   component="nav"
                 >
                   <ListItemButton
-                    onClick={() => handleCopyClick('mor_tik_1')}
+                    onClick={() => handleCopyClick('turuncu_tik_1')}
                   >
                     <ListItemIcon>
                       <FaCheckCircle color="#ff4800" size={24} />
@@ -252,22 +258,34 @@ const TextEditor = () => {
                     <ListItemText primary="Turuncu Tik İşareti 2" />
                   </ListItemButton>
 
-                  <ListItemButton
-                    onClick={() => handleCopyClick('mor_tik_1')}
-                  >
+                  <ListItemButton onClick={() => handleCopyClick('mor_tik_1')}>
                     <ListItemIcon>
                       <FaCheckCircle color="#7408a6" size={24} />
                     </ListItemIcon>
                     <ListItemText primary="Mor Tik İşareti 1" />
                   </ListItemButton>
 
-                  <ListItemButton
-                    onClick={() => handleCopyClick('mor_tik_2')}
-                  >
+                  <ListItemButton onClick={() => handleCopyClick('mor_tik_2')}>
                     <ListItemIcon>
                       <FaRegCheckCircle color="#7408a6" size={24} />
                     </ListItemIcon>
                     <ListItemText primary="Mor Tik İşareti 2" />
+                  </ListItemButton>
+
+                  <ListItemButton
+                    onClick={() => handleCopyClick('turuncu_tik')}
+                  >
+                    <ListItemIcon>
+                      <FaCheck color="#ff4800" size={24} />
+                    </ListItemIcon>
+                    <ListItemText primary="Turuncu Tik" />
+                  </ListItemButton>
+
+                  <ListItemButton onClick={() => handleCopyClick('mor_tik')}>
+                    <ListItemIcon>
+                      <FaCheck color="#7408a6" size={24} />
+                    </ListItemIcon>
+                    <ListItemText primary="Mor Tik" />
                   </ListItemButton>
                 </List>
               </Card.Body>
