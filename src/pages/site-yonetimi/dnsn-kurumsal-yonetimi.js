@@ -217,7 +217,7 @@ const TextEditor = () => {
                     <ListItemIcon>
                       <FaStar color="#ff4800" size={24} />
                     </ListItemIcon>
-                    <ListItemText primary="Turuncu Çigi Yıldızı" />
+                    <ListItemText primary="Turuncu Çizgi Yıldızı" />
                   </ListItemButton>
 
                   <ListItemButton
