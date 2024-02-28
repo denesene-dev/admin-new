@@ -21,9 +21,12 @@ import {
 import { useSidebarStore } from '@/store'
 import { RxHome } from 'react-icons/rx'
 import { nanoid } from 'nanoid'
-import axios from 'axios'
+import { Cookies } from 'react-cookie'
+import { useRouter } from 'next/router'
+import { isCancel } from 'axios'
 
 const Sidebar = () => {
+  const cookies = new Cookies()
   const [sidebarData, setSidebarData] = React.useState([])
   const [menuItems, setMenuItems] = React.useState([])
   const [open, setOpen] = React.useState(false)
@@ -34,8 +37,16 @@ const Sidebar = () => {
   })
   const [animateRef] = useAutoAnimate()
   const [isLoading, setIsLoading] = React.useState(true)
+  const router = useRouter()
 
   const { filter, toggle, reset } = useSidebarStore()
+
+  const removeAllCookies = React.useCallback(() => {
+    const allCookies = cookies.getAll()
+    Object.keys(allCookies).forEach((cookieName) => {
+      cookies.remove(cookieName)
+    })
+  }, [cookies])
 
   React.useEffect(() => {
     const controller = new AbortController()
@@ -125,7 +136,13 @@ const Sidebar = () => {
           setMenuItems(x)
         }
       })
-      .catch((err) => console.error(err))
+      .catch((err) => {
+        if (!isCancel(err)) {
+          localStorage.clear()
+          removeAllCookies()
+          router.push('/login')
+        }
+      })
       .finally(() => setIsLoading(false))
 
     return () => {

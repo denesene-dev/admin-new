@@ -1,6 +1,7 @@
 import * as React from 'react'
 import Head from 'next/head'
 import ContentLayout from '@/components/layout/content'
+import dynamic from 'next/dynamic'
 
 // Utils
 import {
@@ -10,13 +11,10 @@ import {
   findAuthToken,
   dotnetFetcher
 } from '@/utils'
-import { SkeletonView, editorSettings } from '@/utils/text-editor'
+import { SkeletonView } from '@/utils/text-editor'
 
-import axios from 'axios'
-import { toast } from 'react-toastify'
-import { Editor } from '@tinymce/tinymce-react'
 import useDarkMode from '@/hooks/useDarkMode'
-import { Button, Card, Text } from '@nextui-org/react'
+import { Button, Text } from '@nextui-org/react'
 
 // Mui
 import InputLabel from '@mui/material/InputLabel'
@@ -24,24 +22,12 @@ import MenuItem from '@mui/material/MenuItem'
 import FormControl from '@mui/material/FormControl'
 import Select from '@mui/material/Select'
 import ArrowIcon from '@/icons/ArrowIcon'
-import Link from 'next/link'
-import {
-  Grow,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText
-} from '@mui/material'
 
-import {
-  FaCheck,
-  FaCheckCircle,
-  FaRegCheckCircle,
-  FaRegStar,
-  FaStar
-} from 'react-icons/fa'
-
-const ToolHelperStorageName = 'donotshow-texteditor-toolhelper'
+// NEW EDITOR
+const QuillEditor = dynamic(() => import('react-quill'), { ssr: false })
+import 'react-quill/dist/quill.snow.css'
+import { toast } from 'react-toastify'
+import axios from 'axios'
 
 const TextEditor = () => {
   const isDark = useDarkMode()
@@ -52,9 +38,7 @@ const TextEditor = () => {
   const [loading, setLoading] = React.useState(false)
   const [content, setContent] = React.useState('')
   const [trigger, setTrigger] = React.useState(false)
-  const [open, setOpen] = React.useState(true)
 
-  const editor = React.useRef(null)
   const contentCSS = [`${BASE_URL}/editor.css`]
   const { title } = adminTexts.find((i) => i.textId === selectedId) ?? {}
 
@@ -75,16 +59,15 @@ const TextEditor = () => {
     }
   }, [selectedId])
 
-  const saveEditor = async () => {
+  const save = async () => {
     setLoading(true)
 
-    const updateVal = editor.current.getContent()
     const { __typeId } = adminTexts.find(
       (textItem) => textItem.textId === selectedId
     )
 
     const body = {
-      Text: updateVal,
+      Text: content,
       WhatIsDnsnTextTypeId: __typeId,
       WhatIsDnsnsTextId: ''
     }
@@ -108,192 +91,6 @@ const TextEditor = () => {
     }
 
     setLoading(false)
-  }
-
-  const ToolHelper = () => {
-    React.useEffect(() => {
-      if (localStorage.getItem(ToolHelperStorageName) == 1 && open) {
-        setOpen(false)
-      }
-    }, [])
-
-    const handleCopyClick = async (textToCopy) => {
-      try {
-        await navigator.clipboard.writeText(`!#${textToCopy}#!`)
-        toast.success('Başarıyla Kopyalandı!')
-        console.log('Text copied to clipboard:', textToCopy)
-      } catch (err) {
-        console.error('Unable to copy text to clipboard:', err)
-      }
-    }
-
-    return (
-      <Grow
-        in={open}
-        style={{ transformOrigin: '0 0 0' }}
-        {...(open ? { timeout: 1000 } : {})}
-      >
-        <section className="p-5 md:p-10 bg-slate-100 rounded-xl shadow py-20">
-          <div className="inline-flex gap-2 mb-2 justify-end w-full px-4 pb-2">
-            <button
-              className="text-sm underline text-blue-500"
-              onClick={() => {
-                setOpen(false)
-                localStorage.setItem(ToolHelperStorageName, 1)
-              }}
-            >
-              Bir Daha Gösterme
-            </button>
-
-            <button
-              className="text-sm underline text-red-500 font-bold ml-2"
-              onClick={() => setOpen(false)}
-            >
-              Kapat
-            </button>
-          </div>
-          <div className="grid md:grid-cols-3 gap-4">
-            <Card isHoverable variant="bordered">
-              <Card.Body>
-                <Text h4>Editörde yıldız ikonlarının kullanımı.</Text>
-                <Text p>
-                  Yıldız ikonunu 4 farklı varyantı ile birlikte kullanabilmek
-                  için bazı özel şekiller belirlenmiştir. Aşağıda hangi
-                  şekillerin{' '}
-                  <Link href="https://dene-sene.com" target="_blank">
-                    dene-sene.com
-                  </Link>
-                  &apos;da nasıl görüntüleneceği gösterilmektedir. Lütfen şu
-                  adımları uygulayınız:
-                  <ul>
-                    <li>
-                      <Text p>
-                        <b>1.</b> Kullanmak istediğiniz ikonu listeden bulun ve
-                        tıklayın.
-                      </Text>
-                    </li>
-
-                    <li>
-                      <Text p>
-                        <b>2.</b> İkonun kullanılmasını istediğiniz yeri
-                        aşağıdaki editörden bulun ve yapıştırın.
-                      </Text>
-                    </li>
-                  </ul>
-                  Hepsi bu kadar 🎉
-                </Text>
-              </Card.Body>
-            </Card>
-
-            <Card isHoverable variant="bordered">
-              <Card.Body>
-                <Text h4>Yıldız İkonları</Text>
-
-                <List
-                  sx={{ width: '100%', bgcolor: 'background.paper' }}
-                  component="nav"
-                >
-                  <ListItemButton
-                    onClick={() => handleCopyClick('mor_yildiz_1')}
-                  >
-                    <ListItemIcon>
-                      <FaStar color="#7408a6" size={24} />
-                    </ListItemIcon>
-                    <ListItemText primary="Mor İçi Dolu Yıldız" />
-                  </ListItemButton>
-
-                  <ListItemButton
-                    onClick={() => handleCopyClick('mor_yildiz_2')}
-                  >
-                    <ListItemIcon>
-                      <FaRegStar color="#7408a6" size={24} />
-                    </ListItemIcon>
-                    <ListItemText primary="Mor Çizgi Yıldızı" />
-                  </ListItemButton>
-
-                  <ListItemButton
-                    onClick={() => handleCopyClick('turuncu_yildiz_1')}
-                  >
-                    <ListItemIcon>
-                      <FaStar color="#ff4800" size={24} />
-                    </ListItemIcon>
-                    <ListItemText primary="Turuncu Çizgi Yıldızı" />
-                  </ListItemButton>
-
-                  <ListItemButton
-                    onClick={() => handleCopyClick('turuncu_yildiz_2')}
-                  >
-                    <ListItemIcon>
-                      <FaRegStar color="#ff4800" size={24} />
-                    </ListItemIcon>
-                    <ListItemText primary="Turuncu Çizgi Yıldızı" />
-                  </ListItemButton>
-                </List>
-              </Card.Body>
-            </Card>
-
-            <Card isHoverable variant="bordered">
-              <Card.Body>
-                <Text h4>Diğer İkonlar</Text>
-
-                <List
-                  sx={{ width: '100%', bgcolor: 'background.paper' }}
-                  component="nav"
-                >
-                  <ListItemButton
-                    onClick={() => handleCopyClick('turuncu_tik_1')}
-                  >
-                    <ListItemIcon>
-                      <FaCheckCircle color="#ff4800" size={24} />
-                    </ListItemIcon>
-                    <ListItemText primary="Turuncu Tik İşareti 1" />
-                  </ListItemButton>
-
-                  <ListItemButton
-                    onClick={() => handleCopyClick('turuncu_tik_2')}
-                  >
-                    <ListItemIcon>
-                      <FaRegCheckCircle color="#ff4800" size={24} />
-                    </ListItemIcon>
-                    <ListItemText primary="Turuncu Tik İşareti 2" />
-                  </ListItemButton>
-
-                  <ListItemButton onClick={() => handleCopyClick('mor_tik_1')}>
-                    <ListItemIcon>
-                      <FaCheckCircle color="#7408a6" size={24} />
-                    </ListItemIcon>
-                    <ListItemText primary="Mor Tik İşareti 1" />
-                  </ListItemButton>
-
-                  <ListItemButton onClick={() => handleCopyClick('mor_tik_2')}>
-                    <ListItemIcon>
-                      <FaRegCheckCircle color="#7408a6" size={24} />
-                    </ListItemIcon>
-                    <ListItemText primary="Mor Tik İşareti 2" />
-                  </ListItemButton>
-
-                  <ListItemButton
-                    onClick={() => handleCopyClick('turuncu_tik')}
-                  >
-                    <ListItemIcon>
-                      <FaCheck color="#ff4800" size={24} />
-                    </ListItemIcon>
-                    <ListItemText primary="Turuncu Tik" />
-                  </ListItemButton>
-
-                  <ListItemButton onClick={() => handleCopyClick('mor_tik')}>
-                    <ListItemIcon>
-                      <FaCheck color="#7408a6" size={24} />
-                    </ListItemIcon>
-                    <ListItemText primary="Mor Tik" />
-                  </ListItemButton>
-                </List>
-              </Card.Body>
-            </Card>
-          </div>
-        </section>
-      </Grow>
-    )
   }
 
   const Selecter = () => {
@@ -323,6 +120,39 @@ const TextEditor = () => {
     )
   }
 
+  const quillModules = {
+    toolbar: [
+      [{ header: [1, 2, 3, false] }],
+      ['bold', 'italic', 'underline', 'strike', 'blockquote'],
+      [{ list: 'ordered' }, { list: 'bullet' }],
+      ['link', 'image'],
+      [{ align: [] }],
+      [{ color: [] }],
+      ['code-block'],
+      ['clean']
+    ]
+  }
+
+  const quillFormats = [
+    'header',
+    'bold',
+    'italic',
+    'underline',
+    'strike',
+    'blockquote',
+    'list',
+    'bullet',
+    'link',
+    'image',
+    'align',
+    'color',
+    'code-block'
+  ]
+
+  const handleEditorChange = (newContent) => {
+    setContent(newContent)
+  }
+
   return (
     <React.Fragment>
       <Head>
@@ -339,8 +169,6 @@ const TextEditor = () => {
       >
         {selectedId > 0 ? (
           <React.Fragment>
-            {open && <ToolHelper />}
-
             <div
               style={{
                 opacity: loading ? '75%' : '100%',
@@ -348,18 +176,12 @@ const TextEditor = () => {
               }}
               className="transition-all my-10"
             >
-              <Editor
-                apiKey={process.env.NEXT_PUBLIC_TEXT_EDITOR_APP_ID}
-                init={{
-                  ...editorSettings,
-                  skin: `oxide${isDark ? '-dark' : ''}`,
-                  content_css: contentCSS
-                }}
-                onInit={(evt, _editor) => {
-                  editor.current = _editor
-                }}
-                disabled={loading}
-                initialValue={content}
+              <QuillEditor
+                value={content}
+                onChange={handleEditorChange}
+                modules={quillModules}
+                formats={quillFormats}
+                className="w-full h-[70%] mt-10 bg-white"
               />
             </div>
             <Button
@@ -369,7 +191,7 @@ const TextEditor = () => {
               auto
               ghost
               disabled={loading}
-              onClick={saveEditor}
+              onClick={save}
             >
               Değişiklikleri Kaydet
             </Button>
