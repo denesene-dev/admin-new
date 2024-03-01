@@ -13,7 +13,6 @@ import {
 } from '@/utils'
 import { SkeletonView } from '@/utils/text-editor'
 
-import useDarkMode from '@/hooks/useDarkMode'
 import { Button, Text } from '@nextui-org/react'
 
 // Mui

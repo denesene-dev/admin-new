@@ -29,28 +29,40 @@ div[data-overlay-container='true'] {
   font-family: 'Montserrat', sans-serif !important;
 }
 
+.ql-toolbar.ql-snow {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10 !important;
+  box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.25);
+  background-color: #fff !important;
+}
+
 .container-gradient-blue {
-  background: linear-gradient(to bottom right, #d8b4fe60 , #6366f160);
+  background: linear-gradient(to bottom right, #d8b4fe60, #6366f160);
 }
 
 .container-gradient-orange {
-  background: linear-gradient(to bottom right, #6ee7b760 , #0f766e60);
+  background: linear-gradient(to bottom right, #6ee7b760, #0f766e60);
 }
 
 .container-gradient-admin {
-  background: linear-gradient(to bottom right, #7408a640 , #7408a6);
+  background: linear-gradient(to bottom right, #7408a640, #7408a6);
 }
 
 .container-gradient-customer {
-  background: linear-gradient(to bottom right, #ff480040 , #ff4800);
+  background: linear-gradient(to bottom right, #ff480040, #ff4800);
 }
 
 .container-gradient-yellow {
-  background: linear-gradient(to bottom right, rgba(223, 21, 122, 0.251) , rgba(223, 21, 122, 1));
+  background: linear-gradient(
+    to bottom right,
+    rgba(223, 21, 122, 0.251),
+    rgba(223, 21, 122, 1)
+  );
 }
 
 .items-no-margin .draggable-grid-item {
-  margin-top: 0!important;
+  margin-top: 0 !important;
 }
 
 button {
@@ -276,7 +288,7 @@ html.dark-theme .table-actions:hover {
 #image-picker {
   display: grid;
   grid-template: 1fr / repeat(3, 1fr);
-  grid-template-areas: "image controllers controllers";
+  grid-template-areas: 'image controllers controllers';
 }
 
 @keyframes rotate {
@@ -294,7 +306,7 @@ html.dark-theme .table-actions:hover {
   left: 50%;
   translate: -50% -50%;
   pointer-events: none;
-  scale: .85;
+  scale: 0.85;
 }
 
 .bg-gradient {
@@ -305,7 +317,7 @@ html.dark-theme .table-actions:hover {
   width: var(--size);
   height: var(--size);
   filter: blur(calc(var(--size) / 5));
-  background-image: linear-gradient(#99FFCC, #7408a6);
+  background-image: linear-gradient(#99ffcc, #7408a6);
   animation: rotate var(--speed) var(--easing) alternate infinite;
   transition: all 0.25s ease-out;
   border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
@@ -340,7 +352,7 @@ img {
 }
 
 .MuiOutlinedInput-root {
-  border-radius: 12px!important;
+  border-radius: 12px !important;
 }
 
 .globe-icon {
@@ -352,7 +364,7 @@ img {
 }
 
 .content-border {
-  border-bottom: 1px solid rgba(0,0,0,.25);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -365,11 +377,11 @@ img {
   }
 
   .globe-icon {
-    fill: rgb(192,132,252);
+    fill: rgb(192, 132, 252);
   }
 
   .content-border {
-    border-color: rgba(255, 255, 255, 0.15)
+    border-color: rgba(255, 255, 255, 0.15);
   }
 
   .dark-invert {
@@ -385,7 +397,7 @@ img {
   --radius: 14px;
   border: 1px solid #999;
   padding: 1em;
-  letter-spacing: -.035em;
+  letter-spacing: -0.035em;
   color: #1d1d1f;
   font-weight: 500;
   font-size: 1.2rem;
