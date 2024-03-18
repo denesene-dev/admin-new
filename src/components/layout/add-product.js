@@ -231,6 +231,7 @@ const CtxProvider = ({
   }
 
   const formState = useState(isExtra ? extra.initialState : initialFormState)
+  const { isDataAvailable, setPreviewMode, reset, postImage } = useImageStore()
 
   const [token] = findAuthToken()
 
@@ -258,6 +259,10 @@ const CtxProvider = ({
       return toast.error('Lütfen zorunlu alanları eksiksiz doldurunuz!')
     }
 
+    if (!isDataAvailable) {
+      return toast.error('Lütfen bir ürün resmi yükleyin.')
+    }
+
     setLoading(true)
 
     try {
@@ -270,6 +275,10 @@ const CtxProvider = ({
           }
         }
       )
+
+      if (!(await postImage(`/UploadProductPhoto?id=${data.ProductId}`))) {
+        toast.error('Seçtiğiniz resim ilgili markaya eklenemedi.')
+      }
 
       if (!isExtra) {
         toast.success('Yeni ürün başarıyla eklendi')
@@ -325,7 +334,6 @@ export const GeneralDefinitions = ({ nextStep, setProductId, ui, extra }) => {
   const [desiRanges, setDesiRanges] = useState([])
 
   const [isLoading, setIsLoading] = useState(true)
-  const { isDataAvailable, setPreviewMode, reset, postImage } = useImageStore()
 
   const contextProps = () => {
     const baseProps = {
@@ -501,7 +509,7 @@ export const GeneralDefinitions = ({ nextStep, setProductId, ui, extra }) => {
         className="mb-4"
         _key="DesiRangeId"
       />
-      <ImagePicker />
+      {!extra && <ImagePicker />}
     </CtxProvider>
   )
 }

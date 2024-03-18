@@ -1,5 +1,4 @@
 import { Button, Input, Table, Tooltip, Modal, Text } from '@nextui-org/react'
-import { getServerSideData } from '@/utils/serverSideData'
 import Container from '@/components/layout/content'
 import { FaCube, FaCubes } from 'react-icons/fa'
 import { MdOutlineDelete } from 'react-icons/md'
@@ -8,14 +7,7 @@ import { FiEdit2 } from 'react-icons/fi'
 import { toast } from 'react-toastify'
 import Head from 'next/head'
 import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
-import {
-  Fragment,
-  createContext,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useState
-} from 'react'
+import { Fragment, createContext, useEffect, useState } from 'react'
 import axios from 'axios'
 import { Alert } from '@mui/material'
 import AddProduct from '@/components/layout/add-product'
