@@ -120,7 +120,7 @@ const ProducedBoxes = ({ data }) => {
     if (inputDateString.length > 0) {
       const dateObject = new Date(inputDateString)
 
-      dateObject.setUTCHours(21)
+      dateObject.setUTCHours(0)
       dateObject.setUTCMinutes(0)
       dateObject.setUTCSeconds(0)
       dateObject.setUTCMilliseconds(0)
