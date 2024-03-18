@@ -130,10 +130,10 @@ export default function LoginPage() {
               />
             </Link>
             <h1 className="text-slate-900 font-bold text-2xl tracking-tighter">
-              Admin Girişi
+              DNSN Admin Giriş
             </h1>
             <p className="text-slate-700 text-center text-sm font-medium">
-              Kullanıcı adınız ve şifrenizi kullanarak admin paneline
+              Kullanıcı adınızı ve şifrenizi kullanarak admin paneline
               erişebilirsiniz.
             </p>
           </div>
@@ -191,7 +191,7 @@ export default function LoginPage() {
             </label>
             <Button
               type="submit"
-              className="hover:bg-white bg-[#7408a6] hover:text-[#7408a6] font-semibold text-white py-2 px-4 border-2 border-solid rounded-xl border-[#7408a6] disabled:border-transparent disabled:text-[#7408a620] disabled:bg-[#7408a610]"
+              className="!bg-[#7408a6] !text-[#FFF] !font-semibold !py-2 !px-4 !border-2 !border-solid !rounded-3xl !border-[#7408a6] disabled:!border-transparent disabled:!text-[#7408a620] disabled:!bg-[#7408a610]"
               disabled={!username || !password}
             >
               GİRİŞ YAP

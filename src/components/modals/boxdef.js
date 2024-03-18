@@ -1,23 +1,7 @@
-import { Button, Input, Modal, Text } from '@nextui-org/react'
-import {
-  Fragment,
-  createContext,
-  useEffect,
-  useLayoutEffect,
-  useState
-} from 'react'
+import { Button, Modal, Text } from '@nextui-org/react'
+import { Fragment, useEffect, useState } from 'react'
 import { BsArrowRightShort } from 'react-icons/bs'
-import {
-  Box,
-  Step,
-  StepLabel,
-  Stepper,
-  Tab,
-  Tabs,
-  Typography,
-  Autocomplete,
-  TextField
-} from '@mui/material'
+import { Box, Step, StepLabel, Stepper, Typography } from '@mui/material'
 
 import NewBoxLayout from '../layout/new-box'
 import { toast } from 'react-toastify'

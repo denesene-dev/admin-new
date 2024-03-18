@@ -83,6 +83,27 @@ export const sidebarItems = [
         ]
       },
       {
+        name: 'Müşteri Bilgi',
+        to: '/musteri',
+        children: [
+          {
+            id: 1,
+            name: 'Markalar',
+            to: '/markalar'
+          },
+          {
+            id: 2,
+            name: 'Ürünler',
+            to: '/urunler'
+          },
+          {
+            id: 3,
+            name: 'Stok Durumu',
+            to: '/stok-durumu'
+          }
+        ]
+      },
+      {
         name: 'Kutu/Anket Değişkenleri',
         to: '/musteri',
         children: [
@@ -105,27 +126,6 @@ export const sidebarItems = [
             id: 4,
             name: 'Kutu Anket Soruları',
             to: '/kutu-anket-sorulari'
-          }
-        ]
-      },
-      {
-        name: 'Müşteri Bilgi',
-        to: '/musteri',
-        children: [
-          {
-            id: 1,
-            name: 'Markalar',
-            to: '/markalar'
-          },
-          {
-            id: 2,
-            name: 'Ürünler',
-            to: '/urunler'
-          },
-          {
-            id: 3,
-            name: 'Stok Durumu',
-            to: '/stok-durumu'
           }
         ]
       },

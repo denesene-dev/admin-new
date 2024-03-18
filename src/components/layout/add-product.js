@@ -11,6 +11,8 @@ import Box from '@mui/material/Box'
 import { TabPanel } from '../modals/boxdef'
 import Criterias from './criterias'
 import { Table } from '@nextui-org/react'
+import ImagePicker from '../custom/ImagePicker'
+import { useImageStore } from '@/store'
 
 const FORM_STEPS = [{ title: 'Genel Tanımlar' }, { title: 'Detaylar' }]
 
@@ -323,6 +325,7 @@ export const GeneralDefinitions = ({ nextStep, setProductId, ui, extra }) => {
   const [desiRanges, setDesiRanges] = useState([])
 
   const [isLoading, setIsLoading] = useState(true)
+  const { isDataAvailable, setPreviewMode, reset, postImage } = useImageStore()
 
   const contextProps = () => {
     const baseProps = {
@@ -498,6 +501,7 @@ export const GeneralDefinitions = ({ nextStep, setProductId, ui, extra }) => {
         className="mb-4"
         _key="DesiRangeId"
       />
+      <ImagePicker />
     </CtxProvider>
   )
 }

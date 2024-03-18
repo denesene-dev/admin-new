@@ -22,6 +22,7 @@ import axios from 'axios'
 import { toast } from 'react-toastify'
 import { useImageStore } from '@/store'
 import ImagePicker from '@/components/custom/ImagePicker'
+import { formatDate as REFORMAT_DATE_FOR_PAYLOAD } from '@/components/layout/new-box'
 
 const UI = {
   add: {
@@ -45,7 +46,11 @@ const BrandList = ({ data }) => {
   const pageTitle = title(t)
   const [token] = findAuthToken()
   const [customers, setCustomers] = useState([])
+  const [countries, setCountries] = useState([])
   const [customerID, setCustomerID] = useState(null)
+  const [countryID, setCountryID] = useState(null)
+  const [workers, setWorkers] = useState(null)
+  const [establishmentDate, setEstablishmentDate] = useState(null)
   const [brandName, setBrandName] = useState('')
   const [brandDetail, setBrandDetail] = useState('')
   const [deletableBrandID, setDeletableBrandID] = useState('')
@@ -73,13 +78,12 @@ const BrandList = ({ data }) => {
           obj['BrandPhoto'] = brandPhoto
           //acc.push({ ...val, BrandPhoto: brandPhoto })
         }
+
         obj['BrandDetail'] = findById?.BrandDetail
         acc.push({ ...val, ...obj })
 
         return acc
       }, [])
-
-      console.log(withImages)
 
       setBrands(withImages)
     } catch (error) {
@@ -98,7 +102,30 @@ const BrandList = ({ data }) => {
     CustomerId: customerID,
     Name: brandName,
     BrandPhoto: null,
-    BrandDetail: brandDetail
+    BrandDetail: brandDetail,
+    CountryID: countryID,
+    QueID: 0,
+    EstablishmentDate: establishmentDate,
+    ProductGroups: 'a',
+    Workers: +workers
+  }
+
+  const handleDatePicker = (e) => {
+    const inputDateString = e.target.value
+    let svalue = null
+
+    if (inputDateString.length > 0) {
+      const dateObject = new Date(inputDateString)
+
+      dateObject.setUTCHours(0)
+      dateObject.setUTCMinutes(0)
+      dateObject.setUTCSeconds(0)
+      dateObject.setUTCMilliseconds(0)
+
+      svalue = dateObject.toISOString()
+    }
+
+    setEstablishmentDate(svalue)
   }
 
   const handleBrandSubmit = async () => {
@@ -149,7 +176,6 @@ const BrandList = ({ data }) => {
 
         toast.success('Değişiklikleriniz başarıyla kaydedildi')
       }
-      
     } catch (e) {
       toast.error('Bir Sorun Oluştu.')
     } finally {
@@ -160,6 +186,7 @@ const BrandList = ({ data }) => {
 
   const closeHandler = () => {
     setCustomerID(null)
+    setCountryID(null)
     setBrandName(null)
     setExtra(null)
     setVisible(false)
@@ -197,6 +224,34 @@ const BrandList = ({ data }) => {
 
   useEffect(() => {
     fetchData()
+  }, [])
+
+  const fetchCountryData = async () => {
+    try {
+      const { data } = await axios.get('https://dene-sene.net/api/Countries', {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      })
+
+      setCountries(
+        data?.reduce((acc, { CountryName, CountryID }) => {
+          acc.push({
+            label: CountryName,
+            value: CountryID
+          })
+
+          return acc
+        }, [])
+      )
+    } catch (e) {
+      toast.error('Bir Sorun Oluştu.')
+      console.error(e)
+    }
+  }
+
+  useEffect(() => {
+    fetchCountryData()
   }, [])
 
   return (
@@ -261,7 +316,13 @@ const BrandList = ({ data }) => {
             </Button>
           </Modal.Footer>
         </Modal>
-        <Modal onClose={closeHandler} open={visible} closeButton blur>
+        <Modal
+          onClose={closeHandler}
+          open={visible}
+          width="600px"
+          closeButton
+          blur
+        >
           <Modal.Header>
             <h4 className="text-[#7408a6] dark:text-purple-300 tracking-wide">
               {ui.title}
@@ -293,13 +354,61 @@ const BrandList = ({ data }) => {
                 <TextField {...params} label={'Müşteri'} color="secondary" />
               )}
             />
-            <Input
-              bordered
-              placeholder="Marka Adı"
-              color="secondary"
-              value={brandName}
-              onChange={(e) => setBrandName(e.target.value)}
+            <Autocomplete
+              fullWidth
+              disablePortal
+              options={countries}
+              onChange={(e) => {
+                const { textContent } = e.target
+
+                if (textContent.length > 0) {
+                  const { value } = countries.find(
+                    (c) => c.label === textContent
+                  )
+
+                  setCountryID(value)
+                } else {
+                  setCountryID(null)
+                }
+              }}
+              defaultValue={
+                countries.find((i) => i.value === countryID)?.label ?? ''
+              }
+              color="purple"
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label={'Menşei Ülke'}
+                  color="secondary"
+                />
+              )}
             />
+            <div className="grid grid-cols-3 gap-3">
+              <Input
+                bordered
+                label="Marka Adı"
+                color="secondary"
+                value={brandName}
+                onChange={(e) => setBrandName(e.target.value)}
+              />
+              <Input
+                bordered
+                label="Çalışan Sayısı"
+                color="secondary"
+                type="number"
+                value={workers}
+                onChange={(e) => setWorkers(e.target.value)}
+              />
+              <Input
+                color="secondary"
+                bordered
+                fullWidth
+                label="Kuruluş Tarihi"
+                type="date"
+                initialValue={REFORMAT_DATE_FOR_PAYLOAD(establishmentDate)}
+                onChange={(e) => handleDatePicker(e, establishmentDate)}
+              />
+            </div>
             <Textarea
               bordered
               status="secondary"
@@ -309,8 +418,8 @@ const BrandList = ({ data }) => {
               placeholder="Marka Açıklaması giriniz. "
               onChange={(e) => setBrandDetail(e.target.value)}
             />
-            <Text className="text-[#7408a6] dark:text-purple-300">
-              Marka Resmi (Opsiyonel)
+            <Text className="text-[#7408a6] dark:text-purple-300 -mb-2">
+              Marka Resmi
             </Text>
 
             <ImagePicker />
@@ -362,6 +471,9 @@ const BrandList = ({ data }) => {
                               )
                             }
                             setCustomerID(brand?.CustomerId)
+                            setCountryID(brand?.CountryID)
+                            setEstablishmentDate(brand?.EstablishmentDate)
+                            setWorkers(brand?.Workers)
                             setBrandName(brand?.Name)
                             setBrandDetail(brand?.BrandDetail)
                             setExtra({
@@ -419,7 +531,7 @@ export const getServerSideProps = async (ctx) => {
       //acc.push({ ...val, BrandPhoto: brandPhoto })
     }
     obj['BrandDetail'] = findById?.BrandDetail
-    acc.push({ ...val, ...obj })
+    acc.push({ ...val, ...obj, ...findById })
 
     return acc
   }, [])
