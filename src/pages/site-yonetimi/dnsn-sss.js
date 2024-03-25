@@ -42,7 +42,7 @@ const Page = () => {
   const getGroupQuestions = useCallback(async (selectedGroupId) => {
     setIsLoading(true)
     try {
-      const cache = JSON.parse(localStorage.getItem('faqs')) ?? {}
+      const cache = JSON.parse(sessionStorage.getItem('faqs')) ?? {}
       if (Object.keys(cache).includes(selectedGroupId.toString())) {
         setGroupQuestions(cache[selectedGroupId])
         setIsLoading(false)
@@ -55,7 +55,7 @@ const Page = () => {
       setGroupQuestions(data)
       setIsLoading(false)
 
-      localStorage.faqs = JSON.stringify({
+      sessionStorage.faqs = JSON.stringify({
         ...cache,
         [selectedGroupId]: data
       })
@@ -83,7 +83,7 @@ const Page = () => {
   }
 
   const findCachedGroupId = useCallback((id) => {
-    const cachedData = structuredClone(JSON.parse(localStorage.faqs) ?? {})
+    const cachedData = structuredClone(JSON.parse(sessionStorage.faqs) ?? {})
 
     const [groupId] = Object.entries(cachedData).find(([, questions]) =>
       questions.some((q) => q.FrequentlyAskedQuestionId === id)
@@ -91,7 +91,8 @@ const Page = () => {
     return groupId
   }, [])
 
-  const parseCache = () => structuredClone(JSON.parse(localStorage.faqs) ?? {})
+  const parseCache = () =>
+    structuredClone(JSON.parse(sessionStorage.faqs) ?? {})
 
   const handleSave = useCallback(async () => {
     setIsLoading(true)
@@ -113,7 +114,7 @@ const Page = () => {
       delete cachedData[groupId]
       const updatedQuestions = [questionBody, ...otherQuestions]
       cachedData[groupId] = updatedQuestions
-      localStorage.faqs = JSON.stringify(cachedData)
+      sessionStorage.faqs = JSON.stringify(cachedData)
 
       setGroupQuestions(updatedQuestions)
       setIsLoading(false)
@@ -146,7 +147,7 @@ const Page = () => {
         delete cachedData[groupId]
         cachedData[groupId] = updatedQuestions
 
-        localStorage.faqs = JSON.stringify(cachedData)
+        sessionStorage.faqs = JSON.stringify(cachedData)
       } catch (error) {
         console.error(error)
         toast.error('Soru silinemedi, lütfen daha sonra tekrar deneyin.')
