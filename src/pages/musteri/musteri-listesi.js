@@ -15,6 +15,8 @@ import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
 import { FaUserCog, FaUserPlus } from 'react-icons/fa'
 import { MdOutlineDelete } from 'react-icons/md'
 import { FiEdit2 } from 'react-icons/fi'
+import { BsShop } from 'react-icons/bs'
+import { TbUserPlus, TbMapPin } from 'react-icons/tb'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import {
@@ -392,27 +394,6 @@ export default function CustomerList({ data, cities }) {
                   onChange={(e) => setWebAdress(e.target.value)}
                 />
                 <TextField
-                  label="Fatura Unvanı"
-                  color="secondary"
-                  variant="outlined"
-                  value={invoiceTitle}
-                  onChange={(e) => setInvoiceTitle(e.target.value)}
-                />
-                <TextField
-                  label="Vergi Dairesi"
-                  color="secondary"
-                  variant="outlined"
-                  value={taxOffice}
-                  onChange={(e) => setTaxOffice(e.target.value)}
-                />
-                <TextField
-                  label="Vergi Numarası"
-                  color="secondary"
-                  variant="outlined"
-                  value={taxNumber}
-                  onChange={(e) => setTaxNumber(e.target.value)}
-                />
-                <TextField
                   label="İletişim Maili"
                   color="secondary"
                   variant="outlined"
@@ -519,6 +500,33 @@ export default function CustomerList({ data, cities }) {
                       <div
                         className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
                       >
+                        <Tooltip content="Sil" color="error">
+                          <BsShop
+                            className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                            onClick={() => {
+                              setDelVisible(true)
+                              setDeletableCustomerID(customer.CustomerId)
+                            }}
+                          />
+                        </Tooltip>
+                        <Tooltip content="Sil" color="error">
+                          <TbUserPlus
+                            className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                            onClick={() => {
+                              setDelVisible(true)
+                              setDeletableCustomerID(customer.CustomerId)
+                            }}
+                          />
+                        </Tooltip>
+                        <Tooltip content="Sil" color="error">
+                          <TbMapPin
+                            className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                            onClick={() => {
+                              setDelVisible(true)
+                              setDeletableCustomerID(customer.CustomerId)
+                            }}
+                          />
+                        </Tooltip>
                         <Tooltip content="Düzenle" color="primary">
                           <FiEdit2
                             className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
