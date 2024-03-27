@@ -29,6 +29,10 @@ div[data-overlay-container='true'] {
   font-family: 'Montserrat', sans-serif !important;
 }
 
+.nextui-tooltip--with-arrow {
+  color: #fff !important;
+}
+
 .ql-toolbar.ql-snow {
   position: sticky !important;
   top: 0 !important;
