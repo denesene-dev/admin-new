@@ -1,32 +1,26 @@
-import Head from 'next/head'
-import { nanoid } from 'nanoid'
+import ImagePicker from '@/components/custom/ImagePicker'
 import Container from '@/components/layout/content'
+import Head from 'next/head'
 import {
   Button,
   Input as Field,
   Table,
   Tooltip,
   Modal,
-  Text,
-  Checkbox,
-  Textarea,
   Badge
 } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
-import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
+import { apiUrl, findAuthToken, title } from '@/utils'
 import { TbMapPin, TbUserPlus } from 'react-icons/tb'
-import { FiEdit2, FiSave } from 'react-icons/fi'
-import { BiStats } from 'react-icons/bi'
-import { useEffect, useState, useLayoutEffect } from 'react'
-import axios from 'axios'
-import { toast } from 'react-toastify'
 import { MdOutlineDelete } from 'react-icons/md'
+import { FiEdit2 } from 'react-icons/fi'
+import { useEffect, useState } from 'react'
+import axios from 'axios'
 import { BsShop } from 'react-icons/bs'
-import Image from 'next/image'
 import { Formik, Form } from 'formik'
-import ImagePicker from '@/components/custom/ImagePicker'
+import Image from 'next/image'
 
-const CustomerManagement = ({ data }) => {
+const CustomerManagement = () => {
   const t = 'Müşteri Yönetimi'
   const pageTitle = title(t)
   const [token] = findAuthToken()
@@ -555,7 +549,7 @@ const CustomerManagement = ({ data }) => {
           </Table.Header>
           <Table.Body>
             {customers.map((customer) => (
-              <Table.Row key={customer.customerId}>
+              <Table.Row key={customer.CustomerId}>
                 <Table.Cell>
                   <div className="flex items-center justify-center w-full">
                     <Image
@@ -567,30 +561,30 @@ const CustomerManagement = ({ data }) => {
                   </div>
                 </Table.Cell>
                 <Table.Cell>
-                  <div className="text-center">{customer.customerName}</div>
+                  <div className="text-center">{customer.CustomerName}</div>
                 </Table.Cell>
                 <Table.Cell>
-                  <div className="text-center">{customer.customerCode}</div>
+                  <div className="text-center">{customer.CustomerCode}</div>
                 </Table.Cell>
                 <Table.Cell>
-                  <div className="text-center">{customer.phone1}</div>
+                  <div className="text-center">{customer.Phone1}</div>
                 </Table.Cell>
                 <Table.Cell>
-                  {customer.statusData.statusId === 1 && (
+                  {customer.StatusData.StatusId === 1 && (
                     <div className="text-center">
                       <Badge color="primary" variant="flat">
                         Potansiyel
                       </Badge>
                     </div>
                   )}
-                  {customer.statusData.statusId === 2 && (
+                  {customer.StatusData.StatusId === 2 && (
                     <div className="text-center">
                       <Badge color="success" variant="flat">
                         Aday
                       </Badge>
                     </div>
                   )}
-                  {customer.statusData.statusId === 3 && (
+                  {customer.StatusData.StatusId === 3 && (
                     <div className="text-center">
                       <Badge color="secondary" variant="flat">
                         Müşteri

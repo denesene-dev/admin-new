@@ -7,9 +7,9 @@ export const getServerSideData = async (
 ) => {
   if (!endpoint) throw new Error('endpoint is required')
 
-  const { data } = await axios.get(
-    `${process.env['NEXT_PUBLIC_API_URL']}/${endpoint}`
-  )
+  const { data } = await axios
+    .get(`${process.env['NEXT_PUBLIC_API_URL']}/${endpoint}`)
+    .catch((err) => console.error('Request err', err))
 
   if (returnData) return data
 
