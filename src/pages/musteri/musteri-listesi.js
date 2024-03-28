@@ -35,7 +35,7 @@ import CalisanBilgileri from '@/components/layout/calisan-bilgileri'
 import CustomerProducts from '@/components/layout/customer-products'
 import StockCards from '@/components/layout/stock-cards'
 
-export default function CustomerList({ data, cities }) {
+export default function CustomerList() {
   const t = 'Müşteri Listesi'
   const pageTitle = title(t)
   const [token] = findAuthToken()
@@ -585,7 +585,7 @@ export default function CustomerList({ data, cities }) {
   )
 }
 
-export async function getServerSideProps(ctx) {
+/*export async function getServerSideProps(ctx) {
   checkCookie(ctx)
 
   const customerData = (await getServerSideData('Customer')).props.data
@@ -603,3 +603,4 @@ export async function getServerSideProps(ctx) {
     }
   }
 }
+*/
