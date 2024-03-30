@@ -383,21 +383,13 @@ const BrandList = ({ data }) => {
                 />
               )}
             />
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               <Input
                 bordered
                 label="Marka Adı"
                 color="secondary"
                 value={brandName}
                 onChange={(e) => setBrandName(e.target.value)}
-              />
-              <Input
-                bordered
-                label="Çalışan Sayısı"
-                color="secondary"
-                type="number"
-                value={workers}
-                onChange={(e) => setWorkers(e.target.value)}
               />
               <Input
                 color="secondary"

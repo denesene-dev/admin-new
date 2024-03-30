@@ -2,6 +2,7 @@ import axios from 'axios'
 import { create } from 'zustand'
 
 const initialState = {
+  base64url: null,
   binaryData: null,
   isDataAvailable: false,
   previewMode: {
@@ -29,6 +30,8 @@ const useImageStore = create()((set, get) => ({
       return false
     }
   },
+
+  setBase64URL: (url) => set({ base64url: url }),
 
   setPreviewMode: (imageUrl) =>
     set({ previewMode: { imageUrl, isEnabled: true } }),

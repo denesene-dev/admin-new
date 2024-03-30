@@ -1,22 +1,38 @@
 import Head from 'next/head'
 import Container from '@/components/layout/content'
-import { Button, Table, Tooltip, Modal, Badge, Input } from '@nextui-org/react'
+import {
+  Button,
+  Table,
+  Tooltip,
+  Modal,
+  Badge,
+  Input,
+  Textarea
+} from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import { apiUrl, findAuthToken, title } from '@/utils'
-import { TbMapPin, TbUserPlus } from 'react-icons/tb'
+import {
+  TbBrandFacebook,
+  TbBrandInstagram,
+  TbBrandLinkedin,
+  TbBrandX,
+  TbBrandYoutube,
+  TbShoppingBag,
+  TbUserPlus,
+  TbWorld
+} from 'react-icons/tb'
 import { FiEdit2 } from 'react-icons/fi'
 import { useEffect, useState, useLayoutEffect, useCallback } from 'react'
 import axios from 'axios'
-import { MdOutlineDelete } from 'react-icons/md'
-import { BsShop } from 'react-icons/bs'
 import Image from 'next/image'
 import { Formik, Form, Field, useField } from 'formik'
 import ImagePicker from '@/components/custom/ImagePicker'
 import { Tabs, Tab } from '@mui/material'
 import { TabPanel } from '@/components/modals/boxdef'
-import { ModifiedTextField } from '@/components/custom/formikInput'
 import { useImageStore } from '@/store'
 import { toast } from 'react-toastify'
+import InputMask from 'react-input-mask'
+import { BsShop } from 'react-icons/bs'
 
 const initialValues = {
   CustomerCode: '',
@@ -47,7 +63,8 @@ const initialValues = {
   CustomerRepresentative: '',
   SoftwareRepresentative: '',
   OperationRepresentative: '',
-  SalesRepresentative: ''
+  SalesRepresentative: '',
+  FinanceRepresentative: ''
 }
 
 const Select = (props) => {
@@ -100,8 +117,11 @@ const CustomerManagement = ({ data }) => {
   const pageTitle = title(t)
   const [token] = findAuthToken()
 
+  const [countries, setCountries] = useState([])
   const [visible, setVisible] = useState(false)
+  const [visible2, setVisible2] = useState(false)
   const [customers, setCustomers] = useState([])
+  const [brands, setBrands] = useState([])
   const [singleCustomer, setSingleCustomer] = useState([])
   const [admins, setAdmins] = useState([])
   const [cities, setCities] = useState([])
@@ -112,17 +132,13 @@ const CustomerManagement = ({ data }) => {
   const [townId, setTownId] = useState(null)
   const [districtId, setDistrictId] = useState(null)
   const [streetId, setStreetId] = useState(null)
-  const [addressNumber, setAddressNumber] = useState(null)
-  const [addressPart, setAddressPart] = useState(null)
-  const [editVisible, setEditVisible] = useState(false)
-  const [delVisible, setDelVisible] = useState(false)
-  const [workOrderVisible, setWorkOrderVisible] = useState(false)
   const [hasError, setHasError] = useState(false)
   const [value, setValue] = useState(0)
   const [editCustomerId, setEditCustomerId] = useState(0)
   const [modalType, setModalType] = useState('add')
+  const [insideModalType, setInsideModalType] = useState('')
 
-  const { setPreviewMode, reset } = useImageStore()
+  const { base64url, reset, setPreviewMode } = useImageStore()
 
   const handleChange = (event, newValue) => {
     setValue(newValue)
@@ -131,7 +147,43 @@ const CustomerManagement = ({ data }) => {
   const closeHandler = () => {
     setVisible(false)
     reset()
+    setValue(0)
   }
+
+  const closeHandler2 = () => {
+    setVisible2(false)
+    reset()
+  }
+
+  const getCustomerBrands = async () => {
+    const { data } = await axios.get(
+      `https://m.dnsn.com.tr/customer/${singleCustomer.CustomerId}/brands`,
+      {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      }
+    )
+    setBrands(data)
+  }
+  const fetchCountryData = async () => {
+    try {
+      const { data } = await axios.get('https://dene-sene.net/api/Countries', {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      })
+
+      setCountries(data)
+    } catch (e) {
+      toast.error('Bir Sorun Oluştu.')
+      console.error(e)
+    }
+  }
+
+  useEffect(() => {
+    fetchCountryData()
+  }, [])
 
   const getCities = async () => {
     const { data } = await axios.get(apiUrl('City'), {
@@ -181,12 +233,8 @@ const CustomerManagement = ({ data }) => {
     setAdmins(data)
   }
 
-  const getCustomers = async (districtId) => {
-    const { data } = await axios.get(`https://m.dnsn.com.tr/customer`, {
-      headers: {
-        Authorization: 'Bearer ' + token
-      }
-    })
+  const getCustomers = async () => {
+    const { data } = await axios.get('https://m.dnsn.com.tr/customer')
     setCustomers(data)
   }
 
@@ -200,7 +248,197 @@ const CustomerManagement = ({ data }) => {
     <>
       <Head>
         <title>{pageTitle}</title>
-      </Head>
+      </Head>{' '}
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={visible2}
+        onClose={closeHandler2}
+        width="1600px"
+      >
+        <Modal.Header></Modal.Header>
+        <Modal.Body>
+          {insideModalType === 'addBrand' && (
+            <div>
+              <p className="text-[#7408a6] font-semibold text-center text-xl">
+                Yeni Marka Ekle
+              </p>
+              <Formik
+                initialValues={{
+                  Name: 'Unilever',
+                  BrandDetail:
+                    'At Unilever we meet everyday needs for nutrition, hygiene and personal care with brands that help people feel good, look good and get more out of life.',
+                  EstablishmentDate: '1929-09-02',
+                  ProductGroups: 'Yaşam',
+                  CountryId: 75,
+                  WebAddress: 'https://www.unilever.com/',
+                  Phone: '(216) 633-9000',
+                  FacebookUrl: 'https://www.facebook.com/unilever',
+                  InstagramUrl: 'https://www.instagram.com/unilever',
+                  XUrl: 'https://twitter.com/unilever',
+                  YoutubeUrl: 'https://www.youtube.com/user/unilever',
+                  LinkedInUrl: 'https://www.linkedin.com/company/unilever',
+                  ContactId: 6,
+                  SalesRepresentative: 29,
+                  CustomerRepresentative: 22,
+                  StatusId: 1
+                }}
+              >
+                <Form>
+                  <div className="flex flex-col gap-3">
+                    <Field
+                      name="Name"
+                      required={true}
+                      bordered
+                      label="Müşteri Adı"
+                      placeholder="Müşteri Adı"
+                      color="secondary"
+                      as={Input}
+                    />
+
+                    <div className="relative border-[1px] border-solid border-[#7828c8] rounded-3xl p-4 mt-2">
+                      <p className="absolute -top-3 text-sm left-3 text-[#7828c8] px-4 bg-white dark:bg-[#16181A]">
+                        Marka Sosyal Medya Bağlantıları
+                      </p>
+                      <div className=" grid grid-cols-3 gap-4">
+                        <Field
+                          name="WebAddress"
+                          required={true}
+                          bordered
+                          label="Marka Web Sitesi"
+                          placeholder="Marka Web Sitesi"
+                          color="secondary"
+                          as={Input}
+                          labelLeft={<TbWorld size={24} />}
+                        />
+                        <Field
+                          name="FacebookUrl"
+                          required={true}
+                          bordered
+                          label="Facebook URL"
+                          placeholder="Facebook URL"
+                          color="secondary"
+                          as={Input}
+                          labelLeft={<TbBrandFacebook size={24} />}
+                        />
+                        <Field
+                          name="InstagramUrl"
+                          required={true}
+                          bordered
+                          label="Instagram URL"
+                          placeholder="Instagram URL"
+                          color="secondary"
+                          as={Input}
+                          labelLeft={<TbBrandInstagram size={24} />}
+                        />
+                        <Field
+                          name="YoutubeUrl"
+                          required={true}
+                          bordered
+                          label="YouTube URL"
+                          placeholder="YouTube URL"
+                          color="secondary"
+                          as={Input}
+                          labelLeft={<TbBrandYoutube size={24} />}
+                        />
+
+                        <Field
+                          name="XUrl"
+                          required={true}
+                          bordered
+                          label="X URL"
+                          placeholder="X URL"
+                          color="secondary"
+                          as={Input}
+                          labelLeft={<TbBrandX size={24} />}
+                        />
+                        <Field
+                          name="LinkedInUrl"
+                          required={true}
+                          bordered
+                          label="LinkedIn URL"
+                          placeholder="LinkedIn URL"
+                          color="secondary"
+                          as={Input}
+                          labelLeft={<TbBrandLinkedin size={24} />}
+                        />
+                      </div>
+                    </div>
+
+                    <Field
+                      name="BrandDetail"
+                      required={true}
+                      bordered
+                      label="Marka Hakkında"
+                      placeholder="Marka Hakkında"
+                      color="secondary"
+                      as={Textarea}
+                    />
+
+                    <Field
+                      name="EstablishmentDate"
+                      required={true}
+                      bordered
+                      label="Kuruluş Tarihi"
+                      placeholder="Kuruluş Tarihi"
+                      color="secondary"
+                      as={Input}
+                      type="date"
+                    />
+                  </div>
+
+                  <div className="w-full">
+                    <p className="text-[#7828c8] text-sm mb-1">Menşei Ülke</p>
+                    <Field
+                      name="CountryId"
+                      as="select"
+                      required={true}
+                      className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
+                    >
+                      <option value={0} selected hidden>
+                        Seçiniz
+                      </option>
+                      <option value={0} selected hidden>
+                        Seçiniz
+                      </option>
+                      {countries.map((country) => (
+                        <option
+                          key={country.CountryID}
+                          value={country.CountryID}
+                        >
+                          {country.CountryName}
+                        </option>
+                      ))}
+                    </Field>
+                  </div>
+
+                  <div>
+                    <p className="text-[#7828c8] h-[24.5px] text-sm">
+                      Müşteri Hattı
+                    </p>
+                    <Field
+                      name="Phone"
+                      as={InputMask}
+                      mask="(999) 999-9999"
+                      className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-[14px] text-gray-800"
+                    />
+                  </div>
+
+                  <div>
+                    <p className="text-[#7408a6]">Marka Logosu</p>
+                    <ImagePicker />
+                  </div>
+                </Form>
+              </Formik>
+            </div>
+          )}
+          {insideModalType === 'product' && (
+            <div>
+              <p>ÜRÜN İÇİN EKLEME MODALI</p>
+            </div>
+          )}
+        </Modal.Body>
+      </Modal>
       <Container
         title={t}
         endContent={
@@ -224,7 +462,7 @@ const CustomerManagement = ({ data }) => {
           aria-labelledby="modal-title"
           open={visible}
           onClose={closeHandler}
-          width="1400px"
+          width="1600px"
         >
           <Modal.Header>
             {modalType !== 'add' && (
@@ -235,9 +473,14 @@ const CustomerManagement = ({ data }) => {
                 onChange={(_, v) => setValue(v)}
                 centered
               >
-                <Tab label="Genel Bilgiler" />
+                <Tab label="Kurumsal Bilgiler" />
                 <Tab
-                  label="Lokasyon Bilgileri"
+                  label="Marka Bilgileri"
+                  disabled={editCustomerId === null}
+                  onClick={() => getCustomerBrands()}
+                />
+                <Tab
+                  label="Ürün Bilgileri"
                   disabled={editCustomerId === null}
                 />
                 <Tab
@@ -245,7 +488,7 @@ const CustomerManagement = ({ data }) => {
                   disabled={editCustomerId === null}
                 />
                 <Tab
-                  label="Marka/Ürün Bilgileri"
+                  label="Lokasyon Bilgileri"
                   disabled={editCustomerId === null}
                 />
                 <Tab label="Stok Kartları" disabled={editCustomerId === null} />
@@ -274,22 +517,37 @@ const CustomerManagement = ({ data }) => {
                 }
                 onSubmit={async (values, { setSubmitting }) => {
                   setSubmitting(true)
+
                   try {
-                    const { data } = await axios.post(
-                      'https://m.dnsn.com.tr/customer',
+                    const config = {
+                      add: {
+                        method: 'post',
+                        url: 'https://m.dnsn.com.tr/customer'
+                      },
+                      edit: {
+                        method: 'put',
+                        url: `https://m.dnsn.com.tr/customer/${editCustomerId}`
+                      }
+                    }
+                    const requestConfig = config[modalType]
+
+                    const { data } = await axios[requestConfig.method](
+                      requestConfig.url,
                       {
                         ...values,
-                        Active: Number(values.ActivationId),
+                        Active: Number(values.Active),
                         StatusId: Number(values.StatusId),
-                        Base64Logo: null
+                        Base64Logo: base64url
                       }
                     )
+
+                    getCustomers()
+                    setVisible(false)
                     toast.success(data.message)
                   } catch (e) {
                     console.error(e)
                   } finally {
                     setSubmitting(false)
-                    setVisible(false)
                   }
                 }}
               >
@@ -306,11 +564,11 @@ const CustomerManagement = ({ data }) => {
                         as={Input}
                       />
                       <Field
-                        name="CustomerCode"
+                        name="CustomerShortName"
                         required={true}
                         bordered
-                        label="Müşteri Kodu"
-                        placeholder="Müşteri Kodu"
+                        label="Müşteri Kısa Adı"
+                        placeholder="Müşteri Kısa Adı"
                         color="secondary"
                         as={Input}
                       />
@@ -359,7 +617,6 @@ const CustomerManagement = ({ data }) => {
                         <p className="absolute -top-3 text-sm left-3 text-[#7828c8] px-4 bg-white dark:bg-[#16181A]">
                           Müşteri Adresi
                         </p>
-
                         <div className="w-full">
                           <p className="text-[#7828c8] text-sm h-[24.5px] mb-1 ml-2">
                             İl
@@ -372,7 +629,6 @@ const CustomerManagement = ({ data }) => {
                             setter={setCityId}
                           />
                         </div>
-
                         <div className="w-full">
                           <p className="text-[#7828c8] text-[14px] mb-1 ml-2">
                             İlçe
@@ -385,7 +641,6 @@ const CustomerManagement = ({ data }) => {
                             setter={setTownId}
                           />
                         </div>
-
                         <div className="w-full">
                           <p className="text-[#7828c8] text-sm h-[24.5px] mb-1 ml-2">
                             Semt/Mahale
@@ -398,7 +653,6 @@ const CustomerManagement = ({ data }) => {
                             setter={setDistrictId}
                           />
                         </div>
-
                         <div className="w-full">
                           <p className="text-[#7828c8] h-[24.5px] text-sm mb-1 ml-2">
                             Cadde/Sokak
@@ -411,7 +665,6 @@ const CustomerManagement = ({ data }) => {
                             setter={setStreetId}
                           />
                         </div>
-
                         <Field
                           required={true}
                           bordered
@@ -420,25 +673,7 @@ const CustomerManagement = ({ data }) => {
                           placeholder="Adres Numarası"
                           color="secondary"
                           as={Input}
-                          /*onChange={(e) => {
-                            const { value: val } = e.target
-
-                            if (val.length > 5) return
-
-                            if (/^\d*[0-9a-fA-F]$/.test(val)) {
-                              setAddressNumber(
-                                val
-                                  .replace(/^(\d*)([a-fA-F])$/, '$1/$2')
-                                  .replace(/\/$/, '')
-                              )
-                            } else if (val.length === 0) {
-                              setAddressNumber('')
-                            } else {
-                              setAddressNumber(val)
-                            }
-                          }}*/
                         />
-
                         <Field
                           required={true}
                           name="AddressPart"
@@ -448,7 +683,6 @@ const CustomerManagement = ({ data }) => {
                           as={Input}
                           bordered
                         />
-
                         {hasError && (
                           <small className="text-red-800 font-semibold block p-2 tracking-tighter">
                             Lütfen adres kısmına mahalle, sokak ya da cadde
@@ -456,24 +690,29 @@ const CustomerManagement = ({ data }) => {
                           </small>
                         )}
 
-                        <Field
-                          name="Phone1"
-                          required={true}
-                          bordered
-                          as={Input}
-                          label="Telefon Numarası"
-                          placeholder="Telefon Numarası"
-                          color="secondary"
-                        />
+                        <div>
+                          <p className="text-[#7828c8] h-[24.5px] text-sm mb-1 ml-2">
+                            1. Telefon Numarası
+                          </p>
+                          <Field
+                            name="Phone1"
+                            as={InputMask}
+                            mask="(999) 999-9999"
+                            className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-[14px] text-gray-800"
+                          />
+                        </div>
 
-                        <Field
-                          bordered
-                          as={Input}
-                          name="Phone2"
-                          label="2. Telefon Numarası"
-                          placeholder="2. Telefon Numarası"
-                          color="secondary"
-                        />
+                        <div>
+                          <p className="text-[#7828c8] h-[24.5px] text-sm mb-1 ml-2">
+                            2. Telefon Numarası
+                          </p>
+                          <Field
+                            name="Phone2"
+                            as={InputMask}
+                            mask="(999) 999-9999"
+                            className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-[14px] text-gray-800"
+                          />
+                        </div>
 
                         <Field
                           required={true}
@@ -484,7 +723,6 @@ const CustomerManagement = ({ data }) => {
                           placeholder="Web Adresi"
                           color="secondary"
                         />
-
                         <Field
                           bordered
                           as={Input}
@@ -493,7 +731,6 @@ const CustomerManagement = ({ data }) => {
                           color="secondary"
                           name="Fax"
                         />
-
                         <Field
                           required={true}
                           bordered
@@ -503,7 +740,6 @@ const CustomerManagement = ({ data }) => {
                           color="secondary"
                           name="InfoMail"
                         />
-
                         <Field
                           bordered
                           label="Not"
@@ -646,16 +882,287 @@ const CustomerManagement = ({ data }) => {
                       disabled={isSubmitting}
                       flat
                     >
-                      MÜŞTERİ EKLE
+                      {modalType === 'add' ? (
+                        <p>MÜŞTERİ EKLE</p>
+                      ) : (
+                        <p>MÜŞTERİ DÜZENLE</p>
+                      )}
                     </Button>
                   </Form>
                 )}
               </Formik>
             </TabPanel>
+
+            <TabPanel value={value} index={1}>
+              <div className="flex items-center justify-between">
+                <div className="text-[#7408a6]">
+                  <b>{singleCustomer.CustomerCode}</b> /{' '}
+                  {singleCustomer.CustomerName} /{' '}
+                  {singleCustomer.CustomerShortName}
+                </div>
+                <Button
+                  icon={<BsShop size={20} fill="currentColor" />}
+                  color="secondary"
+                  flat
+                  onClick={() => {
+                    setVisible2(true)
+                    setInsideModalType('addBrand')
+                  }}
+                >
+                  Marka Ekle
+                </Button>
+              </div>
+
+              <Table
+                lined
+                headerLined
+                shadow={false}
+                aria-label="Example table with static content"
+                css={{
+                  height: 'auto',
+                  minWidth: '100%'
+                }}
+              >
+                <Table.Header>
+                  <Table.Column align="center">DNSN Kodu</Table.Column>
+                  <Table.Column align="center">Marka Yetkilisi</Table.Column>
+                  <Table.Column align="center">Marka Adı</Table.Column>
+                  <Table.Column align="center">Müşteri Temsilcisi</Table.Column>
+                  <Table.Column align="center">Satış Temsilcisi</Table.Column>
+                  <Table.Column align="center">Müşteri Durumu</Table.Column>
+                  <Table.Column align="center">Stok Durumu</Table.Column>
+                  <Table.Column align="center">Aksiyonlar</Table.Column>
+                </Table.Header>
+                <Table.Body>
+                  {brands.map((brand) => (
+                    <Table.Row key={brand.Id}>
+                      <Table.Cell>
+                        <div className="text-sm text-center">
+                          {brand.BrandCode}
+                        </div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">
+                          {brand.ContactId}
+                        </div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">{brand.Name}</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">
+                          {brand.CustomerRepresentative}
+                        </div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">
+                          {brand.SalesRepresentative}
+                        </div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">
+                          {brand.BrandStatus}
+                        </div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">{brand.Stock}</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-center">
+                          <div
+                            className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                          >
+                            <Tooltip content="Ürünler" color="secondary">
+                              <TbShoppingBag
+                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-purple-500 hover:scale-125 ${s['scale-onhover']}`}
+                              />
+                            </Tooltip>
+
+                            <Tooltip content="Düzenle" color="primary">
+                              <FiEdit2
+                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                              />
+                            </Tooltip>
+                          </div>
+                        </div>
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table>
+            </TabPanel>
+
+            <TabPanel value={value} index={2}>
+              <div className="flex items-center justify-between">
+                <div className="text-[#7408a6]">
+                  <b>{singleCustomer.CustomerCode}</b> /{' '}
+                  {singleCustomer.CustomerName} /{' '}
+                  {singleCustomer.CustomerShortName}
+                </div>
+                <Button
+                  icon={<TbShoppingBag size={20} />}
+                  color="secondary"
+                  flat
+                  onClick={() => {
+                    setVisible2(true)
+                    setInsideModalType('product')
+                  }}
+                >
+                  Ürün Ekle
+                </Button>
+              </div>
+              <Table
+                lined
+                headerLined
+                shadow={false}
+                aria-label="Example table with static content"
+                css={{
+                  height: 'auto',
+                  minWidth: '100%'
+                }}
+              >
+                <Table.Header>
+                  <Table.Column align="center">DNSN Kodu</Table.Column>
+                  <Table.Column align="center">
+                    <div className="mx-1">Müşteri Kısa Adı</div>
+                  </Table.Column>
+                  <Table.Column align="center">
+                    <div className="mx-1">Marka Adı</div>
+                  </Table.Column>
+                  <Table.Column align="center">
+                    <div className="mx-1">Ürün Çeşidi</div>
+                  </Table.Column>
+                  <Table.Column align="center">
+                    <div className="mx-1">Ürün Adı</div>
+                  </Table.Column>
+                  <Table.Column align="center">
+                    <div className="mx-1">Ürün Satış Adı</div>
+                  </Table.Column>
+                  <Table.Column align="center">
+                    <div className="mx-1">İlk Giriş Adedi</div>
+                  </Table.Column>
+                  <Table.Column align="center">
+                    Toplam Ek Giriş Adedi
+                  </Table.Column>
+                  <Table.Column align="center">
+                    Toplam Stok Giriş Adedi
+                  </Table.Column>
+                  <Table.Column align="center">Ek Hizmet Adedi</Table.Column>
+                  <Table.Column align="center">
+                    Ek Hizmetten İade Adedi
+                  </Table.Column>
+                  <Table.Column align="center">
+                    Toplam Dağıtım Adedi
+                  </Table.Column>
+                  <Table.Column align="center">
+                    Toplam Dağıtımdan İade Adedi
+                  </Table.Column>
+                  <Table.Column align="center">
+                    Toplam Hasarlı Adedi
+                  </Table.Column>
+                  <Table.Column align="center">
+                    Toplam Müşteriye İade Adedi
+                  </Table.Column>
+                  <Table.Column align="center">Toplam Stok Adedi</Table.Column>
+                  <Table.Column align="center">Aksiyonlar</Table.Column>
+                </Table.Header>
+                <Table.Body>
+                  {customers.map((customer) => (
+                    <Table.Row key={customer.CustomerId}>
+                      <Table.Cell>
+                        <div className="text-center">
+                          {customer.CustomerCode ? (
+                            <p className="text-sm font-semibold text-[#7408a6]">
+                              {customer.CustomerCode}
+                            </p>
+                          ) : (
+                            <p className="text-xs font-semibold text-[#ff4800]">
+                              Müşteri Tanımlanmadı.
+                            </p>
+                          )}
+                        </div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-sm text-center">-</div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-center">
+                          <div
+                            className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                          >
+                            <Tooltip content="Düzenle" color="primary">
+                              <FiEdit2
+                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                              />
+                            </Tooltip>
+                          </div>
+                        </div>
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table>
+            </TabPanel>
+
+            <TabPanel value={value} index={3}></TabPanel>
+
+            <TabPanel value={value} index={4}></TabPanel>
+
+            <TabPanel value={value} index={5}></TabPanel>
+
+            <TabPanel value={value} index={6}></TabPanel>
+
+            <TabPanel value={value} index={7}></TabPanel>
+
+            <TabPanel value={value} index={8}></TabPanel>
           </Modal.Body>
         </Modal>
         <Table
-          aria-label="Example table with static content"
+          striped
+          sticked
+          aria-label="Example static striped collection table"
           css={{
             height: 'auto',
             minWidth: '100%'
@@ -663,11 +1170,19 @@ const CustomerManagement = ({ data }) => {
         >
           <Table.Header>
             <Table.Column align="center">Logo</Table.Column>
+            <Table.Column align="center">DNSN Kodu</Table.Column>
+            <Table.Column align="center">Müşteri Kısa Adı</Table.Column>
             <Table.Column align="center">Müşteri Adı</Table.Column>
-            <Table.Column align="center">Müşteri Kodu</Table.Column>
+            <Table.Column align="center">Fatura Adı</Table.Column>
+            <Table.Column align="center">Sektör</Table.Column>
+            <Table.Column align="center">Lokasyon</Table.Column>
+            <Table.Column align="center">Cari Bakiye</Table.Column>
+            <Table.Column align="center">Müşteri Temsilcisi</Table.Column>
+            <Table.Column align="center">Satış Temsilcisi</Table.Column>
             <Table.Column align="center">Telefon</Table.Column>
             <Table.Column align="center">Durum</Table.Column>
             <Table.Column align="center">Çalışma Durumu</Table.Column>
+            <Table.Column align="center">Stok Durumu</Table.Column>
             <Table.Column align="center">Aksiyonlar</Table.Column>
           </Table.Header>
           <Table.Body>
@@ -676,7 +1191,7 @@ const CustomerManagement = ({ data }) => {
                 <Table.Cell>
                   <div className="flex items-center justify-center w-full">
                     <Image
-                      src="/logo.png"
+                      src={customer.Base64Logo ?? '/logo.png'}
                       width={50}
                       height={50}
                       alt="brand_logo"
@@ -684,31 +1199,66 @@ const CustomerManagement = ({ data }) => {
                   </div>
                 </Table.Cell>
                 <Table.Cell>
-                  <div className="text-center">{customer.CustomerName}</div>
+                  <div className="text-center">
+                    {customer.CustomerCode ? (
+                      <p className="text-sm font-semibold text-[#7408a6]">
+                        {customer.CustomerCode}
+                      </p>
+                    ) : (
+                      <p className="text-xs font-semibold text-[#ff4800]">
+                        Müşteri Tanımlanmadı.
+                      </p>
+                    )}
+                  </div>
                 </Table.Cell>
                 <Table.Cell>
-                  <div className="text-center">{customer.CustomerCode}</div>
+                  <div className="text-sm text-center">
+                    {customer.CustomerShortName}
+                  </div>
                 </Table.Cell>
                 <Table.Cell>
-                  <div className="text-center">{customer.Phone1}</div>
+                  <div className="text-sm text-center">
+                    {customer.CustomerName}
+                  </div>
+                </Table.Cell>
+                <Table.Cell>
+                  <div className="text-sm text-center">-</div>
+                </Table.Cell>
+                <Table.Cell>
+                  <div className="text-sm text-center">-</div>
+                </Table.Cell>
+                <Table.Cell>
+                  <div className="text-sm text-center">-</div>
+                </Table.Cell>
+                <Table.Cell>
+                  <div className="text-sm text-center">-</div>
+                </Table.Cell>
+                <Table.Cell>
+                  <div className="text-sm text-center">-</div>
+                </Table.Cell>
+                <Table.Cell>
+                  <div className="text-sm text-center">-</div>
+                </Table.Cell>
+                <Table.Cell>
+                  <div className="text-sm text-center">{customer.Phone1}</div>
                 </Table.Cell>
                 <Table.Cell>
                   {customer.StatusId === 1 && (
-                    <div className="text-center">
+                    <div className="text-sm text-center">
                       <Badge color="primary" variant="flat">
                         Potansiyel
                       </Badge>
                     </div>
                   )}
                   {customer.StatusId === 2 && (
-                    <div className="text-center">
+                    <div className="text-sm text-center">
                       <Badge color="success" variant="flat">
                         Aday
                       </Badge>
                     </div>
                   )}
                   {customer.StatusId === 3 && (
-                    <div className="text-center">
+                    <div className="text-sm text-center">
                       <Badge color="secondary" variant="flat">
                         Müşteri
                       </Badge>
@@ -739,6 +1289,9 @@ const CustomerManagement = ({ data }) => {
                   )}
                 </Table.Cell>
                 <Table.Cell>
+                  <div className="text-sm text-center">-</div>
+                </Table.Cell>
+                <Table.Cell>
                   <div className="text-center">
                     <div
                       className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
@@ -746,10 +1299,17 @@ const CustomerManagement = ({ data }) => {
                       <Tooltip content="Düzenle" color="primary">
                         <FiEdit2
                           onClick={() => {
+                            if (customer.Base64Logo) {
+                              setPreviewMode(customer.Base64Logo)
+                            }
+                            setCityId(customer.CityId)
+                            setTownId(customer.TownId)
+                            setDistrictId(customer.DistrictId)
+                            setStreetId(customer.StreetId)
                             setVisible(true)
-                            console.log(customer)
                             setModalType('edit')
                             setSingleCustomer(customer)
+                            setEditCustomerId(customer.CustomerId)
                           }}
                           className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
                         />

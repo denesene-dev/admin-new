@@ -19,7 +19,6 @@ import { useImageStore } from '@/store'
 import { toast } from 'react-toastify'
 
 const initialValues = {
-  CustomerCode: '',
   CustomerName: '',
   Phone1: '',
   Phone2: '',
@@ -38,7 +37,7 @@ const initialValues = {
   StatusText: '',
   CandidateCustomerDate: null,
   PotentialCustomerRecordDate: '',
-  ActivationId: null,
+  Active: null,
   AddressPart: null,
   AddressNote: null,
   AddressNumber: null,
@@ -279,17 +278,19 @@ const CustomerManagement = ({ data }) => {
                       'https://m.dnsn.com.tr/customer',
                       {
                         ...values,
-                        Active: Number(values.ActivationId),
+                        Active: Number(values.Active),
                         StatusId: Number(values.StatusId),
-                        Base64Logo: null
+                        Base64Logo: null,
+                        Phone1: `+90${values.Phone1}`,
+                        Phone2: `+90${values.Phone2}`
                       }
                     )
                     toast.success(data.message)
+                    setVisible(false)
                   } catch (e) {
                     console.error(e)
                   } finally {
                     setSubmitting(false)
-                    setVisible(false)
                   }
                 }}
               >
@@ -306,10 +307,10 @@ const CustomerManagement = ({ data }) => {
                         as={Input}
                       />
                       <Field
-                        name="CustomerCode"
+                        name="CustomerShortName"
                         required={true}
                         bordered
-                        label="Müşteri Kodu"
+                        label="Müşteri Kısa Adı"
                         placeholder="Müşteri Kodu"
                         color="secondary"
                         as={Input}

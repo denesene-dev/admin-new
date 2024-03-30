@@ -42,7 +42,8 @@ const ImagePicker = () => {
   const [preview, setPreview] = React.useState(null)
   const [isDragging, setIsDragging] = React.useState(false)
 
-  const { setBinaryData, isDataAvailable, previewMode, reset } = useImageStore()
+  const { setBinaryData, isDataAvailable, previewMode, setBase64URL, reset } =
+    useImageStore()
   const inputRef = React.useRef(null)
 
   const imagePreviewLink = previewMode.isEnabled
@@ -56,6 +57,7 @@ const ImagePicker = () => {
 
       fileReader.onload = (e) => {
         if (e.target) {
+          setBase64URL(`data:${file.type};base64,${btoa(e.target.result)}`)
           setPreview(e.target.result)
         }
       }
