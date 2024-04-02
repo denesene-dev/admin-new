@@ -23,8 +23,8 @@ const useImageStore = create()((set, get) => ({
 
   postImage: async (url, base = process.env.NEXT_PUBLIC_API_URL) => {
     try {
-      await axios.post(base + url, get().binaryData)
-      return true
+      const { data } = await axios.post(base + url, get().binaryData)
+      return data
     } catch (error) {
       console.error(error)
       return false

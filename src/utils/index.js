@@ -8,6 +8,9 @@ export const API_URL = process.env['NEXT_PUBLIC_API_URL']
 export const BASE_URL = process.env['NEXT_PUBLIC_BASE_URL']
 export const CRPTOJS_SECRET = process.env['NEXT_PUBLIC_CRYPTOJS_SECRET']
 
+export const UNEXPECTED_ERR =
+  'Bir sorun oluştu, lütfen daha sonra tekrar deneyin'
+
 export const encryptData = (name, data) => {
   const jsonData = JSON.stringify(data)
   const encrypted = CryptoJS.AES.encrypt(jsonData, CRPTOJS_SECRET)
