@@ -21,7 +21,7 @@ import {
   TbUserPlus,
   TbWorld
 } from 'react-icons/tb'
-import { FiEdit2 } from 'react-icons/fi'
+import { FiEdit2, FiSave } from 'react-icons/fi'
 import { useEffect, useState, useLayoutEffect, useCallback } from 'react'
 import axios from 'axios'
 import Image from 'next/image'
@@ -33,7 +33,10 @@ import { useImageStore } from '@/store'
 import { toast } from 'react-toastify'
 import InputMask from 'react-input-mask'
 import { BsShop } from 'react-icons/bs'
+import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete'
 import { set } from 'date-fns'
+
+const filter = createFilterOptions()
 
 const initialValues = {
   CustomerCode: '',
@@ -125,9 +128,12 @@ const CustomerManagement = ({ data }) => {
   const [customers, setCustomers] = useState([])
   const [contacts, setContacts] = useState([])
   const [brands, setBrands] = useState([])
+  const [products, setProducts] = useState([])
+  const [brandProducts, setBrandProducts] = useState([])
   const [pgroups, setPGroups] = useState([])
   const [singleCustomer, setSingleCustomer] = useState([])
   const [singleBrand, setSingleBrand] = useState(null)
+  const [singleProduct, setSingleProduct] = useState(null)
   const [admins, setAdmins] = useState([])
   const [cities, setCities] = useState([])
   const [towns, setTowns] = useState([])
@@ -154,11 +160,15 @@ const CustomerManagement = ({ data }) => {
     setVisible(false)
     reset()
     setValue(0)
+    setProducts([])
+    setBrandProducts([])
   }
 
   const closeHandler2 = () => {
     setVisible2(false)
     setSingleBrand(null)
+    setSingleProduct(null)
+    setPMValue(0)
     reset()
   }
 
@@ -206,6 +216,30 @@ const CustomerManagement = ({ data }) => {
       }
     )
     setContacts(data)
+  }
+
+  const getCustomerProducts = async (customerId) => {
+    const { data } = await axios.get(
+      `https://m.dnsn.com.tr/customer/${customerId}/products`,
+      {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      }
+    )
+    setProducts(data)
+  }
+
+  const getBrandProducts = async (brandId) => {
+    const { data } = await axios.get(
+      `https://m.dnsn.com.tr/brand/${brandId}/products`,
+      {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      }
+    )
+    setBrandProducts(data)
   }
 
   useEffect(() => {
@@ -413,7 +447,7 @@ const CustomerManagement = ({ data }) => {
                     const { method, endpoint } =
                       submitConifguration[insideModalType]
 
-                    if (!isDataAvailable) {
+                    if (insideModalType === 'addBrand' && !isDataAvailable) {
                       toast.error('Lütfen markaya ait ürün resmi yükleyiniz.')
                       setSubmitting(false)
                       return
@@ -440,27 +474,32 @@ const CustomerManagement = ({ data }) => {
                       }
                     )
 
-                    const BrandPhoto = await postImage(
-                      `/UploadBrandPhoto?id=${data.id}`
-                    )
+                    if (isDataAvailable) {
+                      const BrandPhoto = await postImage(
+                        `/UploadBrandPhoto?id=${
+                          insideModalType === 'addBrand'
+                            ? data.id
+                            : singleBrand.BrandId
+                        }`
+                      )
 
-                    console.log(singleBrand)
-                    await axios.put(
-                      `https://m.dnsn.com.tr/brand/${
-                        insideModalType === 'addBrand'
-                          ? data.id
-                          : singleBrand.BrandId
-                      }/brand-photo`,
-                      { photoUrl: BrandPhoto }
-                    )
+                      await axios.put(
+                        `https://m.dnsn.com.tr/brand/${
+                          insideModalType === 'addBrand'
+                            ? data.id
+                            : singleBrand.BrandId
+                        }/brand-photo`,
+                        { photoUrl: BrandPhoto }
+                      )
 
-                    if (BrandPhoto === false) {
-                      toast.error(UNEXPECTED_ERR)
-                      setSubmitting(false)
-                      return
+                      if (BrandPhoto === false) {
+                        toast.error(UNEXPECTED_ERR)
+                        setSubmitting(false)
+                        return
+                      }
                     }
 
-                    console.log(BrandPhoto)
+                    await getCustomerBrands()
 
                     toast.success(data.message)
                     closeHandler2()
@@ -723,6 +762,57 @@ const CustomerManagement = ({ data }) => {
               </Formik>
             </div>
           )}
+
+          {insideModalType === 'brandProducts' && (
+            <div>
+              <Table
+                lined
+                compact
+                shadow={false}
+                aria-label="Example table with static content"
+                css={{
+                  height: 'auto',
+                  minWidth: '100%'
+                }}
+              >
+                <Table.Header>
+                  <Table.Column>Ürün Fotoğrafı</Table.Column>
+                  <Table.Column>Ürün Adı</Table.Column>
+                  <Table.Column>Ürün Kısa Adı</Table.Column>
+                  <Table.Column>Ürün Açıklaması</Table.Column>
+                </Table.Header>
+                <Table.Body>
+                  {brandProducts.map((product) => (
+                    <Table.Row key="1">
+                      <Table.Cell>
+                        <div className="flex items-center justify-center w-[50px] h-[50px]">
+                          <Image
+                            src={`https://api.dnsn.com.tr/FileManager/DNSN/ProductPhotos/${product.ProductPhoto}`}
+                            width={50}
+                            height={50}
+                            alt="ürün"
+                            className="object-contain"
+                          />
+                        </div>
+                      </Table.Cell>
+                      <Table.Cell>{product.ProductName}</Table.Cell>
+                      <Table.Cell>{product.ProductSalesName}</Table.Cell>
+                      <Table.Cell>
+                        {product?.ProductDetails?.length > 0 ? (
+                          <p className="text-sm">
+                            {product?.ProductDetail?.slice(0, 30) + '...'}
+                          </p>
+                        ) : (
+                          <p className="text-sm">Açıklama bulunamadı.</p>
+                        )}
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+              </Table>
+            </div>
+          )}
+
           {(insideModalType === 'addProduct' ||
             insideModalType === 'editProduct') && (
             <>
@@ -741,46 +831,40 @@ const CustomerManagement = ({ data }) => {
                   </p>
                   <Formik
                     initialValues={
-                      singleBrand
+                      singleProduct
                         ? {
-                            Name: singleBrand.BrandName,
-                            BrandDetail: singleBrand.BrandDetail,
-                            EstablishmentDate: formatDateTime(
-                              singleBrand.EstablishmentDate
-                            ),
-                            ProductGroups: singleBrand.ProductGroups,
-                            CountryId: singleBrand.CountryId,
-                            WebAddress: singleBrand.WebAddress,
-                            Phone: singleBrand.Phone,
-                            FacebookUrl: singleBrand.FacebookUrl,
-                            InstagramUrl: singleBrand.InstagramUrl,
-                            XUrl: singleBrand.XUrl,
-                            YoutubeUrl: singleBrand.YoutubeUrl,
-                            LinkedInUrl: singleBrand.LinkedInUrl,
-                            ContactId: singleBrand.ContactId,
-                            SalesRepresentative:
-                              singleBrand.SalesRepresentative,
-                            CustomerRepresentative:
-                              singleBrand.CustomerRepresentative,
-                            StatusId: singleBrand.StatusId
+                            SectorId: singleProduct.SectorId,
+                            BrandId: singleProduct.BrandId,
+                            ContactId: singleProduct.ContactId,
+                            ProductName: singleProduct.ProductName,
+                            ProductSalesName: singleProduct.ProductSalesName,
+                            ProductPhoto: singleProduct.ProductPhoto,
+                            ProductDetail: singleProduct.ProductDetail,
+                            ProductGroupId: singleProduct.ProductGroupId,
+                            WebAddress: singleProduct.WebAddress,
+                            FacebookUrl: singleProduct.FacebookUrl,
+                            InstagramUrl: singleProduct.InstagramUrl,
+                            LinkedInUrl: singleProduct.LinkedInUrl,
+                            XUrl: singleProduct.XUrl,
+                            YoutubeUrl: singleProduct.YoutubeUrl,
+                            Phone: singleProduct.Phone
                           }
                         : {
-                            Name: '',
-                            BrandDetail: '',
-                            EstablishmentDate: '',
-                            ProductGroups: '',
-                            CountryId: 0,
+                            SectorId: 0,
+                            BrandId: 0,
+                            ContactId: 0,
+                            ProductName: '',
+                            ProductSalesName: '',
+                            ProductPhoto: '',
+                            ProductDetail: '',
+                            ProductGroupId: 0,
                             WebAddress: '',
-                            Phone: '',
                             FacebookUrl: '',
                             InstagramUrl: '',
+                            LinkedInUrl: '',
                             XUrl: '',
                             YoutubeUrl: '',
-                            LinkedInUrl: '',
-                            ContactId: 0,
-                            SalesRepresentative: 0,
-                            CustomerRepresentative: 0,
-                            StatusId: 0
+                            Phone: ''
                           }
                     }
                     onSubmit={async (values, { setSubmitting }) => {
@@ -789,12 +873,12 @@ const CustomerManagement = ({ data }) => {
                         const customerId = singleCustomer.CustomerId
 
                         const submitConifguration = {
-                          addBrand: {
-                            endpoint: `/customer/${customerId}/brand`,
+                          addProduct: {
+                            endpoint: `/customer/${customerId}/product`,
                             method: 'post'
                           },
-                          editBrand: {
-                            endpoint: `/brand/${singleBrand.BrandId}`,
+                          editProduct: {
+                            endpoint: `/product/${singleProduct.ProductId}`,
                             method: 'put'
                           }
                         }
@@ -802,9 +886,7 @@ const CustomerManagement = ({ data }) => {
                           submitConifguration[insideModalType]
 
                         if (!isDataAvailable) {
-                          toast.error(
-                            'Lütfen markaya ait ürün resmi yükleyiniz.'
-                          )
+                          toast.error('Lütfen ürün resmi yükleyiniz.')
                           setSubmitting(false)
                           return
                         }
@@ -813,7 +895,7 @@ const CustomerManagement = ({ data }) => {
                           `https://m.dnsn.com.tr/${endpoint}`,
                           {
                             ...values,
-                            BrandPhoto: base64url
+                            ProductPhoto: base64url
                           }
                         )
                         toast.success(data.message)
@@ -830,7 +912,7 @@ const CustomerManagement = ({ data }) => {
                       <div className="flex flex-col gap-3">
                         <div className="grid grid-cols-3 gap-x-4 gap-y-2">
                           <Field
-                            name="Name"
+                            name="ProductName"
                             required={true}
                             bordered
                             label="Ürün Raf Satış Adı"
@@ -839,7 +921,7 @@ const CustomerManagement = ({ data }) => {
                             as={Input}
                           />
                           <Field
-                            name="Name"
+                            name="ProductSalesName"
                             required={true}
                             bordered
                             label="Ürün Kısa Adı"
@@ -956,7 +1038,7 @@ const CustomerManagement = ({ data }) => {
                             Ürün Sektörü
                           </p>
                           <Field
-                            name="ProductGroups"
+                            name="SectorId"
                             as="select"
                             required={true}
                             className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
@@ -975,7 +1057,7 @@ const CustomerManagement = ({ data }) => {
 
                       <div className="flex items-center w-full my-3">
                         <Field
-                          name="BrandDetail"
+                          name="ProductDetail"
                           required={true}
                           bordered
                           label="Ürün Hakkında"
@@ -1020,12 +1102,12 @@ const CustomerManagement = ({ data }) => {
                           </div>
                         </div>
                       ) : (
-                        <p>ÜRÜN DÜZENLE</p>
+                        ''
                       )}
                       <Button
                         flat
                         color="secondary"
-                        className="w-full mb-3"
+                        className="w-full -mb-5"
                         type="submit"
                       >
                         {insideModalType === 'addProduct' ? (
@@ -1093,9 +1175,9 @@ const CustomerManagement = ({ data }) => {
                           <option value={0} selected hidden>
                             Seçiniz
                           </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
+                          <option value={1}>Erkek</option>
+                          <option value={2}>Kadın</option>
+                          <option value={3}>Her ikisi de</option>
                         </Field>
                       </div>
 
@@ -1294,9 +1376,11 @@ const CustomerManagement = ({ data }) => {
                           <option value={0} selected hidden>
                             Seçiniz
                           </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
+                          <option value={1}>(1946 - 1964) Baby Boomer</option>
+                          <option value={2}>(1965 - 1979) X Kuşağı</option>
+                          <option value={3}>(1980 - 1999) Y Kuşağı</option>
+                          <option value={4}>(2000 - 2012) Z Kuşağı</option>
+                          <option value={5}>(2013 +) Alpha Kuşağı</option>
                         </Field>
                       </div>
 
@@ -1395,6 +1479,14 @@ const CustomerManagement = ({ data }) => {
                         </Field>
                       </div>
                     </div>
+                    <Button
+                      flat
+                      color="secondary"
+                      className=" mt-6 -mb-5 w-full"
+                    >
+                      <FiSave size={20} className="mr-2" />
+                      KAYDET
+                    </Button>
                   </Form>
                 </Formik>
               </TabPanel>
@@ -1460,6 +1552,7 @@ const CustomerManagement = ({ data }) => {
                 <Tab
                   label="Ürün Bilgileri"
                   disabled={editCustomerId === null}
+                  onClick={() => getCustomerProducts(singleCustomer.CustomerId)}
                 />
                 <Tab
                   label="Çalışan Bilgileri"
@@ -1855,7 +1948,7 @@ const CustomerManagement = ({ data }) => {
 
                     <Button
                       color="secondary"
-                      className="mt-3"
+                      className="mt-3 -mb-5"
                       type="submit"
                       disabled={isSubmitting}
                       flat
@@ -1915,7 +2008,7 @@ const CustomerManagement = ({ data }) => {
                   {brands.map((brand) => (
                     <Table.Row key={brand.Id}>
                       <Table.Cell>
-                        <div className="text-sm text-center">
+                        <div className="text-sm text-center font-semibold text-[#7408a6]">
                           {brand.BrandCode}
                         </div>
                       </Table.Cell>
@@ -1968,6 +2061,11 @@ const CustomerManagement = ({ data }) => {
                       <Table.Cell>
                         <div className="text-center">
                           <div
+                            onClick={() => {
+                              setInsideModalType('brandProducts')
+                              getBrandProducts(brand.BrandId)
+                              setVisible2(true)
+                            }}
                             className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
                           >
                             <Tooltip content="Ürünler" color="secondary">
@@ -1980,7 +2078,9 @@ const CustomerManagement = ({ data }) => {
                               <FiEdit2
                                 onClick={() => {
                                   setSingleBrand(brand)
-                                  console.log(brand)
+                                  if (brand.BrandPhoto) {
+                                    setPreviewMode(brand.BrandPhoto)
+                                  }
                                   setInsideModalType('editBrand')
                                   setVisible2(true)
                                 }}
@@ -2028,9 +2128,6 @@ const CustomerManagement = ({ data }) => {
                 <Table.Header>
                   <Table.Column align="center">DNSN Kodu</Table.Column>
                   <Table.Column align="center">
-                    <div className="mx-1">Müşteri Kısa Adı</div>
-                  </Table.Column>
-                  <Table.Column align="center">
                     <div className="mx-1">Marka Adı</div>
                   </Table.Column>
                   <Table.Column align="center">
@@ -2071,35 +2168,40 @@ const CustomerManagement = ({ data }) => {
                   <Table.Column align="center">Aksiyonlar</Table.Column>
                 </Table.Header>
                 <Table.Body>
-                  {customers.map((customer) => (
-                    <Table.Row key={customer.CustomerId}>
+                  {products.map((product) => (
+                    <Table.Row key={product.CustomerId}>
                       <Table.Cell>
                         <div className="text-center">
-                          {customer.CustomerCode ? (
+                          {product.ProductCode ? (
                             <p className="text-sm font-semibold text-[#7408a6]">
-                              {customer.CustomerCode}
+                              {product.ProductCode}
                             </p>
                           ) : (
                             <p className="text-xs font-semibold text-[#ff4800]">
-                              Müşteri Tanımlanmadı.
+                              Ürün Tanımlanamadı.
                             </p>
                           )}
                         </div>
                       </Table.Cell>
                       <Table.Cell>
-                        <div className="text-sm text-center">-</div>
+                        <div className="text-sm text-center">
+                          {product.Name}
+                        </div>
                       </Table.Cell>
                       <Table.Cell>
-                        <div className="text-sm text-center">-</div>
+                        <div className="text-sm text-center">
+                          {product.ProductSalesName}
+                        </div>
                       </Table.Cell>
                       <Table.Cell>
-                        <div className="text-sm text-center">-</div>
+                        <div className="text-sm text-center">
+                          {product.ProductName}
+                        </div>
                       </Table.Cell>
                       <Table.Cell>
-                        <div className="text-sm text-center">-</div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm text-center">-</div>
+                        <div className="text-sm text-center">
+                          {product.ProductSalesName}
+                        </div>
                       </Table.Cell>
                       <Table.Cell>
                         <div className="text-sm text-center">-</div>
@@ -2139,6 +2241,12 @@ const CustomerManagement = ({ data }) => {
                             <Tooltip content="Düzenle" color="primary">
                               <FiEdit2
                                 onClick={() => {
+                                  setSingleProduct(product)
+                                  if (product.ProductPhoto) {
+                                    setPreviewMode(
+                                      `https://api.dnsn.com.tr/FileManager/DNSN/ProductPhotos/${product.ProductPhoto}`
+                                    )
+                                  }
                                   setVisible2(true)
                                   setInsideModalType('editProduct')
                                 }}
