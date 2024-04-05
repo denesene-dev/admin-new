@@ -33,6 +33,10 @@ div[data-overlay-container='true'] {
   color: #fff !important;
 }
 
+.MuiAutocomplete-popper {
+  z-index: 99999999 !important;
+}
+
 .ql-toolbar.ql-snow {
   position: sticky !important;
   top: 0 !important;

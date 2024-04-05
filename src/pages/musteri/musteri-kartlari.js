@@ -33,10 +33,7 @@ import { useImageStore } from '@/store'
 import { toast } from 'react-toastify'
 import InputMask from 'react-input-mask'
 import { BsShop } from 'react-icons/bs'
-import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete'
-import { set } from 'date-fns'
-
-const filter = createFilterOptions()
+import SpecialAutocomplete from '@/components/custom/multipleCreatableAutocomplete'
 
 const initialValues = {
   CustomerCode: '',
@@ -1020,7 +1017,7 @@ const CustomerManagement = ({ data }) => {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4 mt-3">
+                      <div className="grid grid-cols-3 gap-4 mt-3">
                         <div>
                           <p className="text-[#7828c8] h-[24.5px] text-sm">
                             Ürün Müşteri Hattı
@@ -1051,6 +1048,31 @@ const CustomerManagement = ({ data }) => {
                                 {sec.Name}
                               </option>
                             ))}
+                          </Field>
+                        </div>
+
+                        <div className="w-full">
+                          <p className="text-[#7828c8] text-sm mb-1">
+                            Ürün Durumu
+                          </p>
+                          <Field
+                            name="SectorId"
+                            as="select"
+                            required={true}
+                            className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
+                          >
+                            <option value={0} selected hidden>
+                              Seçiniz
+                            </option>
+                            <option key={1} value={1}>
+                              Aktif
+                            </option>
+                            <option key={2} value={2}>
+                              Pasif
+                            </option>
+                            <option key={3} value={3}>
+                              Kayıp
+                            </option>
                           </Field>
                         </div>
                       </div>
@@ -1124,6 +1146,9 @@ const CustomerManagement = ({ data }) => {
                 <Formik>
                   <Form>
                     <div className="grid grid-cols-3 gap-4">
+                      <div className="w-full flex items-center justify-center">
+                        <SpecialAutocomplete />
+                      </div>
                       <div className="w-full">
                         <p className="text-[#7828c8] text-sm mb-1">
                           Ürün Kategorisi
