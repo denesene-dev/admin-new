@@ -833,6 +833,7 @@ const CustomerManagement = ({ data }) => {
                             SectorId: singleProduct.SectorId,
                             BrandId: singleProduct.BrandId,
                             ContactId: singleProduct.ContactId,
+                            StatusId: singleProduct.StatusId,
                             ProductName: singleProduct.ProductName,
                             ProductSalesName: singleProduct.ProductSalesName,
                             ProductPhoto: singleProduct.ProductPhoto,
@@ -850,6 +851,7 @@ const CustomerManagement = ({ data }) => {
                             SectorId: 0,
                             BrandId: 0,
                             ContactId: 0,
+                            StatusId: 0,
                             ProductName: '',
                             ProductSalesName: '',
                             ProductPhoto: '',
@@ -1056,7 +1058,7 @@ const CustomerManagement = ({ data }) => {
                             Ürün Durumu
                           </p>
                           <Field
-                            name="SectorId"
+                            name="StatusId"
                             as="select"
                             required={true}
                             className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
