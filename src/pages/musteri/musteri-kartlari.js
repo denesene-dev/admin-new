@@ -147,7 +147,8 @@ const CustomerManagement = ({ data }) => {
   const [modalType, setModalType] = useState('add')
   const [insideModalType, setInsideModalType] = useState('')
 
-  const { postImage, isDataAvailable, reset, setPreviewMode } = useImageStore()
+  const { base64url, postImage, isDataAvailable, reset, setPreviewMode } =
+    useImageStore()
 
   const handleChange = (event, newValue) => {
     setValue(newValue)
@@ -838,7 +839,6 @@ const CustomerManagement = ({ data }) => {
                             ProductSalesName: singleProduct.ProductSalesName,
                             ProductPhoto: singleProduct.ProductPhoto,
                             ProductDetail: singleProduct.ProductDetail,
-                            ProductGroupId: singleProduct.ProductGroupId,
                             WebAddress: singleProduct.WebAddress,
                             FacebookUrl: singleProduct.FacebookUrl,
                             InstagramUrl: singleProduct.InstagramUrl,
@@ -856,7 +856,6 @@ const CustomerManagement = ({ data }) => {
                             ProductSalesName: '',
                             ProductPhoto: '',
                             ProductDetail: '',
-                            ProductGroupId: 0,
                             WebAddress: '',
                             FacebookUrl: '',
                             InstagramUrl: '',
@@ -869,15 +868,14 @@ const CustomerManagement = ({ data }) => {
                     onSubmit={async (values, { setSubmitting }) => {
                       try {
                         setSubmitting(true)
-                        const customerId = singleCustomer.CustomerId
 
                         const submitConifguration = {
                           addProduct: {
-                            endpoint: `/customer/${customerId}/product`,
+                            endpoint: `/product`,
                             method: 'post'
                           },
                           editProduct: {
-                            endpoint: `/product/${singleProduct.ProductId}`,
+                            endpoint: `/product/${singleProduct?.ProductId}`,
                             method: 'put'
                           }
                         }
@@ -889,12 +887,18 @@ const CustomerManagement = ({ data }) => {
                           setSubmitting(false)
                           return
                         }
+                        console.log(insideModalType)
 
                         const { data } = await axios[method](
-                          `https://m.dnsn.com.tr/${endpoint}`,
+                          `https://m.dnsn.com.tr${endpoint}`,
                           {
                             ...values,
-                            ProductPhoto: base64url
+                            ProductPhoto: base64url,
+                            StatusId: Number(values.StatusId),
+                            ContactId: Number(values.ContactId),
+                            BrandId: Number(values.BrandId),
+                            SectorId: Number(values.SectorId),
+                            ProductGroupId: Number(values.ProductGroupId)
                           }
                         )
                         toast.success(data.message)
@@ -1019,7 +1023,7 @@ const CustomerManagement = ({ data }) => {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-4 mt-3">
+                      <div className="grid grid-cols-4 gap-4 mt-3">
                         <div>
                           <p className="text-[#7828c8] h-[24.5px] text-sm">
                             Ürün Müşteri Hattı
@@ -1030,6 +1034,52 @@ const CustomerManagement = ({ data }) => {
                             mask="(999) 999-9999"
                             className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-[14px] text-gray-800"
                           />
+                        </div>
+
+                        <div className="w-full">
+                          <p className="text-[#7828c8] text-sm mb-1">
+                            Ürün Markası
+                          </p>
+                          <Field
+                            name="BrandId"
+                            as="select"
+                            required={true}
+                            className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
+                          >
+                            <option value={0} selected hidden>
+                              Seçiniz
+                            </option>
+                            {brands.map((brand) => (
+                              <option key={brand.BrandId} value={brand.BrandId}>
+                                {brand.BrandName}
+                              </option>
+                            ))}
+                          </Field>
+                        </div>
+
+                        <div className="w-full">
+                          <p className="text-[#7828c8] text-sm mb-1">
+                            Ürün Durumu
+                          </p>
+                          <Field
+                            name="StatusId"
+                            as="select"
+                            required={true}
+                            className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
+                          >
+                            <option value={0} selected hidden>
+                              Seçiniz
+                            </option>
+                            <option key={3} value={1}>
+                              Aktif
+                            </option>
+                            <option key={2} value={2}>
+                              Pasif
+                            </option>
+                            <option key={1} value={3}>
+                              Kayıp
+                            </option>
+                          </Field>
                         </div>
 
                         <div className="w-full">
@@ -1050,31 +1100,6 @@ const CustomerManagement = ({ data }) => {
                                 {sec.Name}
                               </option>
                             ))}
-                          </Field>
-                        </div>
-
-                        <div className="w-full">
-                          <p className="text-[#7828c8] text-sm mb-1">
-                            Ürün Durumu
-                          </p>
-                          <Field
-                            name="StatusId"
-                            as="select"
-                            required={true}
-                            className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                          >
-                            <option value={0} selected hidden>
-                              Seçiniz
-                            </option>
-                            <option key={1} value={1}>
-                              Aktif
-                            </option>
-                            <option key={2} value={2}>
-                              Pasif
-                            </option>
-                            <option key={3} value={3}>
-                              Kayıp
-                            </option>
                           </Field>
                         </div>
                       </div>
@@ -1579,7 +1604,10 @@ const CustomerManagement = ({ data }) => {
                 <Tab
                   label="Ürün Bilgileri"
                   disabled={editCustomerId === null}
-                  onClick={() => getCustomerProducts(singleCustomer.CustomerId)}
+                  onClick={() => {
+                    getCustomerBrands()
+                    getCustomerProducts(singleCustomer.CustomerId)
+                  }}
                 />
                 <Tab
                   label="Çalışan Bilgileri"
@@ -2088,15 +2116,15 @@ const CustomerManagement = ({ data }) => {
                       <Table.Cell>
                         <div className="text-center">
                           <div
-                            onClick={() => {
-                              setInsideModalType('brandProducts')
-                              getBrandProducts(brand.BrandId)
-                              setVisible2(true)
-                            }}
                             className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
                           >
                             <Tooltip content="Ürünler" color="secondary">
                               <TbShoppingBag
+                                onClick={() => {
+                                  setInsideModalType('brandProducts')
+                                  getBrandProducts(brand.BrandId)
+                                  setVisible2(true)
+                                }}
                                 className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-purple-500 hover:scale-125 ${s['scale-onhover']}`}
                               />
                             </Tooltip>
@@ -2120,6 +2148,15 @@ const CustomerManagement = ({ data }) => {
                     </Table.Row>
                   ))}
                 </Table.Body>
+                {brands.length > 10 && (
+                  <Table.Pagination
+                    rounded
+                    color="secondary"
+                    align="center"
+                    rowsPerPage={10}
+                    onPageChange={(page) => console.log({ page })}
+                  />
+                )}
               </Table>
             </TabPanel>
 
@@ -2286,6 +2323,15 @@ const CustomerManagement = ({ data }) => {
                     </Table.Row>
                   ))}
                 </Table.Body>
+                {products.length > 9 && (
+                  <Table.Pagination
+                    rounded
+                    color="secondary"
+                    align="center"
+                    rowsPerPage={10}
+                    onPageChange={(page) => console.log({ page })}
+                  />
+                )}
               </Table>
             </TabPanel>
 
