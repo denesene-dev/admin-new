@@ -33,7 +33,13 @@ import { useImageStore } from '@/store'
 import { toast } from 'react-toastify'
 import InputMask from 'react-input-mask'
 import { BsShop } from 'react-icons/bs'
-import SpecialAutocomplete from '@/components/custom/multipleCreatableAutocomplete'
+import {
+  ISelect,
+  ISelectProvider,
+  SubmitButton,
+  Wrapper
+} from '@/components/custom/iSelect'
+import ProductCategory from '@/components/custom/ProductCategory'
 
 const initialValues = {
   CustomerCode: '',
@@ -899,6 +905,13 @@ const CustomerManagement = ({ data }) => {
                             BrandId: Number(values.BrandId),
                             SectorId: Number(values.SectorId),
                             ProductGroupId: Number(values.ProductGroupId)
+                          },
+                          {
+                            headers: {
+                              Authorization: `Bearer ${localStorage.getItem(
+                                'apiToken-v2'
+                              )}`
+                            }
                           }
                         )
                         toast.success(data.message)
@@ -1170,377 +1183,11 @@ const CustomerManagement = ({ data }) => {
                 </div>
               </TabPanel>
               <TabPanel value={productModalValue} index={1}>
-                <Formik>
-                  <Form>
-                    <div className="grid grid-cols-3 gap-4">
-                      <div className="w-full flex items-center justify-center">
-                        <SpecialAutocomplete />
-                      </div>
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Ürün Kategorisi
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Ürün Alt Kategorisi
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Hitap Ettiği Cinsiyet
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Erkek</option>
-                          <option value={2}>Kadın</option>
-                          <option value={3}>Her ikisi de</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Ürün Grubu
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Ürün Formu
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Ürün Cinsi
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">Bölge</p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Bölge Tipi
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">Sorun</p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Kullanım Zamanı
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Ürün Renk Grubu
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Yaş Sınıfı
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">Yaş Grubu</p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">Kuşak</p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>(1946 - 1964) Baby Boomer</option>
-                          <option value={2}>(1965 - 1979) X Kuşağı</option>
-                          <option value={3}>(1980 - 1999) Y Kuşağı</option>
-                          <option value={4}>(2000 - 2012) Z Kuşağı</option>
-                          <option value={5}>(2013 +) Alpha Kuşağı</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Kullanım Alanı/İşlevi
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Ambalaj Malzemesi
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Ambalaj Formu
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Ürün Orijinal Fiyatı
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Ek Özellikler
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Potansiyel Müşteri</option>
-                          <option value={2}>Aday Müşteri</option>
-                          <option value={3}>Müşteri</option>
-                        </Field>
-                      </div>
-                    </div>
-                    <Button
-                      flat
-                      color="secondary"
-                      className=" mt-6 -mb-5 w-full"
-                    >
-                      <FiSave size={20} className="mr-2" />
-                      KAYDET
-                    </Button>
-                  </Form>
-                </Formik>
+                {singleProduct ? (
+                  <ProductCategory productId={singleProduct.ProductId} />
+                ) : (
+                  'Önce ürün seçiniz.'
+                )}
               </TabPanel>
               <TabPanel value={productModalValue} index={2}>
                 2
@@ -2383,6 +2030,7 @@ const CustomerManagement = ({ data }) => {
                       src={customer.Base64Logo ?? '/logo.png'}
                       width={50}
                       height={50}
+                      className="object-contain"
                       alt="brand_logo"
                     />
                   </div>
