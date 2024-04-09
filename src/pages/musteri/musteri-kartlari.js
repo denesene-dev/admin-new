@@ -893,7 +893,6 @@ const CustomerManagement = ({ data }) => {
                           setSubmitting(false)
                           return
                         }
-                        console.log(insideModalType)
 
                         const { data } = await axios[method](
                           `https://m.dnsn.com.tr${endpoint}`,

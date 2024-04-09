@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { checkCookie } from '@/utils'
 import { useSidebarStore } from '@/store'
 import { IoIosCloseCircleOutline } from 'react-icons/io'
+import ProductCategory from '@/components/custom/ProductCategory'
 
 const helpers = [
   {
@@ -47,6 +48,9 @@ export default function Home() {
       <Head>
         <title>DNSN ADMIN</title>
       </Head>
+
+      <ProductCategory productId={1078} />
+
       <div className="relative flex items-center justify-center w-full h-full">
         <div className="gradient-wrapper">
           <div className="bg-gradient" />

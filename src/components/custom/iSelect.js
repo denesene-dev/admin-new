@@ -10,7 +10,9 @@ import axios from 'axios'
 import CircularProgress from '@mui/material/CircularProgress'
 import Autocomplete from '@mui/material/Autocomplete'
 import TextField from '@mui/material/TextField'
+import IconButton from '@mui/material/IconButton'
 import { Text, Button } from '@nextui-org/react'
+import { FiPlusCircle } from 'react-icons/fi'
 import { toast } from 'react-toastify'
 
 const ISelectContext = createContext(null)
@@ -18,36 +20,54 @@ const ISelectContext = createContext(null)
 export function ISelect({ tableKey, label, titleKey, identifier }) {
   const context = useContext(ISelectContext)
   const options = context?.options ?? {}
-  const data = options[tableKey]
+  const [data, setData] = useState(options[tableKey])
 
   if (!context || !data) return
 
+  const filterTempOptions = (options) => {
+    return options.filter(
+      (option) => !String(option[identifier]).startsWith('rand')
+    )
+  }
+
   return (
-    <Autocomplete
-      multiple
-      defaultValue={context.values[tableKey]}
-      options={data}
-      limitTags={2}
-      sx={{ maxWidth: 340 }}
-      isOptionEqualToValue={(option, value) =>
-        option[identifier] === value[identifier]
-      }
-      getOptionLabel={(option) => option[titleKey]}
-      onChange={(event, newValue) => {
-        context.setValues((prevState) => ({
-          ...prevState,
-          [tableKey]: newValue
-        }))
-      }}
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          variant="standard"
-          label={label}
-          color="secondary"
-        />
-      )}
-    />
+    <div className="flex items-center gap-2 w-full">
+      <Autocomplete
+        multiple
+        defaultValue={context.values[tableKey]}
+        options={data}
+        limitTags={2}
+        className="w-full"
+        isOptionEqualToValue={(option, value) =>
+          option[identifier] === value[identifier]
+        }
+        getOptionLabel={(option) => option[titleKey]}
+        onChange={(event, newValue) => {
+          context.setValues((prevState) => ({
+            ...prevState,
+            [tableKey]: newValue
+          }))
+        }}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            variant="standard"
+            label={label}
+            color="secondary"
+            onBlur={() => {
+              if (
+                data.some((item) => String(item[identifier]).startsWith('rand'))
+              ) {
+                setData((options) => filterTempOptions(options))
+              }
+            }}
+          />
+        )}
+      />
+      <IconButton color="secondary">
+        <FiPlusCircle />
+      </IconButton>
+    </div>
   )
 }
 
