@@ -11,7 +11,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Autocomplete from '@mui/material/Autocomplete'
 import TextField from '@mui/material/TextField'
 import IconButton from '@mui/material/IconButton'
-import { Text, Button } from '@nextui-org/react'
+import { Text, Button, Modal, Input } from '@nextui-org/react'
 import { FiPlusCircle } from 'react-icons/fi'
 import { toast } from 'react-toastify'
 
@@ -21,6 +21,12 @@ export function ISelect({ tableKey, label, titleKey, identifier }) {
   const context = useContext(ISelectContext)
   const options = context?.options ?? {}
   const [data, setData] = useState(options[tableKey])
+  const [newCat, setNewCat] = useState('')
+  const [visible, setVisible] = useState(false)
+
+  const closeHandler = () => {
+    setVisible(false)
+  }
 
   if (!context || !data) return
 
@@ -32,6 +38,32 @@ export function ISelect({ tableKey, label, titleKey, identifier }) {
 
   return (
     <div className="flex items-center gap-2 w-full">
+      <Modal
+        closeButton
+        aria-labelledby="modal-title"
+        open={visible}
+        onClose={closeHandler}
+      >
+        <Modal.Header className="text-[#7408a6] font-semibold text-lg">
+          Yeni {label} Ekle
+        </Modal.Header>
+        <Modal.Body className="text-center">
+          DNSN sistemimizde bulunmayan bir {label} eklemek üzeresin.
+          <div className="!flex !flex-col !items-center !justify-center !w-full !mt-6">
+            <Input
+              fullWidth
+              bordered
+              color="secondary"
+              placeholder={label}
+              onChange={(e) => setNewCat(e.target.value)}
+            />
+            <Button className="mt-5 -mb-3" color="secondary">
+              EKLE
+            </Button>
+          </div>
+        </Modal.Body>
+        <Modal.Footer></Modal.Footer>
+      </Modal>
       <Autocomplete
         multiple
         defaultValue={context.values[tableKey]}
@@ -43,6 +75,7 @@ export function ISelect({ tableKey, label, titleKey, identifier }) {
         }
         getOptionLabel={(option) => option[titleKey]}
         onChange={(event, newValue) => {
+          console.log(context)
           context.setValues((prevState) => ({
             ...prevState,
             [tableKey]: newValue
@@ -53,6 +86,7 @@ export function ISelect({ tableKey, label, titleKey, identifier }) {
             {...params}
             variant="standard"
             label={label}
+            onChange={() => console.log(params)}
             color="secondary"
             onBlur={() => {
               if (
@@ -64,7 +98,7 @@ export function ISelect({ tableKey, label, titleKey, identifier }) {
           />
         )}
       />
-      <IconButton color="secondary">
+      <IconButton onClick={() => setVisible(true)} color="secondary">
         <FiPlusCircle />
       </IconButton>
     </div>

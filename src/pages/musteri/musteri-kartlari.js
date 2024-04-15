@@ -843,7 +843,6 @@ const CustomerManagement = ({ data }) => {
                             StatusId: singleProduct.StatusId,
                             ProductName: singleProduct.ProductName,
                             ProductSalesName: singleProduct.ProductSalesName,
-                            ProductPhoto: singleProduct.ProductPhoto,
                             ProductDetail: singleProduct.ProductDetail,
                             WebAddress: singleProduct.WebAddress,
                             FacebookUrl: singleProduct.FacebookUrl,
@@ -860,7 +859,6 @@ const CustomerManagement = ({ data }) => {
                             StatusId: 0,
                             ProductName: '',
                             ProductSalesName: '',
-                            ProductPhoto: '',
                             ProductDetail: '',
                             WebAddress: '',
                             FacebookUrl: '',
@@ -877,7 +875,7 @@ const CustomerManagement = ({ data }) => {
 
                         const submitConifguration = {
                           addProduct: {
-                            endpoint: `/product`,
+                            endpoint: '/product',
                             method: 'post'
                           },
                           editProduct: {
@@ -888,22 +886,15 @@ const CustomerManagement = ({ data }) => {
                         const { method, endpoint } =
                           submitConifguration[insideModalType]
 
-                        if (!isDataAvailable) {
-                          toast.error('Lütfen ürün resmi yükleyiniz.')
-                          setSubmitting(false)
-                          return
-                        }
-
                         const { data } = await axios[method](
                           `https://m.dnsn.com.tr${endpoint}`,
                           {
                             ...values,
-                            ProductPhoto: base64url,
                             StatusId: Number(values.StatusId),
                             ContactId: Number(values.ContactId),
                             BrandId: Number(values.BrandId),
                             SectorId: Number(values.SectorId),
-                            ProductGroupId: Number(values.ProductGroupId)
+                            ProductGroupId: 2
                           },
                           {
                             headers: {
@@ -913,7 +904,44 @@ const CustomerManagement = ({ data }) => {
                             }
                           }
                         )
+
+                        if (
+                          !isDataAvailable &&
+                          insideModalType === 'addProduct'
+                        ) {
+                          toast.error('Lütfen ürün resmi yükleyiniz.')
+                          setSubmitting(false)
+                          return
+                        }
+
+                        if (isDataAvailable) {
+                          const ProductPhoto = await postImage(
+                            `/UploadProductPhoto?id=${
+                              insideModalType === 'addProduct'
+                                ? data.id
+                                : singleProduct.ProductId
+                            }`
+                          )
+
+                          await axios.put(
+                            `https://m.dnsn.com.tr/product/${
+                              insideModalType === 'addProduct'
+                                ? data.id
+                                : singleProduct.ProductId
+                            }/product-photo`,
+                            { photoUrl: ProductPhoto }
+                          )
+
+                          if (ProductPhoto === false) {
+                            toast.error(UNEXPECTED_ERR)
+                            setSubmitting(false)
+                            return
+                          }
+                        }
+
                         toast.success(data.message)
+                        getCustomerBrands()
+                        getCustomerProducts(singleCustomer.CustomerId)
                         closeHandler2()
                       } catch (e) {
                         console.error(e)
@@ -1082,13 +1110,13 @@ const CustomerManagement = ({ data }) => {
                             <option value={0} selected hidden>
                               Seçiniz
                             </option>
-                            <option key={3} value={1}>
+                            <option key={3} value={3}>
                               Aktif
                             </option>
                             <option key={2} value={2}>
                               Pasif
                             </option>
-                            <option key={1} value={3}>
+                            <option key={1} value={1}>
                               Kayıp
                             </option>
                           </Field>
@@ -1241,7 +1269,14 @@ const CustomerManagement = ({ data }) => {
                 onChange={(_, v) => setValue(v)}
                 centered
               >
-                <Tab label="Kurumsal Bilgiler" />
+                <Tab
+                  label="Kurumsal Bilgiler"
+                  onClick={() => {
+                    if (singleCustomer.Base64Logo) {
+                      setPreviewMode(singleCustomer.Base64Logo)
+                    }
+                  }}
+                />
                 <Tab
                   label="Marka Bilgileri"
                   disabled={editCustomerId === null}
@@ -1818,6 +1853,7 @@ const CustomerManagement = ({ data }) => {
                   color="secondary"
                   flat
                   onClick={() => {
+                    reset()
                     setVisible2(true)
                     setInsideModalType('addProduct')
                   }}
@@ -1953,9 +1989,7 @@ const CustomerManagement = ({ data }) => {
                                 onClick={() => {
                                   setSingleProduct(product)
                                   if (product.ProductPhoto) {
-                                    setPreviewMode(
-                                      `https://api.dnsn.com.tr/FileManager/DNSN/ProductPhotos/${product.ProductPhoto}`
-                                    )
+                                    setPreviewMode(product.ProductPhoto)
                                   }
                                   setVisible2(true)
                                   setInsideModalType('editProduct')
