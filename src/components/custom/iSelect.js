@@ -17,14 +17,46 @@ import { toast } from 'react-toastify'
 
 const ISelectContext = createContext(null)
 
-export function ISelect({ tableKey, label, titleKey, identifier }) {
+export function ISelect({
+  tableKey,
+  label,
+  titleKey,
+  identifier,
+  fetchDetail
+}) {
   const context = useContext(ISelectContext)
   const options = context?.options ?? {}
   const [data, setData] = useState(options[tableKey])
   const [newCat, setNewCat] = useState('')
   const [visible, setVisible] = useState(false)
 
+  const payload = {
+    input: newCat.toLocaleUpperCase('tr-TR')
+  }
+
+  const addNewCat = async () => {
+    try {
+      await axios.post(
+        `https://m.dnsn.com.tr/product/property/${fetchDetail}`,
+        payload,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+          }
+        }
+      )
+      toast.success('Yeni Kategori başarıyla eklendi!')
+      const { data } = await axios.get(context.optionsUri)
+      setData(data[tableKey])
+      closeHandler()
+    } catch (err) {
+      console.log(err)
+      toast.error('Yeni Kategori oluşturulamadı!')
+    }
+  }
+
   const closeHandler = () => {
+    setNewCat('')
     setVisible(false)
   }
 
@@ -57,7 +89,11 @@ export function ISelect({ tableKey, label, titleKey, identifier }) {
               placeholder={label}
               onChange={(e) => setNewCat(e.target.value)}
             />
-            <Button className="mt-5 -mb-3" color="secondary">
+            <Button
+              onPress={() => addNewCat()}
+              className="mt-5 -mb-3"
+              color="secondary"
+            >
               EKLE
             </Button>
           </div>
@@ -206,7 +242,13 @@ export function ISelectProvider({
 
   return (
     <ISelectContext.Provider
-      value={{ options, values, replaceMainId, setValues }}
+      value={{
+        options,
+        values,
+        replaceMainId,
+        setValues,
+        optionsUri
+      }}
     >
       {loading ? <CircularProgress color="secondary" size={24} /> : children}
     </ISelectContext.Provider>

@@ -12,6 +12,7 @@ const ProductCategory = ({ productId }) => (
         identifier="WrappageFormId"
         titleKey="WrappageForm"
         label="Ambalaj Formu"
+        fetchDetail="wrappage-form"
       />
 
       <ISelect
@@ -19,6 +20,7 @@ const ProductCategory = ({ productId }) => (
         identifier="ProductFormId"
         titleKey="ProductForm"
         label="Ürün Formu"
+        fetchDetail="product-form"
       />
 
       <ISelect
@@ -26,6 +28,7 @@ const ProductCategory = ({ productId }) => (
         identifier="GenerationId"
         titleKey="Generation"
         label="Kuşak"
+        fetchDetail="product-generation"
       />
 
       <ISelect
@@ -33,6 +36,7 @@ const ProductCategory = ({ productId }) => (
         identifier="MaterialId"
         titleKey="PackagingMaterial"
         label="Ambalaj Malzemesi"
+        fetchDetail="packaging-material"
       />
 
       <ISelect
@@ -40,6 +44,7 @@ const ProductCategory = ({ productId }) => (
         identifier="ProductUsageAreaId"
         titleKey="ProductUsageArea"
         label="Kullanım Alanı / İşlev"
+        fetchDetail="usage-area"
       />
 
       <ISelect
@@ -47,6 +52,7 @@ const ProductCategory = ({ productId }) => (
         identifier="ProductUseTimeId"
         titleKey="ProductUseType"
         label="Kullanım Zamanı"
+        fetchDetail="use-time"
       />
 
       <ISelect
@@ -54,6 +60,7 @@ const ProductCategory = ({ productId }) => (
         identifier="ProductIssueTypeId"
         titleKey="ProductIssueType"
         label="Sorun"
+        fetchDetail="issue-type"
       />
 
       <ISelect
@@ -61,6 +68,7 @@ const ProductCategory = ({ productId }) => (
         identifier="AgeClusterId"
         titleKey="AgeCluster"
         label="Yaş Sınıfı"
+        fetchDetail="age-cluster"
       />
 
       <ISelect
@@ -68,13 +76,7 @@ const ProductCategory = ({ productId }) => (
         identifier="AgeGroupId"
         titleKey="AgeGroup"
         label="Yaş Grubu"
-      />
-
-      <ISelect
-        tableKey="AGE_GROUPS"
-        identifier="AgeGroupId"
-        titleKey="AgeGroup"
-        label="Yaş Grubu"
+        fetchDetail="age-group"
       />
 
       <ISelect
@@ -82,6 +84,7 @@ const ProductCategory = ({ productId }) => (
         identifier="ProductTypeId"
         titleKey="ProductType"
         label="Ürün Cinsi"
+        fetchDetail="product-type"
       />
 
       <ISelect
@@ -89,6 +92,7 @@ const ProductCategory = ({ productId }) => (
         identifier="BodyPartId"
         titleKey="BodyPart"
         label="Bölge"
+        fetchDetail="body-part"
       />
 
       <ISelect
@@ -96,6 +100,7 @@ const ProductCategory = ({ productId }) => (
         identifier="BodyPartTypeId"
         titleKey="BodyPartType"
         label="Bölge Tipi"
+        fetchDetail="body-part-type"
       />
     </Wrapper>
 
