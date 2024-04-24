@@ -1290,10 +1290,7 @@ const CustomerManagement = ({ data }) => {
                     getCustomerProducts(singleCustomer.CustomerId)
                   }}
                 />
-                <Tab
-                  label="Çalışan Bilgileri"
-                  disabled={editCustomerId === null}
-                />
+                <Tab label="Yetkililer" disabled={editCustomerId === null} />
                 <Tab
                   label="Lokasyon Bilgileri"
                   disabled={editCustomerId === null}

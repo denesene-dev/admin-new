@@ -3,16 +3,16 @@ import { ISelect, ISelectProvider, SubmitButton, Wrapper } from './iSelect'
 const ProductCategory = ({ productId }) => (
   <ISelectProvider
     defaultOptionsUri="https://m.dnsn.com.tr/product/:mainId/property"
-    optionsUri="https://m.dnsn.com.tr/product/properties"
+    optionsUri="https://m.dnsn.com.tr/product/properties?scope=all"
     mainId={productId}
   >
     <Wrapper title="Ürün Kategorilerini Düzenle">
       <ISelect
-        tableKey="WRAPPAGE_FORMS"
-        identifier="WrappageFormId"
-        titleKey="WrappageForm"
-        label="Ambalaj Formu"
-        fetchDetail="wrappage-form"
+        tableKey="GENDERS"
+        identifier="GenderId"
+        titleKey="Gender"
+        label="Cinsiyet"
+        fetchDetail="gender"
       />
 
       <ISelect
@@ -24,11 +24,19 @@ const ProductCategory = ({ productId }) => (
       />
 
       <ISelect
-        tableKey="GENERATIONS"
-        identifier="GenerationId"
-        titleKey="Generation"
-        label="Kuşak"
-        fetchDetail="product-generation"
+        tableKey="PRODUCT_TYPES"
+        identifier="ProductTypeId"
+        titleKey="ProductType"
+        label="Ürün Cinsi"
+        fetchDetail="product-type"
+      />
+
+      <ISelect
+        tableKey="WRAPPAGE_FORMS"
+        identifier="WrappageFormId"
+        titleKey="WrappageForm"
+        label="Ambalaj Formu"
+        fetchDetail="wrappage-form"
       />
 
       <ISelect
@@ -56,11 +64,11 @@ const ProductCategory = ({ productId }) => (
       />
 
       <ISelect
-        tableKey="ISSUE_TYPES"
-        identifier="ProductIssueTypeId"
-        titleKey="ProductIssueType"
-        label="Sorun"
-        fetchDetail="issue-type"
+        tableKey="GENERATIONS"
+        identifier="GenerationId"
+        titleKey="Generation"
+        label="Kuşak"
+        fetchDetail="product-generation"
       />
 
       <ISelect
@@ -80,11 +88,11 @@ const ProductCategory = ({ productId }) => (
       />
 
       <ISelect
-        tableKey="PRODUCT_TYPES"
-        identifier="ProductTypeId"
-        titleKey="ProductType"
-        label="Ürün Cinsi"
-        fetchDetail="product-type"
+        tableKey="ISSUE_TYPES"
+        identifier="ProductIssueTypeId"
+        titleKey="ProductIssueType"
+        label="Sorun"
+        fetchDetail="issue-type"
       />
 
       <ISelect
