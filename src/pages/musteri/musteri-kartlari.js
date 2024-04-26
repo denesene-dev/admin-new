@@ -149,6 +149,7 @@ const CustomerManagement = ({ data }) => {
   const [hasError, setHasError] = useState(false)
   const [value, setValue] = useState(0)
   const [productModalValue, setPMValue] = useState(0)
+  const [brandModalValue, setBMValue] = useState(0)
   const [editCustomerId, setEditCustomerId] = useState(0)
   const [modalType, setModalType] = useState('add')
   const [insideModalType, setInsideModalType] = useState('')
@@ -173,6 +174,7 @@ const CustomerManagement = ({ data }) => {
     setSingleBrand(null)
     setSingleProduct(null)
     setPMValue(0)
+    setBMValue(0)
     reset()
   }
 
@@ -374,397 +376,453 @@ const CustomerManagement = ({ data }) => {
               />
             </Tabs>
           )}
+          {insideModalType === 'editBrand' && (
+            <Tabs
+              textColor="secondary"
+              indicatorColor="secondary"
+              value={brandModalValue}
+              onChange={(_, v) => setBMValue(v)}
+              centered
+            >
+              <Tab label="GENEL BİLGİLERİ" />
+              <Tab
+                label="REKLAM BİLGİLERİ"
+                disabled={editCustomerId === null}
+              />
+              <Tab label="SATIŞ MECRALARI" disabled={editCustomerId === null} />
+              <Tab
+                label="STK İŞBİRLİKLERİ"
+                disabled={editCustomerId === null}
+              />
+              <Tab
+                label="DEĞERLENDİRME SORULARI"
+                disabled={editCustomerId === null}
+              />
+            </Tabs>
+          )}
         </Modal.Header>
         <Modal.Body>
           {(insideModalType === 'addBrand' ||
             insideModalType === 'editBrand') && (
-            <div>
-              <p className="text-[#7408a6] font-semibold text-center text-xl mb-2">
-                {insideModalType === 'addBrand' ? (
+            <>
+              <TabPanel value={brandModalValue} index={0}>
+                <div>
                   <p className="text-[#7408a6] font-semibold text-center text-xl mb-2">
-                    Yeni Marka Ekle
-                  </p>
-                ) : (
-                  <p className="text-[#7408a6] font-semibold text-center text-xl mb-2">
-                    Markayı Düzenle
-                  </p>
-                )}
-              </p>
-              <Formik
-                initialValues={
-                  singleBrand
-                    ? {
-                        Name: singleBrand.BrandName,
-                        BrandDetail: singleBrand.BrandDetail,
-                        EstablishmentDate: formatDateTime(
-                          singleBrand.EstablishmentDate
-                        ),
-                        ProductGroups: singleBrand.ProductGroups,
-                        CountryId: singleBrand.CountryId,
-                        WebAddress: singleBrand.WebAddress,
-                        Phone: singleBrand.Phone,
-                        FacebookUrl: singleBrand.FacebookUrl,
-                        InstagramUrl: singleBrand.InstagramUrl,
-                        XUrl: singleBrand.XUrl,
-                        YoutubeUrl: singleBrand.YoutubeUrl,
-                        LinkedInUrl: singleBrand.LinkedInUrl,
-                        ContactId: singleBrand.ContactId,
-                        SalesRepresentative: singleBrand.SalesRepresentative,
-                        CustomerRepresentative:
-                          singleBrand.CustomerRepresentative,
-                        StatusId: singleBrand.StatusId
-                      }
-                    : {
-                        Name: '',
-                        BrandDetail: '',
-                        EstablishmentDate: '',
-                        ProductGroups: '',
-                        CountryId: 0,
-                        WebAddress: '',
-                        Phone: '',
-                        FacebookUrl: '',
-                        InstagramUrl: '',
-                        XUrl: '',
-                        YoutubeUrl: '',
-                        LinkedInUrl: '',
-                        ContactId: 0,
-                        SalesRepresentative: 0,
-                        CustomerRepresentative: 0,
-                        StatusId: 0
-                      }
-                }
-                onSubmit={async (values, { setSubmitting }) => {
-                  try {
-                    setSubmitting(true)
-                    const customerId = singleCustomer.CustomerId
-
-                    const submitConifguration = {
-                      addBrand: {
-                        endpoint: `/customer/${customerId}/brand`,
-                        method: 'post'
-                      },
-                      editBrand: {
-                        endpoint: `/brand/${singleBrand?.BrandId}`,
-                        method: 'put'
-                      }
-                    }
-                    const { method, endpoint } =
-                      submitConifguration[insideModalType]
-
-                    if (insideModalType === 'addBrand' && !isDataAvailable) {
-                      toast.error('Lütfen markaya ait ürün resmi yükleyiniz.')
-                      setSubmitting(false)
-                      return
-                    }
-
-                    const { data } = await axios[method](
-                      `https://m.dnsn.com.tr/${endpoint}`,
-                      {
-                        ...values,
-                        StatusId: Number(values.StatusId),
-                        CountryId: Number(values.CountryId),
-                        ContactId: Number(values.ContactId),
-                        SalesRepresentative: Number(values.SalesRepresentative),
-                        CustomerRepresentative: Number(
-                          values.CustomerRepresentative
-                        )
-                      },
-                      {
-                        headers: {
-                          Authorization: `Bearer ${localStorage.getItem(
-                            'apiToken-v2'
-                          )}`
-                        }
-                      }
-                    )
-
-                    if (isDataAvailable) {
-                      const BrandPhoto = await postImage(
-                        `/UploadBrandPhoto?id=${
-                          insideModalType === 'addBrand'
-                            ? data.id
-                            : singleBrand.BrandId
-                        }`
-                      )
-
-                      await axios.put(
-                        `https://m.dnsn.com.tr/brand/${
-                          insideModalType === 'addBrand'
-                            ? data.id
-                            : singleBrand.BrandId
-                        }/brand-photo`,
-                        { photoUrl: BrandPhoto }
-                      )
-
-                      if (BrandPhoto === false) {
-                        toast.error(UNEXPECTED_ERR)
-                        setSubmitting(false)
-                        return
-                      }
-                    }
-
-                    await getCustomerBrands()
-
-                    toast.success(data.message)
-                    closeHandler2()
-                  } catch (e) {
-                    console.error(e)
-                    toast.error(UNEXPECTED_ERR)
-                  } finally {
-                    setSubmitting(false)
-                  }
-                }}
-              >
-                <Form>
-                  <div className="flex flex-col gap-3">
-                    <div className="grid grid-cols-3 gap-x-4 gap-y-2">
-                      <Field
-                        name="Name"
-                        required={true}
-                        bordered
-                        label="Marka Adı"
-                        placeholder="Marka Adı"
-                        color="secondary"
-                        as={Input}
-                      />
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-[6px]">
-                          Marka İlgili Kişi
-                        </p>
-                        <Field
-                          name="ContactId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          {contacts.map((contact) => (
-                            <option
-                              key={contact.ContactId}
-                              value={contact.ContactId}
-                            >
-                              {contact.ContactName} / {contact.MobileNumber} /{' '}
-                              {contact.Email}
-                            </option>
-                          ))}
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1">
-                          Marka Durumu
-                        </p>
-                        <Field
-                          name="StatusId"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          <option value={1}>Çalışıyor</option>
-                          <option value={2}>Çalışmıyor</option>
-                          <option value={3}>Pasif</option>
-                        </Field>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1 ml-2">
-                          Satış Temsilcisi
-                        </p>
-                        <Field
-                          name="SalesRepresentative"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          {admins.map((admin) => (
-                            <option key={admin.UserId} value={admin.UserId}>
-                              {admin.FullName} / {admin.PhoneNumber} /{' '}
-                              {admin.EmailAddress}
-                            </option>
-                          ))}
-                        </Field>
-                      </div>
-
-                      <div className="w-full">
-                        <p className="text-[#7828c8] text-sm mb-1 ml-2">
-                          Müşteri Temsilcisi
-                        </p>
-
-                        <Field
-                          name="CustomerRepresentative"
-                          as="select"
-                          required={true}
-                          className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
-                        >
-                          <option value={0} selected hidden>
-                            Seçiniz
-                          </option>
-                          {admins.map((admin) => (
-                            <option key={admin.UserId} value={admin.UserId}>
-                              {admin.FullName} / {admin.PhoneNumber} /{' '}
-                              {admin.EmailAddress}
-                            </option>
-                          ))}
-                        </Field>
-                      </div>
-                    </div>
-
-                    <div className="relative border-[1px] border-solid border-[#7828c8] rounded-3xl p-4 mt-2">
-                      <p className="absolute -top-3 text-sm left-3 text-[#7828c8] px-4 bg-white dark:bg-[#16181A]">
-                        Marka Sosyal Medya Bağlantıları
-                      </p>
-                      <div className=" grid grid-cols-3 gap-4">
-                        <Field
-                          name="WebAddress"
-                          required={true}
-                          bordered
-                          label="Marka Web Sitesi"
-                          placeholder="Marka Web Sitesi"
-                          color="secondary"
-                          as={Input}
-                          labelLeft={<TbWorld size={24} />}
-                        />
-                        <Field
-                          name="FacebookUrl"
-                          bordered
-                          label="Facebook URL"
-                          placeholder="Facebook URL"
-                          color="secondary"
-                          as={Input}
-                          labelLeft={<TbBrandFacebook size={24} />}
-                        />
-                        <Field
-                          name="InstagramUrl"
-                          bordered
-                          label="Instagram URL"
-                          placeholder="Instagram URL"
-                          color="secondary"
-                          as={Input}
-                          labelLeft={<TbBrandInstagram size={24} />}
-                        />
-                        <Field
-                          name="YoutubeUrl"
-                          bordered
-                          label="YouTube URL"
-                          placeholder="YouTube URL"
-                          color="secondary"
-                          as={Input}
-                          labelLeft={<TbBrandYoutube size={24} />}
-                        />
-
-                        <Field
-                          name="XUrl"
-                          bordered
-                          label="X URL"
-                          placeholder="X URL"
-                          color="secondary"
-                          as={Input}
-                          labelLeft={<TbBrandX size={24} />}
-                        />
-                        <Field
-                          name="LinkedInUrl"
-                          bordered
-                          label="LinkedIn URL"
-                          placeholder="LinkedIn URL"
-                          color="secondary"
-                          as={Input}
-                          labelLeft={<TbBrandLinkedin size={24} />}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-4 my-4">
-                    <Field
-                      name="EstablishmentDate"
-                      required={true}
-                      bordered
-                      label="Kuruluş Tarihi"
-                      placeholder="Kuruluş Tarihi"
-                      color="secondary"
-                      as={Input}
-                      type="date"
-                    />
-
-                    <div className="w-full">
-                      <p className="text-[#7828c8] text-sm mb-1">Menşei Ülke</p>
-                      <Field
-                        name="CountryId"
-                        as="select"
-                        required={true}
-                        className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                      >
-                        <option value={0} selected hidden>
-                          Seçiniz
-                        </option>
-                        <option value={0} selected hidden>
-                          Seçiniz
-                        </option>
-                        {countries.map((country) => (
-                          <option
-                            key={country.CountryID}
-                            value={country.CountryID}
-                          >
-                            {country.CountryName}
-                          </option>
-                        ))}
-                      </Field>
-                    </div>
-
-                    <div>
-                      <p className="text-[#7828c8] h-[24.5px] text-sm">
-                        Müşteri Hattı
-                      </p>
-                      <Field
-                        name="Phone"
-                        as={InputMask}
-                        mask="(999) 999-9999"
-                        className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-[14px] text-gray-800"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center w-full my-3">
-                    <Field
-                      name="BrandDetail"
-                      required={true}
-                      bordered
-                      label="Marka Hakkında"
-                      placeholder="Marka Hakkında"
-                      color="secondary"
-                      as={Textarea}
-                      fullWidth
-                    />
-                  </div>
-
-                  <div>
-                    <p className="text-[#7408a6]">Marka Logosu</p>
-                    <ImagePicker />
-                  </div>
-                  <Button
-                    flat
-                    color="secondary"
-                    className="w-full mb-3"
-                    type="submit"
-                  >
                     {insideModalType === 'addBrand' ? (
-                      <p>MARKA EKLE</p>
+                      <p className="text-[#7408a6] font-semibold text-center text-xl mb-2">
+                        Yeni Marka Ekle
+                      </p>
                     ) : (
-                      <p>MARKA DÜZENLE</p>
+                      <p className="text-[#7408a6] font-semibold text-center text-xl mb-2">
+                        Markayı Düzenle
+                      </p>
                     )}
-                  </Button>
-                </Form>
-              </Formik>
-            </div>
+                  </p>
+                  <Formik
+                    initialValues={
+                      singleBrand
+                        ? {
+                            Name: singleBrand.BrandName,
+                            BrandDetail: singleBrand.BrandDetail,
+                            EstablishmentDate: formatDateTime(
+                              singleBrand.EstablishmentDate
+                            ),
+                            ProductGroups: singleBrand.ProductGroups,
+                            CountryId: singleBrand.CountryId,
+                            WebAddress: singleBrand.WebAddress,
+                            Phone: singleBrand.Phone,
+                            FacebookUrl: singleBrand.FacebookUrl,
+                            InstagramUrl: singleBrand.InstagramUrl,
+                            XUrl: singleBrand.XUrl,
+                            YoutubeUrl: singleBrand.YoutubeUrl,
+                            LinkedInUrl: singleBrand.LinkedInUrl,
+                            ContactId: singleBrand.ContactId,
+                            SalesRepresentative:
+                              singleBrand.SalesRepresentative,
+                            CustomerRepresentative:
+                              singleBrand.CustomerRepresentative,
+                            StatusId: singleBrand.StatusId
+                          }
+                        : {
+                            Name: '',
+                            BrandDetail: '',
+                            EstablishmentDate: '',
+                            ProductGroups: '',
+                            CountryId: 0,
+                            WebAddress: '',
+                            Phone: '',
+                            FacebookUrl: '',
+                            InstagramUrl: '',
+                            XUrl: '',
+                            YoutubeUrl: '',
+                            LinkedInUrl: '',
+                            ContactId: 0,
+                            SalesRepresentative: 0,
+                            CustomerRepresentative: 0,
+                            StatusId: 0
+                          }
+                    }
+                    onSubmit={async (values, { setSubmitting }) => {
+                      try {
+                        setSubmitting(true)
+                        const customerId = singleCustomer.CustomerId
+
+                        const submitConifguration = {
+                          addBrand: {
+                            endpoint: `/customer/${customerId}/brand`,
+                            method: 'post'
+                          },
+                          editBrand: {
+                            endpoint: `/brand/${singleBrand?.BrandId}`,
+                            method: 'put'
+                          }
+                        }
+                        const { method, endpoint } =
+                          submitConifguration[insideModalType]
+
+                        if (
+                          insideModalType === 'addBrand' &&
+                          !isDataAvailable
+                        ) {
+                          toast.error(
+                            'Lütfen markaya ait ürün resmi yükleyiniz.'
+                          )
+                          setSubmitting(false)
+                          return
+                        }
+
+                        const { data } = await axios[method](
+                          `https://m.dnsn.com.tr/${endpoint}`,
+                          {
+                            ...values,
+                            StatusId: Number(values.StatusId),
+                            CountryId: Number(values.CountryId),
+                            ContactId: Number(values.ContactId),
+                            SalesRepresentative: Number(
+                              values.SalesRepresentative
+                            ),
+                            CustomerRepresentative: Number(
+                              values.CustomerRepresentative
+                            )
+                          },
+                          {
+                            headers: {
+                              Authorization: `Bearer ${localStorage.getItem(
+                                'apiToken-v2'
+                              )}`
+                            }
+                          }
+                        )
+
+                        if (isDataAvailable) {
+                          const BrandPhoto = await postImage(
+                            `/UploadBrandPhoto?id=${
+                              insideModalType === 'addBrand'
+                                ? data.id
+                                : singleBrand.BrandId
+                            }`
+                          )
+
+                          await axios.put(
+                            `https://m.dnsn.com.tr/brand/${
+                              insideModalType === 'addBrand'
+                                ? data.id
+                                : singleBrand.BrandId
+                            }/brand-photo`,
+                            { photoUrl: BrandPhoto }
+                          )
+
+                          if (BrandPhoto === false) {
+                            toast.error(UNEXPECTED_ERR)
+                            setSubmitting(false)
+                            return
+                          }
+                        }
+
+                        await getCustomerBrands()
+
+                        toast.success(data.message)
+                        closeHandler2()
+                      } catch (e) {
+                        console.error(e)
+                        toast.error(UNEXPECTED_ERR)
+                      } finally {
+                        setSubmitting(false)
+                      }
+                    }}
+                  >
+                    <Form>
+                      <div className="flex flex-col gap-3">
+                        <div className="grid grid-cols-3 gap-x-4 gap-y-2">
+                          <Field
+                            name="Name"
+                            required={true}
+                            bordered
+                            label="Marka Adı"
+                            placeholder="Marka Adı"
+                            color="secondary"
+                            as={Input}
+                          />
+                          <div className="w-full">
+                            <p className="text-[#7828c8] text-sm mb-[6px]">
+                              Marka İlgili Kişi
+                            </p>
+                            <Field
+                              name="ContactId"
+                              as="select"
+                              required={true}
+                              className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+                            >
+                              <option value={0} selected hidden>
+                                Seçiniz
+                              </option>
+                              {contacts.map((contact) => (
+                                <option
+                                  key={contact.ContactId}
+                                  value={contact.ContactId}
+                                >
+                                  {contact.ContactName} / {contact.MobileNumber}{' '}
+                                  / {contact.Email}
+                                </option>
+                              ))}
+                            </Field>
+                          </div>
+
+                          <div className="w-full">
+                            <p className="text-[#7828c8] text-sm mb-1">
+                              Marka Durumu
+                            </p>
+                            <Field
+                              name="StatusId"
+                              as="select"
+                              required={true}
+                              className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
+                            >
+                              <option value={0} selected hidden>
+                                Seçiniz
+                              </option>
+                              <option value={1}>Çalışıyor</option>
+                              <option value={2}>Çalışmıyor</option>
+                              <option value={3}>Pasif</option>
+                            </Field>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                          <div className="w-full">
+                            <p className="text-[#7828c8] text-sm mb-1 ml-2">
+                              Satış Temsilcisi
+                            </p>
+                            <Field
+                              name="SalesRepresentative"
+                              as="select"
+                              required={true}
+                              className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+                            >
+                              <option value={0} selected hidden>
+                                Seçiniz
+                              </option>
+                              {admins.map((admin) => (
+                                <option key={admin.UserId} value={admin.UserId}>
+                                  {admin.FullName} / {admin.PhoneNumber} /{' '}
+                                  {admin.EmailAddress}
+                                </option>
+                              ))}
+                            </Field>
+                          </div>
+
+                          <div className="w-full">
+                            <p className="text-[#7828c8] text-sm mb-1 ml-2">
+                              Müşteri Temsilcisi
+                            </p>
+
+                            <Field
+                              name="CustomerRepresentative"
+                              as="select"
+                              required={true}
+                              className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+                            >
+                              <option value={0} selected hidden>
+                                Seçiniz
+                              </option>
+                              {admins.map((admin) => (
+                                <option key={admin.UserId} value={admin.UserId}>
+                                  {admin.FullName} / {admin.PhoneNumber} /{' '}
+                                  {admin.EmailAddress}
+                                </option>
+                              ))}
+                            </Field>
+                          </div>
+                        </div>
+
+                        <div className="relative border-[1px] border-solid border-[#7828c8] rounded-3xl p-4 mt-2">
+                          <p className="absolute -top-3 text-sm left-3 text-[#7828c8] px-4 bg-white dark:bg-[#16181A]">
+                            Marka Sosyal Medya Bağlantıları
+                          </p>
+                          <div className=" grid grid-cols-3 gap-4">
+                            <Field
+                              name="WebAddress"
+                              required={true}
+                              bordered
+                              label="Marka Web Sitesi"
+                              placeholder="Marka Web Sitesi"
+                              color="secondary"
+                              as={Input}
+                              labelLeft={<TbWorld size={24} />}
+                            />
+                            <Field
+                              name="FacebookUrl"
+                              bordered
+                              label="Facebook URL"
+                              placeholder="Facebook URL"
+                              color="secondary"
+                              as={Input}
+                              labelLeft={<TbBrandFacebook size={24} />}
+                            />
+                            <Field
+                              name="InstagramUrl"
+                              bordered
+                              label="Instagram URL"
+                              placeholder="Instagram URL"
+                              color="secondary"
+                              as={Input}
+                              labelLeft={<TbBrandInstagram size={24} />}
+                            />
+                            <Field
+                              name="YoutubeUrl"
+                              bordered
+                              label="YouTube URL"
+                              placeholder="YouTube URL"
+                              color="secondary"
+                              as={Input}
+                              labelLeft={<TbBrandYoutube size={24} />}
+                            />
+
+                            <Field
+                              name="XUrl"
+                              bordered
+                              label="X URL"
+                              placeholder="X URL"
+                              color="secondary"
+                              as={Input}
+                              labelLeft={<TbBrandX size={24} />}
+                            />
+                            <Field
+                              name="LinkedInUrl"
+                              bordered
+                              label="LinkedIn URL"
+                              placeholder="LinkedIn URL"
+                              color="secondary"
+                              as={Input}
+                              labelLeft={<TbBrandLinkedin size={24} />}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-4 my-4">
+                        <Field
+                          name="EstablishmentDate"
+                          required={true}
+                          bordered
+                          label="Kuruluş Tarihi"
+                          placeholder="Kuruluş Tarihi"
+                          color="secondary"
+                          as={Input}
+                          type="date"
+                        />
+
+                        <div className="w-full">
+                          <p className="text-[#7828c8] text-sm mb-1">
+                            Menşei Ülke
+                          </p>
+                          <Field
+                            name="CountryId"
+                            as="select"
+                            required={true}
+                            className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
+                          >
+                            <option value={0} selected hidden>
+                              Seçiniz
+                            </option>
+                            <option value={0} selected hidden>
+                              Seçiniz
+                            </option>
+                            {countries.map((country) => (
+                              <option
+                                key={country.CountryID}
+                                value={country.CountryID}
+                              >
+                                {country.CountryName}
+                              </option>
+                            ))}
+                          </Field>
+                        </div>
+
+                        <div>
+                          <p className="text-[#7828c8] h-[24.5px] text-sm">
+                            Müşteri Hattı
+                          </p>
+                          <Field
+                            name="Phone"
+                            as={InputMask}
+                            mask="(999) 999-9999"
+                            className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-[14px] text-gray-800"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center w-full my-3">
+                        <Field
+                          name="BrandDetail"
+                          required={true}
+                          bordered
+                          label="Marka Hakkında"
+                          placeholder="Marka Hakkında"
+                          color="secondary"
+                          as={Textarea}
+                          fullWidth
+                        />
+                      </div>
+
+                      <div>
+                        <p className="text-[#7408a6]">Marka Logosu</p>
+                        <ImagePicker />
+                      </div>
+
+                      <div className="flex flex-col items-start text-[#7408a6]">
+                        <p>{singleBrand?.CardCreationTimeStr}</p>
+                        <p>{singleBrand?.CardUpdateTimeStr}</p>
+                      </div>
+                      <Button
+                        flat
+                        color="secondary"
+                        className="w-full mb-3"
+                        type="submit"
+                      >
+                        {insideModalType === 'addBrand' ? (
+                          <p>MARKA EKLE</p>
+                        ) : (
+                          <p>MARKA DÜZENLE</p>
+                        )}
+                      </Button>
+                    </Form>
+                  </Formik>
+                </div>
+              </TabPanel>
+
+              <TabPanel value={brandModalValue} index={1}>
+                REKLAM BİLGİLERİ
+              </TabPanel>
+              <TabPanel value={brandModalValue} index={2}>
+                SATIŞ MECRALARI
+              </TabPanel>
+              <TabPanel value={brandModalValue} index={3}>
+                STK İŞBİRLİKS
+              </TabPanel>
+              <TabPanel value={brandModalValue} index={4}>
+                DEĞERLENDİRME QUES
+              </TabPanel>
+            </>
           )}
 
           {insideModalType === 'brandProducts' && (
@@ -1161,38 +1219,11 @@ const CustomerManagement = ({ data }) => {
                         <p className="text-[#7408a6]">Ürün Fotoğrafı</p>
                         <ImagePicker />
                       </div>
-                      {insideModalType === 'editProduct' ? (
-                        <div className="max-w-[500px] my-4">
-                          <div className="grid grid-cols-3 justify-between items-center">
-                            <p className="font-semibold text-[#7408a6] whitespace-nowrap">
-                              KART KAYIT BİLGİSİ
-                            </p>
-                            <p className="text-center font-semibold text-[#7408a6]">
-                              {' '}
-                              :{' '}
-                            </p>
-                            <p className="flex whitespace-nowrap font-semibold">
-                              {' '}
-                              04/06/2024-:15:16-MURAT AYDIN
-                            </p>
-                          </div>
-                          <div className="grid grid-cols-3 justify-between items-center">
-                            <p className="font-semibold text-[#7408a6] whitespace-nowrap">
-                              KART REVİZE BİLGİSİ
-                            </p>
-                            <p className="text-center font-semibold text-[#7408a6]">
-                              {' '}
-                              :{' '}
-                            </p>
-                            <p className="flex whitespace-nowrap font-semibold">
-                              {' '}
-                              04/06/2024-:15:16-MURAT AYDIN
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        ''
-                      )}
+
+                      <div className="flex flex-col items-start text-[#7408a6]">
+                        <p>{singleProduct?.CardCreationTimeStr}</p>
+                        <p>{singleProduct?.CardUpdateTimeStr}</p>
+                      </div>
                       <Button
                         flat
                         color="secondary"
@@ -1342,6 +1373,13 @@ const CustomerManagement = ({ data }) => {
                         Active: Number(values.Active),
                         StatusId: Number(values.StatusId),
                         Base64Logo: base64url
+                      },
+                      {
+                        headers: {
+                          Authorization: `Bearer ${localStorage.getItem(
+                            'apiToken-v2'
+                          )}`
+                        }
                       }
                     )
 
@@ -1678,6 +1716,13 @@ const CustomerManagement = ({ data }) => {
                       Müşteri Logosu
                     </p>
                     <ImagePicker />
+
+                    {modalType !== 'add' && (
+                      <div className="flex flex-col items-start text-[#7408a6]">
+                        <p>{singleCustomer?.CardCreationTimeStr}</p>
+                        <p>{singleCustomer?.CardUpdateTimeStr}</p>
+                      </div>
+                    )}
 
                     <Button
                       color="secondary"
@@ -2101,10 +2146,14 @@ const CustomerManagement = ({ data }) => {
                   <div className="text-sm text-center">-</div>
                 </Table.Cell>
                 <Table.Cell>
-                  <div className="text-sm text-center">-</div>
+                  <div className="text-sm text-center">
+                    {customer.CustomerRepresentativeName}
+                  </div>
                 </Table.Cell>
                 <Table.Cell>
-                  <div className="text-sm text-center">-</div>
+                  <div className="text-sm text-center">
+                    {customer.SalesRepresentativeName}
+                  </div>
                 </Table.Cell>
                 <Table.Cell>
                   <div className="text-sm text-center">{customer.Phone1}</div>
