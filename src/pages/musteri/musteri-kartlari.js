@@ -7,7 +7,8 @@ import {
   Modal,
   Badge,
   Input,
-  Textarea
+  Textarea,
+  Text
 } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import { apiUrl, findAuthToken, title, UNEXPECTED_ERR } from '@/utils'
@@ -129,6 +130,8 @@ const CustomerManagement = ({ data }) => {
   const [visible2, setVisible2] = useState(false)
   const [sectors, setSectors] = useState([])
   const [customers, setCustomers] = useState([])
+  const [personels, setPersonels] = useState([])
+  const [locations, setLocations] = useState([])
   const [contacts, setContacts] = useState([])
   const [brands, setBrands] = useState([])
   const [products, setProducts] = useState([])
@@ -195,6 +198,30 @@ const CustomerManagement = ({ data }) => {
       }
     )
     setBrands(data)
+  }
+
+  const getCustomerPersonels = async () => {
+    const { data } = await axios.get(
+      `https://dene-sene.net/api/GetCustomerPersonel/${singleCustomer.CustomerId}`,
+      {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      }
+    )
+    setPersonels(data)
+  }
+
+  const getCustomerLocations = async () => {
+    const { data } = await axios.get(
+      `https://dene-sene.net/api/GetLocations/${singleCustomer.CustomerId}`,
+      {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      }
+    )
+    setLocations(data)
   }
 
   const fetchCountryData = async () => {
@@ -908,7 +935,9 @@ const CustomerManagement = ({ data }) => {
                             LinkedInUrl: singleProduct.LinkedInUrl,
                             XUrl: singleProduct.XUrl,
                             YoutubeUrl: singleProduct.YoutubeUrl,
-                            Phone: singleProduct.Phone
+                            Phone: singleProduct.Phone,
+                            Color: singleProduct.Color,
+                            OriginalPrice: singleProduct.OriginalPrice
                           }
                         : {
                             SectorId: 0,
@@ -924,7 +953,9 @@ const CustomerManagement = ({ data }) => {
                             LinkedInUrl: '',
                             XUrl: '',
                             YoutubeUrl: '',
-                            Phone: ''
+                            Phone: '',
+                            Color: '',
+                            OriginalPrice: ''
                           }
                     }
                     onSubmit={async (values, { setSubmitting }) => {
@@ -1011,7 +1042,7 @@ const CustomerManagement = ({ data }) => {
                   >
                     <Form>
                       <div className="flex flex-col gap-3">
-                        <div className="grid grid-cols-3 gap-x-4 gap-y-2">
+                        <div className="grid grid-cols-4 gap-x-4 gap-y-2">
                           <Field
                             name="ProductName"
                             required={true}
@@ -1021,6 +1052,7 @@ const CustomerManagement = ({ data }) => {
                             color="secondary"
                             as={Input}
                           />
+
                           <Field
                             name="ProductSalesName"
                             required={true}
@@ -1030,6 +1062,17 @@ const CustomerManagement = ({ data }) => {
                             color="secondary"
                             as={Input}
                           />
+                          <Field
+                            name="OriginalPrice"
+                            required={true}
+                            bordered
+                            type="number"
+                            label="Orijinal Fiyatı"
+                            placeholder="Ürünün orijinal fiyatı"
+                            color="secondary"
+                            as={Input}
+                          />
+
                           <div className="w-full">
                             <p className="text-[#7828c8] text-sm mb-[6px]">
                               Ürün İlgili Kişi
@@ -1202,6 +1245,9 @@ const CustomerManagement = ({ data }) => {
                         </div>
                       </div>
 
+                      <Text>Ürün Rengi</Text>
+                      <Field type="color" name="Color" />
+
                       <div className="flex items-center w-full my-3">
                         <Field
                           name="ProductDetail"
@@ -1225,10 +1271,10 @@ const CustomerManagement = ({ data }) => {
                         <p>{singleProduct?.CardUpdateTimeStr}</p>
                       </div>
                       <Button
-                        flat
                         color="secondary"
                         className="w-full -mb-5"
                         type="submit"
+                        flat
                       >
                         {insideModalType === 'addProduct' ? (
                           <p>ÜRÜN EKLE</p>
@@ -1321,10 +1367,15 @@ const CustomerManagement = ({ data }) => {
                     getCustomerProducts(singleCustomer.CustomerId)
                   }}
                 />
-                <Tab label="Yetkililer" disabled={editCustomerId === null} />
+                <Tab
+                  label="Yetkililer"
+                  disabled={editCustomerId === null}
+                  onClick={() => getCustomerPersonels()}
+                />
                 <Tab
                   label="Lokasyon Bilgileri"
                   disabled={editCustomerId === null}
+                  onClick={() => getCustomerLocations()}
                 />
                 <Tab label="Stok Kartları" disabled={editCustomerId === null} />
                 <Tab
@@ -2057,9 +2108,151 @@ const CustomerManagement = ({ data }) => {
               </Table>
             </TabPanel>
 
-            <TabPanel value={value} index={3}></TabPanel>
+            <TabPanel value={value} index={3}>
+              <div className="flex items-center justify-between">
+                <div className="text-[#7408a6]">
+                  <b>{singleCustomer.CustomerCode}</b> /{' '}
+                  {singleCustomer.CustomerName} /{' '}
+                  {singleCustomer.CustomerShortName}
+                </div>
+                <Button
+                  icon={<TbUserPlus size={20} />}
+                  color="secondary"
+                  flat
+                  onClick={() => {
+                    reset()
+                    setVisible2(true)
+                    setInsideModalType('addPersonel')
+                  }}
+                >
+                  Yetkili Ekle
+                </Button>
+              </div>
+              {personels.length > 0 ? (
+                <>
+                  <Table
+                    className="mt-3"
+                    aria-label="Example table with static content"
+                    css={{
+                      height: 'auto',
+                      minWidth: '100%'
+                    }}
+                  >
+                    <Table.Header>
+                      <Table.Column>Kullanıcı Adı</Table.Column>
+                      <Table.Column>Yetkili İsmi</Table.Column>
+                      <Table.Column>E-Posta Adresi</Table.Column>
+                      <Table.Column>Telefon Numarası</Table.Column>
+                      <Table.Column>Dahili Numarası</Table.Column>
+                      <Table.Column>Durum</Table.Column>
+                    </Table.Header>
+                    <Table.Body>
+                      {personels.map((personel, i) => (
+                        <Table.Row key={i}>
+                          <Table.Cell>
+                            <div className="text-[#7408a6] font-semibold">
+                              {personel.UserCode}
+                            </div>
+                          </Table.Cell>
+                          <Table.Cell>{personel.Name}</Table.Cell>
+                          <Table.Cell>{personel.Email}</Table.Cell>
+                          <Table.Cell>{personel.MobilePhone}</Table.Cell>
+                          <Table.Cell>{personel.InternalNumber}</Table.Cell>
+                          <Table.Cell>
+                            {personel.Active === true ? (
+                              <div className="text-sm">
+                                <Badge color="success" variant="flat">
+                                  Aktif
+                                </Badge>
+                              </div>
+                            ) : (
+                              <div className="text-sm">
+                                <Badge color="error" variant="flat">
+                                  Pasif
+                                </Badge>
+                              </div>
+                            )}
+                          </Table.Cell>
+                        </Table.Row>
+                      ))}
+                    </Table.Body>
+                  </Table>
+                </>
+              ) : (
+                <div className="text-center font-semibold text-lg p-6 border-dashed border-2 rounded-2xl border-[#7408a6] mt-3">
+                  <p>Müşteriye ait herhangi bir yetkili bulunamadı!</p>
+                </div>
+              )}
+            </TabPanel>
 
-            <TabPanel value={value} index={4}></TabPanel>
+            <TabPanel value={value} index={4}>
+              <div className="flex items-center justify-between">
+                <div className="text-[#7408a6]">
+                  <b>{singleCustomer.CustomerCode}</b> /{' '}
+                  {singleCustomer.CustomerName} /{' '}
+                  {singleCustomer.CustomerShortName}
+                </div>
+                <Button
+                  icon={<TbUserPlus size={20} />}
+                  color="secondary"
+                  flat
+                  onClick={() => {
+                    reset()
+                    setVisible2(true)
+                    setInsideModalType('addLocation')
+                  }}
+                >
+                  Lokasyon Ekle
+                </Button>
+              </div>
+              {locations.length > 0 ? (
+                <>
+                  <Table
+                    className="mt-3"
+                    aria-label="Example table with static content"
+                    css={{
+                      height: 'auto',
+                      minWidth: '100%'
+                    }}
+                  >
+                    <Table.Header>
+                      <Table.Column>Lokasyon Adı</Table.Column>
+                      <Table.Column>Adres Açıklaması</Table.Column>
+                      <Table.Column>Telefon Numarası</Table.Column>
+                      <Table.Column>Durum</Table.Column>
+                    </Table.Header>
+                    <Table.Body>
+                      {locations.map((location, i) => (
+                        <Table.Row key={i}>
+                          <Table.Cell>{location.Name}</Table.Cell>
+                          <Table.Cell>{location.Address}</Table.Cell>
+                          <Table.Cell>{location.Phone}</Table.Cell>
+                          <Table.Cell>
+                            {location.Active === true ? (
+                              <div className="text-sm">
+                                <Badge color="success" variant="flat">
+                                  Aktif
+                                </Badge>
+                              </div>
+                            ) : (
+                              <div className="text-sm">
+                                <Badge color="error" variant="flat">
+                                  Pasif
+                                </Badge>
+                              </div>
+                            )}
+                          </Table.Cell>
+                        </Table.Row>
+                      ))}
+                    </Table.Body>
+                  </Table>
+                </>
+              ) : (
+                <div className="text-center font-semibold text-lg p-6 border-dashed border-2 rounded-2xl border-[#7408a6] mt-3">
+                  <p>Müşteriye ait herhangi bir lokasyon bulunamadı!</p>
+                </div>
+              )}
+            </TabPanel>
 
             <TabPanel value={value} index={5}></TabPanel>
 
