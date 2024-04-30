@@ -19,6 +19,7 @@ import {
   TbBrandX,
   TbBrandYoutube,
   TbShoppingBag,
+  TbTrash,
   TbUserPlus,
   TbWorld
 } from 'react-icons/tb'
@@ -131,7 +132,9 @@ const CustomerManagement = ({ data }) => {
   const [sectors, setSectors] = useState([])
   const [customers, setCustomers] = useState([])
   const [personels, setPersonels] = useState([])
+  const [singlePersonel, setSinglePersonel] = useState([])
   const [locations, setLocations] = useState([])
+  const [singleLocation, setSingleLocation] = useState([])
   const [contacts, setContacts] = useState([])
   const [brands, setBrands] = useState([])
   const [products, setProducts] = useState([])
@@ -149,6 +152,10 @@ const CustomerManagement = ({ data }) => {
   const [townId, setTownId] = useState(null)
   const [districtId, setDistrictId] = useState(null)
   const [streetId, setStreetId] = useState(null)
+  const [locCityId, setLocCityId] = useState(null)
+  const [locTownId, setLocTownId] = useState(null)
+  const [locDistrictId, setLocDistrictId] = useState(null)
+  const [locStreetId, setLocStreetId] = useState(null)
   const [hasError, setHasError] = useState(false)
   const [value, setValue] = useState(0)
   const [productModalValue, setPMValue] = useState(0)
@@ -176,8 +183,13 @@ const CustomerManagement = ({ data }) => {
     setVisible2(false)
     setSingleBrand(null)
     setSingleProduct(null)
+    setSingleLocation(null)
     setPMValue(0)
     setBMValue(0)
+    setLocCityId(null)
+    setLocTownId(null)
+    setLocDistrictId(null)
+    setLocStreetId(null)
     reset()
   }
 
@@ -849,6 +861,489 @@ const CustomerManagement = ({ data }) => {
               <TabPanel value={brandModalValue} index={4}>
                 DEĞERLENDİRME QUES
               </TabPanel>
+            </>
+          )}
+
+          {(insideModalType === 'addLocation' ||
+            insideModalType === 'editLocation') && (
+            <>
+              <p className="mb-4 -mt-2 text-[#7408a6] text-lg font-semibold">
+                {insideModalType === 'addLocation'
+                  ? 'Lokasyon Ekle'
+                  : 'Lokasyon Düzenle'}
+              </p>
+              <Formik
+                initialValues={
+                  singleLocation
+                    ? {
+                        CustomerId: singleLocation.CustomerId,
+                        Name: singleLocation.Name,
+                        Address: singleLocation.Address,
+                        CityId: singleLocation.CityId,
+                        TownId: singleLocation.TownId,
+                        Phone: singleLocation.Phone,
+                        GeoCode: '',
+                        Active: singleLocation.Active,
+                        ContactId: singleLocation.ContactId,
+                        DistrictId: singleLocation.DistrictId,
+                        StreetId: singleLocation.StreetId,
+                        AddressNo: singleLocation.AddressNo
+                      }
+                    : {
+                        CustomerId: 0,
+                        Name: '',
+                        Address: '',
+                        CityId: 0,
+                        TownId: 0,
+                        Phone: '',
+                        GeoCode: '',
+                        Active: 1,
+                        ContactId: 0,
+                        DistrictId: 0,
+                        StreetId: 0,
+                        AddressNo: ''
+                      }
+                }
+                onSubmit={async (values, { setSubmitting }) => {
+                  try {
+                    setSubmitting(true)
+
+                    const submitConifguration = {
+                      addLocation: {
+                        endpoint: `AddLocation`,
+                        method: 'post'
+                      },
+                      editLocation: {
+                        endpoint: `UpdateLocation/${singleLocation.LocationId}`,
+                        method: 'put'
+                      }
+                    }
+                    const { method, endpoint } =
+                      submitConifguration[insideModalType]
+
+                    const { data } = await axios[method](
+                      `https://dene-sene.net/api/${endpoint}`,
+                      {
+                        ...values,
+                        ContactId: Number(values.ContactId)
+                      },
+                      {
+                        headers: {
+                          Authorization: `Bearer ${localStorage.getItem(
+                            'apiToken-v2'
+                          )}`
+                        }
+                      }
+                    )
+
+                    await getCustomerLocations()
+
+                    toast.success(data.message)
+                    closeHandler2()
+                  } catch (e) {
+                    console.error(e)
+                    toast.error(UNEXPECTED_ERR)
+                  } finally {
+                    setSubmitting(false)
+                  }
+                }}
+              >
+                <Form>
+                  <div className="grid grid-cols-4 gap-4">
+                    <Field
+                      name="Name"
+                      required={true}
+                      bordered
+                      label="Marka Adı"
+                      placeholder="Marka Adı"
+                      color="secondary"
+                      as={Input}
+                    />
+                    <Field
+                      required={true}
+                      bordered
+                      name="AddressNo"
+                      label="Adres Numarası"
+                      placeholder="Adres Numarası"
+                      color="secondary"
+                      as={Input}
+                    />
+                    <Field
+                      required={true}
+                      name="Address"
+                      label="Adres Açıklaması"
+                      placeholder="Adres Açıklaması"
+                      color="secondary"
+                      as={Input}
+                      bordered
+                    />
+                    <div>
+                      <p className="text-[#7828c8] text-sm mb-[6px]">
+                        Lokasyon Durumu
+                      </p>
+                      <Field
+                        name="Active"
+                        as="select"
+                        required={true}
+                        className="py-2 px-3 border-2 w-full border-[#00000026] hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+                      >
+                        <option key={true} value={true}>
+                          Aktif
+                        </option>
+                        <option key={false} value={false}>
+                          Pasif
+                        </option>
+                      </Field>
+                    </div>
+                  </div>
+
+                  <div className="my-4 grid grid-cols-2 gap-4">
+                    <div className="w-full">
+                      <p className="text-[#7828c8] text-sm mb-[8px]">
+                        Lokasyon İlgili Kişi
+                      </p>
+                      <Field
+                        name="ContactId"
+                        as="select"
+                        required={true}
+                        className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+                      >
+                        <option value={0} selected hidden>
+                          Seçiniz
+                        </option>
+                        {contacts.map((contact) => (
+                          <option
+                            key={contact.ContactId}
+                            value={contact.ContactId}
+                          >
+                            {contact.ContactName} / {contact.MobileNumber} /{' '}
+                            {contact.Email}
+                          </option>
+                        ))}
+                      </Field>
+                    </div>
+
+                    <div>
+                      <p className="text-[#7828c8] h-[24.5px] text-sm mb-1 ml-2">
+                        Telefon Numarası
+                      </p>
+                      <Field
+                        name="Phone"
+                        as={InputMask}
+                        mask="(999) 999-9999"
+                        className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-[14px] text-gray-800"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-4">
+                    <div className="w-full">
+                      <p className="text-[#7828c8] text-sm h-[24.5px] mb-1 ml-2">
+                        İl
+                      </p>
+                      <Select
+                        name="CityId"
+                        valueId="CityId"
+                        valueLabelId="CityName"
+                        apiUrl="City"
+                        setter={setLocCityId}
+                      />
+                    </div>
+                    <div className="w-full">
+                      <p className="text-[#7828c8] text-[14px] mb-1 ml-2">
+                        İlçe
+                      </p>
+                      <Select
+                        name="TownId"
+                        valueId="TownId"
+                        valueLabelId="TownName"
+                        apiUrl={`getTownsByCity/${locCityId}`}
+                        setter={setLocTownId}
+                      />
+                    </div>
+                    <div className="w-full">
+                      <p className="text-[#7828c8] text-sm h-[24.5px] mb-1 ml-2">
+                        Semt/Mahale
+                      </p>
+                      <Select
+                        name="DistrictId"
+                        valueId="DistrictId"
+                        valueLabelId="DistrictName"
+                        apiUrl={`GetDistrictsByTown/${locTownId}`}
+                        setter={setLocDistrictId}
+                      />
+                    </div>
+                    <div className="w-full">
+                      <p className="text-[#7828c8] h-[24.5px] text-sm mb-1 ml-2">
+                        Cadde/Sokak
+                      </p>
+                      <Select
+                        name="StreetId"
+                        valueId="StreetId"
+                        valueLabelId="StreetName"
+                        apiUrl={`GetStreetsByDistrict/${locDistrictId}`}
+                        setter={setLocStreetId}
+                      />
+                    </div>
+                  </div>
+
+                  <Button
+                    color="secondary"
+                    className="mt-6 mb-3 w-full"
+                    type="submit"
+                    flat
+                  >
+                    {insideModalType === 'addLocation' ? (
+                      <p>LOKASYON EKLE</p>
+                    ) : (
+                      <p>LOKASYON DÜZENLE</p>
+                    )}
+                  </Button>
+                </Form>
+              </Formik>
+            </>
+          )}
+
+          {(insideModalType === 'addPersonel' ||
+            insideModalType === 'editPersonel') && (
+            <>
+              <p className="mb-4 -mt-2 text-center text-[#7408a6] text-lg font-semibold">
+                {insideModalType === 'addPersonel'
+                  ? 'Yetkili Ekle'
+                  : 'Yetkili Düzenle'}
+              </p>
+              <div>personel ekle bakalım</div>
+              <Formik
+                initialValues={
+                  singlePersonel
+                    ? {
+                        CustomerId: singlePersonel.CustomerId,
+                        UserCode: singlePersonel.UserCode,
+                        Name: singlePersonel.Name,
+                        Password: singlePersonel.Password,
+                        PasswordChangeDate: singlePersonel.PasswordChangeDate,
+                        Email: singlePersonel.Email,
+                        MobilePhone: singlePersonel.MobilePhone,
+                        RoleId: singlePersonel.RoleId,
+                        GroupIds: singlePersonel.GroupIds,
+                        InternalNumber: singlePersonel.InternalNumber,
+                        JobTitle: singlePersonel.JobTitle,
+                        Active: singlePersonel.Active,
+                        isMain: singlePersonel.isMain
+                      }
+                    : {
+                        CustomerId: 0,
+                        UserCode: '',
+                        Name: '',
+                        Password: '',
+                        PasswordChangeDate: null,
+                        Email: '',
+                        MobilePhone: '',
+                        RoleId: null,
+                        GroupIds: null,
+                        InternalNumber: '',
+                        JobTitle: '',
+                        Active: true,
+                        isMain: false
+                      }
+                }
+                onSubmit={async (values, { setSubmitting }) => {
+                  try {
+                    setSubmitting(true)
+
+                    const submitConifguration = {
+                      addLocation: {
+                        endpoint: `AddLocation`,
+                        method: 'post'
+                      },
+                      editLocation: {
+                        endpoint: `UpdateLocation/${singleLocation.LocationId}`,
+                        method: 'put'
+                      }
+                    }
+                    const { method, endpoint } =
+                      submitConifguration[insideModalType]
+
+                    const { data } = await axios[method](
+                      `https://dene-sene.net/api/${endpoint}`,
+                      {
+                        ...values,
+                        ContactId: Number(values.ContactId)
+                      },
+                      {
+                        headers: {
+                          Authorization: `Bearer ${localStorage.getItem(
+                            'apiToken-v2'
+                          )}`
+                        }
+                      }
+                    )
+
+                    await getCustomerLocations()
+
+                    toast.success(data.message)
+                    closeHandler2()
+                  } catch (e) {
+                    console.error(e)
+                    toast.error(UNEXPECTED_ERR)
+                  } finally {
+                    setSubmitting(false)
+                  }
+                }}
+              >
+                <Form>
+                  <div className="grid grid-cols-4 gap-4">
+                    <Field
+                      name="Name"
+                      required={true}
+                      bordered
+                      label="Marka Adı"
+                      placeholder="Marka Adı"
+                      color="secondary"
+                      as={Input}
+                    />
+                    <Field
+                      required={true}
+                      bordered
+                      name="AddressNo"
+                      label="Adres Numarası"
+                      placeholder="Adres Numarası"
+                      color="secondary"
+                      as={Input}
+                    />
+                    <Field
+                      required={true}
+                      name="Address"
+                      label="Adres Açıklaması"
+                      placeholder="Adres Açıklaması"
+                      color="secondary"
+                      as={Input}
+                      bordered
+                    />
+                    <div>
+                      <p className="text-[#7828c8] text-sm mb-[6px]">
+                        Lokasyon Durumu
+                      </p>
+                      <Field
+                        name="Active"
+                        as="select"
+                        required={true}
+                        className="py-2 px-3 border-2 w-full border-[#00000026] hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+                      >
+                        <option key={true} value={true}>
+                          Aktif
+                        </option>
+                        <option key={false} value={false}>
+                          Pasif
+                        </option>
+                      </Field>
+                    </div>
+                  </div>
+
+                  <div className="my-4 grid grid-cols-2 gap-4">
+                    <div className="w-full">
+                      <p className="text-[#7828c8] text-sm mb-[8px]">
+                        Lokasyon İlgili Kişi
+                      </p>
+                      <Field
+                        name="ContactId"
+                        as="select"
+                        required={true}
+                        className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+                      >
+                        <option value={0} selected hidden>
+                          Seçiniz
+                        </option>
+                        {contacts.map((contact) => (
+                          <option
+                            key={contact.ContactId}
+                            value={contact.ContactId}
+                          >
+                            {contact.ContactName} / {contact.MobileNumber} /{' '}
+                            {contact.Email}
+                          </option>
+                        ))}
+                      </Field>
+                    </div>
+
+                    <div>
+                      <p className="text-[#7828c8] h-[24.5px] text-sm mb-1 ml-2">
+                        Telefon Numarası
+                      </p>
+                      <Field
+                        name="Phone"
+                        as={InputMask}
+                        mask="(999) 999-9999"
+                        className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-[14px] text-gray-800"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-4">
+                    <div className="w-full">
+                      <p className="text-[#7828c8] text-sm h-[24.5px] mb-1 ml-2">
+                        İl
+                      </p>
+                      <Select
+                        name="CityId"
+                        valueId="CityId"
+                        valueLabelId="CityName"
+                        apiUrl="City"
+                        setter={setLocCityId}
+                      />
+                    </div>
+                    <div className="w-full">
+                      <p className="text-[#7828c8] text-[14px] mb-1 ml-2">
+                        İlçe
+                      </p>
+                      <Select
+                        name="TownId"
+                        valueId="TownId"
+                        valueLabelId="TownName"
+                        apiUrl={`getTownsByCity/${locCityId}`}
+                        setter={setLocTownId}
+                      />
+                    </div>
+                    <div className="w-full">
+                      <p className="text-[#7828c8] text-sm h-[24.5px] mb-1 ml-2">
+                        Semt/Mahale
+                      </p>
+                      <Select
+                        name="DistrictId"
+                        valueId="DistrictId"
+                        valueLabelId="DistrictName"
+                        apiUrl={`GetDistrictsByTown/${locTownId}`}
+                        setter={setLocDistrictId}
+                      />
+                    </div>
+                    <div className="w-full">
+                      <p className="text-[#7828c8] h-[24.5px] text-sm mb-1 ml-2">
+                        Cadde/Sokak
+                      </p>
+                      <Select
+                        name="StreetId"
+                        valueId="StreetId"
+                        valueLabelId="StreetName"
+                        apiUrl={`GetStreetsByDistrict/${locDistrictId}`}
+                        setter={setLocStreetId}
+                      />
+                    </div>
+                  </div>
+
+                  <Button
+                    color="secondary"
+                    className="mt-6 mb-3 w-full"
+                    type="submit"
+                    flat
+                  >
+                    {insideModalType === 'addLocation' ? (
+                      <p>LOKASYON EKLE</p>
+                    ) : (
+                      <p>LOKASYON DÜZENLE</p>
+                    )}
+                  </Button>
+                </Form>
+              </Formik>
             </>
           )}
 
@@ -2145,6 +2640,7 @@ const CustomerManagement = ({ data }) => {
                       <Table.Column>Telefon Numarası</Table.Column>
                       <Table.Column>Dahili Numarası</Table.Column>
                       <Table.Column>Durum</Table.Column>
+                      <Table.Column align="center">Aksiyonlar</Table.Column>
                     </Table.Header>
                     <Table.Body>
                       {personels.map((personel, i) => (
@@ -2173,14 +2669,39 @@ const CustomerManagement = ({ data }) => {
                               </div>
                             )}
                           </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-center">
+                              <div
+                                className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                              >
+                                <Tooltip content="Düzenle" color="primary">
+                                  <FiEdit2
+                                    onClick={() => {
+                                      reset()
+                                      setVisible2(true)
+                                      setInsideModalType('editPersonel')
+                                    }}
+                                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                                  />
+                                </Tooltip>
+                                <Tooltip content="Sil" color="secondary">
+                                  <TbTrash
+                                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                                  />
+                                </Tooltip>
+                              </div>
+                            </div>
+                          </Table.Cell>
                         </Table.Row>
                       ))}
                     </Table.Body>
                   </Table>
                 </>
               ) : (
-                <div className="text-center font-semibold text-lg p-6 border-dashed border-2 rounded-2xl border-[#7408a6] mt-3">
-                  <p>Müşteriye ait herhangi bir yetkili bulunamadı!</p>
+                <div className="text-center p-6 border-dashed border-2 rounded-2xl border-[#7408a6] mt-3">
+                  <p className="font-semibold text-lg ">
+                    Müşteriye ait herhangi bir yetkili bulunamadı!
+                  </p>
                 </div>
               )}
             </TabPanel>
@@ -2220,6 +2741,7 @@ const CustomerManagement = ({ data }) => {
                       <Table.Column>Adres Açıklaması</Table.Column>
                       <Table.Column>Telefon Numarası</Table.Column>
                       <Table.Column>Durum</Table.Column>
+                      <Table.Column align="center">Aksiyonlar</Table.Column>
                     </Table.Header>
                     <Table.Body>
                       {locations.map((location, i) => (
@@ -2242,14 +2764,45 @@ const CustomerManagement = ({ data }) => {
                               </div>
                             )}
                           </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-center">
+                              <div
+                                className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                              >
+                                <Tooltip content="Düzenle" color="primary">
+                                  <FiEdit2
+                                    onClick={() => {
+                                      reset()
+                                      setLocCityId(location.CityId)
+                                      setLocTownId(location.TownId)
+                                      setLocDistrictId(location.DistrictId)
+                                      setLocStreetId(location.StreetId)
+                                      setSingleLocation(location)
+                                      setVisible2(true)
+                                      setInsideModalType('editLocation')
+                                    }}
+                                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                                  />
+                                </Tooltip>
+
+                                <Tooltip content="Sil" color="secondary">
+                                  <TbTrash
+                                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                                  />
+                                </Tooltip>
+                              </div>
+                            </div>
+                          </Table.Cell>
                         </Table.Row>
                       ))}
                     </Table.Body>
                   </Table>
                 </>
               ) : (
-                <div className="text-center font-semibold text-lg p-6 border-dashed border-2 rounded-2xl border-[#7408a6] mt-3">
-                  <p>Müşteriye ait herhangi bir lokasyon bulunamadı!</p>
+                <div className="text-center p-6 border-dashed border-2 rounded-2xl border-[#7408a6] mt-3">
+                  <p className="font-semibold text-lg">
+                    Müşteriye ait herhangi bir lokasyon bulunamadı!
+                  </p>
                 </div>
               )}
             </TabPanel>
