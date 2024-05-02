@@ -11,6 +11,7 @@ import {
   Text
 } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
+import StockCards from '@/components/layout/stock-cards'
 import { apiUrl, findAuthToken, title, UNEXPECTED_ERR } from '@/utils'
 import {
   TbBrandFacebook,
@@ -2811,7 +2812,9 @@ const CustomerManagement = ({ data }) => {
               )}
             </TabPanel>
 
-            <TabPanel value={value} index={5}></TabPanel>
+            <TabPanel value={value} index={5}>
+              <StockCards customerId={singleCustomer.CustomerId} />
+            </TabPanel>
 
             <TabPanel value={value} index={6}></TabPanel>
 
