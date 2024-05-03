@@ -108,6 +108,10 @@ button {
   @apply bg-purple-950 hover:bg-purple-900;
 }
 
+.form-err {
+  @apply text-xs text-red-500 block leading-3 pt-4;
+}
+
 .site-navbar {
   grid-area: sidebar;
   border-right: 1px solid rgba(255, 255, 255, 0.1);

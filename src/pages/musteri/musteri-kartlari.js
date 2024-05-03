@@ -8,7 +8,8 @@ import {
   Badge,
   Input,
   Textarea,
-  Text
+  Text,
+  Switch
 } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import StockCards from '@/components/layout/stock-cards'
@@ -22,13 +23,17 @@ import {
   TbShoppingBag,
   TbTrash,
   TbUserPlus,
-  TbWorld
+  TbWorld,
+  TbPlus,
+  TbFolders,
+  TbExternalLink,
+  TbUpload
 } from 'react-icons/tb'
 import { FiEdit2, FiSave } from 'react-icons/fi'
 import { useEffect, useState, useLayoutEffect, useCallback } from 'react'
 import axios from 'axios'
 import Image from 'next/image'
-import { Formik, Form, Field, useField } from 'formik'
+import { Formik, Form, Field, useField, ErrorMessage } from 'formik'
 import ImagePicker from '@/components/custom/ImagePicker'
 import { Tabs, Tab } from '@mui/material'
 import { TabPanel } from '@/components/modals/boxdef'
@@ -43,6 +48,572 @@ import {
   Wrapper
 } from '@/components/custom/iSelect'
 import ProductCategory from '@/components/custom/ProductCategory'
+import * as yup from 'yup'
+import Link from 'next/link'
+
+function AdContentManager({ open, item, handleClose }) {
+  const [isLoading, setIsLoading] = useState(false)
+  const [assets, setAssets] = useState([])
+  const [file, setFile] = useState(null)
+
+  const adType = item.ad_type === 'Görsel Reklam' ? 1 : 2
+
+  const getAssets = async () => {
+    setIsLoading(true)
+    try {
+      const { data } = await axios.get(
+        `https://m.dnsn.com.tr/advertisements/brand/${item.__id}/assets`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+          }
+        }
+      )
+      setAssets(data)
+    } catch (e) {
+      console.error(e)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    getAssets()
+  }, [item])
+
+  const getFileName = (src) => {
+    const words = src.split('/')
+    return words.at(-1)
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (!file) {
+      alert('Lütfen bir dosya seçin!')
+      return
+    }
+
+    const formData = new FormData()
+    formData.append(adType === 1 ? 'image' : 'video', file)
+    formData.append('id', item.__id)
+
+    try {
+      await axios.post(
+        `https://m.dnsn.com.tr/advertisements/brand/upload/${
+          adType === 1 ? 'image' : 'video'
+        }`,
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+          }
+        }
+      )
+      toast.success('Reklam içeriği başarıyla yüklendi!')
+      setFile(null)
+      getAssets()
+    } catch (error) {
+      console.error('Failed file upload:', error)
+    }
+  }
+
+  const handleFileChange = (event) => {
+    setFile(event.target.files[0])
+  }
+
+  return (
+    <Modal open={open} onClose={handleClose} width={900} closeButton>
+      <Modal.Header>
+        <Text size={18}>Reklam İçerik Yönetimi</Text>
+      </Modal.Header>
+      <Modal.Body>
+        {isLoading ? (
+          <>Yükleniyor..</>
+        ) : (
+          <>
+            {((adType === 2 && !assets.length) || adType === 1) && (
+              <>
+                <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+                  <Text h4>Resim Yükleyin</Text>
+                  <input type="file" onChange={handleFileChange} />
+                  <Button color="secondary" type="submit" className="mt-2">
+                    <TbUpload size={18} className="mr-3" />
+                    İçerik Yükle
+                  </Button>
+                </form>
+
+                <small>
+                  Maksimum dosya boyutu {adType === 1 ? 2 : 12}MB olmalıdır.
+                  Desteklenen dosya uzantıları:{' '}
+                  {adType === 1
+                    ? '.jpg, .png, .jpeg'
+                    : '.mp4, .webm, .mov, .avi. Her bir reklam için en fazla bir adet reklam videosu yükleyebilirsiniz.'}
+                </small>
+
+                <hr />
+              </>
+            )}
+            {assets.length ? (
+              <Table
+                lined
+                shadow={false}
+                css={{
+                  height: 'auto',
+                  minWidth: '100%'
+                }}
+              >
+                <Table.Header>
+                  <Table.Column>Sistem Dosya Adı</Table.Column>
+                  <Table.Column>Oluşturanın Adı</Table.Column>
+                  <Table.Column>Yüklenme Tarihi</Table.Column>
+                  <Table.Column>Aksiyonlar</Table.Column>
+                </Table.Header>
+                <Table.Body>
+                  {assets.map((item) => (
+                    <Table.Row key={item.AssetId}>
+                      <Table.Cell>{getFileName(item.SourcePath)}</Table.Cell>
+                      <Table.Cell>{item.FullName}</Table.Cell>
+                      <Table.Cell>
+                        {new Date(item.CreatedAt).toLocaleDateString('tr-TR')}
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="text-center">
+                          <div
+                            className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                          >
+                            <Tooltip content="İçeriğe Git" color="primary">
+                              <Link
+                                href={`https://m.dnsn.com.tr/${item.SourcePath.substring(
+                                  8
+                                )}`}
+                                target="__blank"
+                              >
+                                <TbExternalLink
+                                  className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                                />
+                              </Link>
+                            </Tooltip>
+                          </div>
+                        </div>
+                      </Table.Cell>
+                    </Table.Row>
+                  ))}
+                </Table.Body>
+                <Table.Pagination
+                  shadow
+                  noMargin
+                  align="center"
+                  rowsPerPage={10}
+                  color="secondary"
+                />
+              </Table>
+            ) : (
+              <p className="text-center py-8">Henüz bir içerik yüklemediniz!</p>
+            )}
+          </>
+        )}
+      </Modal.Body>
+    </Modal>
+  )
+}
+
+function AdForm({ brandId, callbackFnc, type, initialValues, adId }) {
+  let formInitialValues = initialValues ? structuredClone(initialValues) : {}
+  delete formInitialValues.__id
+
+  const validationRule = yup
+    .string()
+    .required('Bu alanın doldurulması zorunludur')
+
+  const validationSchema = yup.object().shape({
+    AdTitle: validationRule,
+    AdType: validationRule,
+    IsActive: validationRule,
+    StartTime: validationRule,
+    EndTime: validationRule
+  })
+
+  return (
+    <Formik
+      initialValues={
+        initialValues ?? {
+          AdTitle: '',
+          AdType: '',
+          IsActive: '',
+          StartTime: '',
+          EndTime: ''
+        }
+      }
+      validationSchema={validationSchema}
+      onSubmit={async (values, { setSubmitting }) => {
+        setSubmitting(true)
+        try {
+          const startTime = new Date(values.StartTime)
+          const endTime = new Date(values.EndTime)
+          if (endTime < startTime) {
+            console.warn(
+              'Form action blocked because that the end time before from the start time'
+            )
+            return
+          }
+
+          let postData = {
+            ...values,
+            StartTime: startTime.toISOString(),
+            EndTime: endTime.toISOString(),
+            IsActive: values.IsActive === '2',
+            AdType: Number(values.AdType),
+            CampaignId: null,
+            BrandId: brandId
+          }
+          await axios[type === 'create' ? 'post' : 'put'](
+            `https://m.dnsn.com.tr/advertisements/brand/${
+              type === 'create' ? 'new' : adId
+            }`,
+            postData,
+            {
+              headers: {
+                Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+              }
+            }
+          )
+          callbackFnc()
+          toast.success('Yeni reklam başarıyla oluşturuldu!')
+        } catch (e) {
+          console.error(e)
+          toast.error('Bir sorun oluştu..')
+        }
+        setSubmitting(false)
+      }}
+    >
+      {({ isSubmitting }) => (
+        <Form className="flex flex-col gap-4">
+          <div>
+            <Field
+              name="AdTitle"
+              color="secondary"
+              label="Reklam Başlığı"
+              placeholder="Reklama bir isim verin"
+              fullWidth
+              bordered
+              as={Input}
+            />
+            <small className="form-err">
+              <ErrorMessage name="AdTitle" />
+            </small>
+          </div>
+
+          <div>
+            <p className="text-[#7828c8] text-sm mb-[6px]">Reklam Tipi</p>
+            <Field
+              name="AdType"
+              as="select"
+              required={true}
+              className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+            >
+              <option value={0} selected hidden>
+                Seçiniz
+              </option>
+              <option value={1}>Görsel Reklam</option>
+              <option value={2}>Video Reklam</option>
+            </Field>
+            <small className="form-err">
+              <ErrorMessage name="AdType" />
+            </small>
+          </div>
+
+          <div>
+            <p className="text-[#7828c8] text-sm mb-[6px]">Reklam Durumu</p>
+            <Field
+              name="IsActive"
+              as="select"
+              required={true}
+              className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+            >
+              <option value={0} selected hidden>
+                Seçiniz
+              </option>
+              <option value={1}>Pasif</option>
+              <option value={2}>Aktif</option>
+            </Field>
+            <small className="form-err">
+              <ErrorMessage name="IsActive" />
+            </small>
+          </div>
+
+          <div>
+            <Field
+              name="StartTime"
+              color="secondary"
+              label="Başlangıç Tarihi"
+              type="datetime-local"
+              fullWidth
+              bordered
+              as={Input}
+            />
+            <small className="form-err">
+              <ErrorMessage name="StartTime" />
+            </small>
+          </div>
+
+          <div>
+            <Field
+              name="EndTime"
+              color="secondary"
+              label="Bitiş Tarihi"
+              type="datetime-local"
+              fullWidth
+              bordered
+              as={Input}
+            />
+            <small className="form-err">
+              <ErrorMessage name="EndTime" />
+            </small>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 mt-4">
+            <Button auto flat color="error" onPress={callbackFnc} type="button">
+              Vazgeç
+            </Button>
+            <Button
+              auto
+              color="secondary"
+              type="submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Gönderiliyor..' : 'Gönder'}
+            </Button>
+          </div>
+        </Form>
+      )}
+    </Formik>
+  )
+}
+
+function AdvertisementManager({ brandId }) {
+  const [data, setData] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const [formType, setFormType] = useState('')
+  const [row, setRow] = useState(null)
+  const [fileManagerModalOpen, setFileManagerModalOpen] = useState(false)
+
+  const closeHandler = () => {
+    setVisible(false)
+    setFormType('')
+    setRow(null)
+  }
+
+  function convertDateFormat(dateString) {
+    const date = new Date(dateString)
+    const year = date.getFullYear()
+    const month = (date.getMonth() + 1).toString().padStart(2, '0')
+    const day = date.getDate().toString().padStart(2, '0')
+    const hours = date.getHours().toString().padStart(2, '0')
+    const minutes = date.getMinutes().toString().padStart(2, '0')
+
+    return `${year}-${month}-${day}T${hours}:${minutes}`
+  }
+
+  const dtFormat = useCallback((datetimeString) => {
+    if (!datetimeString) return '-'
+    try {
+      const dateObj = new Date(datetimeString)
+      const localeDateStr = dateObj.toLocaleDateString('tr-TR')
+      const localeTimeStr = dateObj.toLocaleTimeString('tr-TR')
+      return `${localeDateStr}  ${localeTimeStr}`
+    } catch (e) {
+      console.error(e)
+      return '-'
+    }
+  }, [])
+
+  const getData = useCallback(async () => {
+    setLoading(true)
+    try {
+      const { data } = await axios.get(
+        `https://m.dnsn.com.tr/advertisements/brand/${brandId}/admin`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+          }
+        }
+      )
+      setData(data)
+    } catch (e) {
+      console.error(e)
+    } finally {
+      setLoading(false)
+    }
+  }, [brandId])
+
+  const handleContentManagerClose = useCallback(() => {
+    setFileManagerModalOpen(false)
+    setRow(null)
+  }, [])
+
+  useEffect(() => {
+    getData()
+  }, [])
+
+  return (
+    <>
+      {row && (
+        <AdContentManager
+          handleClose={handleContentManagerClose}
+          open={fileManagerModalOpen}
+          item={row}
+        />
+      )}
+
+      <Modal open={visible} onClose={closeHandler} closeButton>
+        <Modal.Header>
+          <Text size={18}>
+            {formType === 'create' ? 'Yeni Reklam Oluştur' : 'Reklamı Düzenle'}
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          {formType && (
+            <AdForm
+              brandId={brandId}
+              type={formType}
+              initialValues={row}
+              adId={row?.__id}
+              callbackFnc={async () => {
+                await getData()
+                closeHandler()
+              }}
+            />
+          )}
+        </Modal.Body>
+      </Modal>
+
+      {loading ? (
+        <>Reklamlar Yükleniyor</>
+      ) : (
+        <>
+          <Button
+            color="secondary"
+            className="ml-auto mb-4"
+            icon={<TbPlus />}
+            onClick={() => {
+              setFormType('create')
+              setVisible(true)
+            }}
+          >
+            Yeni Reklam
+          </Button>
+          {data.length ? (
+            <Table
+              lined
+              shadow={false}
+              css={{
+                height: 'auto',
+                minWidth: '100%'
+              }}
+            >
+              <Table.Header>
+                <Table.Column>Reklam Başlığı</Table.Column>
+                <Table.Column>Reklam Türü</Table.Column>
+                <Table.Column>Başlangıç Tarihi</Table.Column>
+                <Table.Column>Bitiş Tarihi</Table.Column>
+                <Table.Column>Kampanya Durumu</Table.Column>
+                <Table.Column>Aktif/Pasif</Table.Column>
+                <Table.Column>Oluşturanın Adı</Table.Column>
+                <Table.Column>Oluşturulma Tarihi</Table.Column>
+                <Table.Column>Aksiyonlar</Table.Column>
+              </Table.Header>
+              <Table.Body>
+                {data.map((item) => (
+                  <Table.Row key={item.__id}>
+                    <Table.Cell>
+                      <span className="font-semibold">{item.ad_title}</span>
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Badge
+                        color={
+                          item.ad_type === 'Görsel Reklam'
+                            ? 'secondary'
+                            : 'warning'
+                        }
+                      >
+                        {item.ad_type}
+                      </Badge>
+                    </Table.Cell>
+                    <Table.Cell>{dtFormat(item.start_time)}</Table.Cell>
+                    <Table.Cell>{dtFormat(item.end_time)}</Table.Cell>
+                    <Table.Cell>
+                      {item.campaign_id ? 'Kampanya var' : 'Kampanya yok'}
+                    </Table.Cell>
+                    <Table.Cell>
+                      {item.is_active ? (
+                        <Badge color="success">Aktif</Badge>
+                      ) : (
+                        <Badge color="error">Pasif</Badge>
+                      )}
+                    </Table.Cell>
+                    <Table.Cell>{item.creator_full_name}</Table.Cell>
+                    <Table.Cell>
+                      {new Date(item.created_at).toLocaleDateString('tr-TR')}
+                    </Table.Cell>
+                    <Table.Cell>
+                      <div className="text-center">
+                        <div
+                          className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                        >
+                          <Tooltip content="Reklam İçeriği" color="primary">
+                            <TbFolders
+                              className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                              onClick={() => {
+                                setFileManagerModalOpen(true)
+                                setRow(item)
+                              }}
+                            />
+                          </Tooltip>
+
+                          <Tooltip content="Reklamı Düzenle" color="primary">
+                            <FiEdit2
+                              className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                              onClick={() => {
+                                setRow({
+                                  AdTitle: item.ad_title,
+                                  AdType:
+                                    item.ad_type === 'Görsel Reklam'
+                                      ? '1'
+                                      : '2',
+                                  IsActive: item.is_active ? '2' : '1',
+                                  StartTime: convertDateFormat(item.start_time),
+                                  EndTime: convertDateFormat(item.end_time),
+                                  __id: item.__id
+                                })
+                                setFormType('edit')
+                                setVisible(true)
+                              }}
+                            />
+                          </Tooltip>
+                        </div>
+                      </div>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+              <Table.Pagination
+                shadow
+                noMargin
+                align="center"
+                rowsPerPage={10}
+                color="secondary"
+              />
+            </Table>
+          ) : (
+            <>Bu markaya ait herhangi bir reklama ulaşılamadı.</>
+          )}
+        </>
+      )}
+    </>
+  )
+}
 
 const initialValues = {
   CustomerCode: '',
@@ -852,7 +1423,7 @@ const CustomerManagement = ({ data }) => {
               </TabPanel>
 
               <TabPanel value={brandModalValue} index={1}>
-                REKLAM BİLGİLERİ
+                <AdvertisementManager brandId={singleBrand?.BrandId} />
               </TabPanel>
               <TabPanel value={brandModalValue} index={2}>
                 SATIŞ MECRALARI
