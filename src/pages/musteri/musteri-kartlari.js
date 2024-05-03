@@ -892,7 +892,7 @@ const CustomerManagement = ({ data }) => {
                         AddressNo: singleLocation.AddressNo
                       }
                     : {
-                        CustomerId: 0,
+                        CustomerId: singleCustomer.CustomerId,
                         Name: '',
                         Address: '',
                         CityId: 0,
@@ -912,11 +912,11 @@ const CustomerManagement = ({ data }) => {
 
                     const submitConifguration = {
                       addLocation: {
-                        endpoint: `AddLocation`,
+                        endpoint: `AddLocation/${singleCustomer.CustomerId}`,
                         method: 'post'
                       },
                       editLocation: {
-                        endpoint: `UpdateLocation/${singleLocation.LocationId}`,
+                        endpoint: `UpdateLocation/${singleLocation?.LocationId}`,
                         method: 'put'
                       }
                     }
@@ -927,7 +927,8 @@ const CustomerManagement = ({ data }) => {
                       `https://dene-sene.net/api/${endpoint}`,
                       {
                         ...values,
-                        ContactId: Number(values.ContactId)
+                        ContactId: Number(values.ContactId),
+                        Active: values.Active === 'true'
                       },
                       {
                         headers: {
@@ -956,8 +957,8 @@ const CustomerManagement = ({ data }) => {
                       name="Name"
                       required={true}
                       bordered
-                      label="Marka Adı"
-                      placeholder="Marka Adı"
+                      label="Lokasyon Adı"
+                      placeholder="Lokasyon Adı"
                       color="secondary"
                       as={Input}
                     />
@@ -989,10 +990,10 @@ const CustomerManagement = ({ data }) => {
                         required={true}
                         className="py-2 px-3 border-2 w-full border-[#00000026] hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
                       >
-                        <option key={true} value={true}>
+                        <option key={true} value={'true'}>
                           Aktif
                         </option>
-                        <option key={false} value={false}>
+                        <option key={false} value={'false'}>
                           Pasif
                         </option>
                       </Field>
@@ -1158,7 +1159,7 @@ const CustomerManagement = ({ data }) => {
                         method: 'post'
                       },
                       editPersonel: {
-                        endpoint: `UpdateCustomerPersonel/${singlePersonel.UserId}`,
+                        endpoint: `UpdateCustomerPersonel/${singlePersonel?.UserId}`,
                         method: 'put'
                       }
                     }
