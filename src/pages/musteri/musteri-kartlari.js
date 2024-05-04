@@ -9,7 +9,8 @@ import {
   Input,
   Textarea,
   Text,
-  Switch
+  Switch,
+  Checkbox
 } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import StockCards from '@/components/layout/stock-cards'
@@ -25,7 +26,6 @@ import {
   TbUserPlus,
   TbWorld,
   TbPlus,
-  TbFolders,
   TbExternalLink,
   TbUpload
 } from 'react-icons/tb'
@@ -41,22 +41,16 @@ import { useImageStore } from '@/store'
 import { toast } from 'react-toastify'
 import InputMask from 'react-input-mask'
 import { BsShop } from 'react-icons/bs'
-import {
-  ISelect,
-  ISelectProvider,
-  SubmitButton,
-  Wrapper
-} from '@/components/custom/iSelect'
 import ProductCategory from '@/components/custom/ProductCategory'
 import * as yup from 'yup'
 import Link from 'next/link'
 
-function AdContentManager({ open, item, handleClose }) {
+function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
   const [isLoading, setIsLoading] = useState(false)
   const [assets, setAssets] = useState([])
   const [file, setFile] = useState(null)
-
-  const adType = item.ad_type === 'Görsel Reklam' ? 1 : 2
+  const [response, setResponse] = useState({})
+  const item = initialValues ?? response
 
   const getAssets = async () => {
     setIsLoading(true)
@@ -78,7 +72,9 @@ function AdContentManager({ open, item, handleClose }) {
   }
 
   useEffect(() => {
-    getAssets()
+    if (item) {
+      getAssets()
+    }
   }, [item])
 
   const getFileName = (src) => {
@@ -86,21 +82,20 @@ function AdContentManager({ open, item, handleClose }) {
     return words.at(-1)
   }
 
-  const handleSubmit = async (event) => {
-    event.preventDefault()
+  const handleSubmit = async (id) => {
     if (!file) {
       alert('Lütfen bir dosya seçin!')
       return
     }
 
     const formData = new FormData()
-    formData.append(adType === 1 ? 'image' : 'video', file)
-    formData.append('id', item.__id)
+    formData.append(adType == 1 ? 'image' : 'video', file)
+    formData.append('id', type === 'create' ? id : item.__id)
 
     try {
       await axios.post(
         `https://m.dnsn.com.tr/advertisements/brand/upload/${
-          adType === 1 ? 'image' : 'video'
+          adType == 1 ? 'image' : 'video'
         }`,
         formData,
         {
@@ -122,26 +117,242 @@ function AdContentManager({ open, item, handleClose }) {
     setFile(event.target.files[0])
   }
 
+  const [adType, setAdType] = useState(
+    initialValues ? initialValues.AdType : '1'
+  )
+  console.log(adType)
+
+  let formInitialValues = initialValues ? structuredClone(initialValues) : {}
+  delete formInitialValues.__id
+
+  const validationRule = yup
+    .string()
+    .required('Bu alanın doldurulması zorunludur')
+
+  const validationSchema = yup.object().shape({
+    AdTitle: validationRule,
+    IsActive: validationRule,
+    StartTime: validationRule,
+    EndTime: validationRule
+  })
+
   return (
-    <Modal open={open} onClose={handleClose} width={900} closeButton>
-      <Modal.Header>
-        <Text size={18}>Reklam İçerik Yönetimi</Text>
-      </Modal.Header>
-      <Modal.Body>
+    <div className="grid grid-cols-2 gap-6">
+      <Formik
+        initialValues={
+          initialValues ?? {
+            AdTitle: '',
+            IsActive: '',
+            StartTime: '',
+            EndTime: ''
+            // ShownPages: []
+          }
+        }
+        validationSchema={validationSchema}
+        onSubmit={async (values, { setSubmitting }) => {
+          setSubmitting(true)
+          try {
+            const startTime = new Date(values.StartTime)
+            const endTime = new Date(values.EndTime)
+            if (endTime < startTime) {
+              console.warn(
+                'Form action blocked because that the end time before from the start time'
+              )
+              return
+            }
+
+            let postData = {
+              ...values,
+              StartTime: startTime.toISOString(),
+              EndTime: endTime.toISOString(),
+              IsActive: values.IsActive === '2',
+              AdType: Number(adType),
+              CampaignId: null,
+              BrandId: brandId
+            }
+
+            const { data } = await axios[type === 'create' ? 'post' : 'put'](
+              `https://m.dnsn.com.tr/advertisements/brand/${
+                type === 'create' ? 'new' : adId
+              }`,
+              postData,
+              {
+                headers: {
+                  Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+                }
+              }
+            )
+
+            if (file) {
+              await handleSubmit(data?.__id)
+              if (type === 'create') {
+                callbackFnc()
+              }
+            }
+
+            setResponse(data)
+            // callbackFnc()
+            toast.success('Değişiklikler kaydedildi!')
+          } catch (e) {
+            console.error(e)
+            toast.error('Bir sorun oluştu..')
+          }
+          setSubmitting(false)
+        }}
+      >
+        {({ isSubmitting }) => (
+          <Form>
+            <div
+              className={`grid ${
+                type === 'create' ? 'grid-cols-2' : 'grid-cols-1'
+              } gap-3`}
+            >
+              <div>
+                <Field
+                  name="AdTitle"
+                  color="secondary"
+                  label="Reklam Başlığı"
+                  placeholder="Reklama bir isim verin"
+                  fullWidth
+                  bordered
+                  as={Input}
+                />
+                <small className="form-err">
+                  <ErrorMessage name="AdTitle" />
+                </small>
+              </div>
+
+              {type === 'create' && (
+                <>
+                  <div>
+                    <p className="text-[#7828c8] text-sm mb-[6px]">
+                      Reklam Tipi
+                    </p>
+                    <select
+                      required={true}
+                      value={adType}
+                      disabled={type !== 'create'}
+                      onChange={(e) => setAdType(e.target.value)}
+                      className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+                    >
+                      <option value={0} selected hidden>
+                        Seçiniz
+                      </option>
+                      <option value={1}>Görsel Reklam</option>
+                      <option value={2}>Video Reklam</option>
+                      <option value={3}>Logo Reklam</option>
+                    </select>
+                    <small className="form-err">
+                      <ErrorMessage name="AdType" />
+                    </small>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div>
+              <p className="text-[#7828c8] text-sm mb-[6px]">Reklam Durumu</p>
+              <Field
+                name="IsActive"
+                as="select"
+                required={true}
+                className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+              >
+                <option value={0} selected hidden>
+                  Seçiniz
+                </option>
+                <option value={1}>Pasif</option>
+                <option value={2}>Aktif</option>
+              </Field>
+              <small className="form-err">
+                <ErrorMessage name="IsActive" />
+              </small>
+            </div>
+
+            <div>
+              <Field
+                name="StartTime"
+                color="secondary"
+                label="Başlangıç Tarihi"
+                type="datetime-local"
+                fullWidth
+                bordered
+                as={Input}
+              />
+              <small className="form-err">
+                <ErrorMessage name="StartTime" />
+              </small>
+            </div>
+
+            <div>
+              <Field
+                name="EndTime"
+                color="secondary"
+                label="Bitiş Tarihi"
+                type="datetime-local"
+                fullWidth
+                bordered
+                as={Input}
+              />
+              <small className="form-err">
+                <ErrorMessage name="EndTime" />
+              </small>
+            </div>
+
+            {/* <div role="group">
+              <label>
+                <Field type="checkbox" name="ShownPages" value="One" />
+                One
+              </label>
+              <label>
+                <Field type="checkbox" name="ShownPages" value="Two" />
+                Two
+              </label>
+              <label>
+                <Field type="checkbox" name="ShownPages" value="Three" />
+                Three
+              </label>
+            </div> */}
+
+            <div className="grid grid-cols-2 gap-4 mt-4">
+              <Button
+                auto
+                flat
+                color="error"
+                onPress={callbackFnc}
+                type="button"
+              >
+                Vazgeç
+              </Button>
+              <Button
+                auto
+                color="secondary"
+                type="submit"
+                disabled={isSubmitting || (type === 'create' && !file)}
+              >
+                {isSubmitting ? 'Gönderiliyor..' : 'Gönder'}
+              </Button>
+            </div>
+          </Form>
+        )}
+      </Formik>
+      <div>
         {isLoading ? (
           <>Yükleniyor..</>
         ) : (
           <>
-            {((adType === 2 && !assets.length) || adType === 1) && (
+            {((adType == 2 && !assets.length) || adType == 1) && (
               <>
-                <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-                  <Text h4>Resim Yükleyin</Text>
+                {/* <form onSubmit={handleSubmit} className="flex flex-col gap-2"> */}
+                <div>
+                  <Text h4>{adType == 1 ? 'Resim' : 'Video'} Yükleyin</Text>
                   <input type="file" onChange={handleFileChange} />
-                  <Button color="secondary" type="submit" className="mt-2">
+                  {/* <Button color="secondary" type="submit" className="mt-2">
                     <TbUpload size={18} className="mr-3" />
                     İçerik Yükle
-                  </Button>
-                </form>
+                  </Button> */}
+                  {/* </form> */}
+                </div>
 
                 <small>
                   Maksimum dosya boyutu {adType === 1 ? 2 : 12}MB olmalıdır.
@@ -213,181 +424,8 @@ function AdContentManager({ open, item, handleClose }) {
             )}
           </>
         )}
-      </Modal.Body>
-    </Modal>
-  )
-}
-
-function AdForm({ brandId, callbackFnc, type, initialValues, adId }) {
-  let formInitialValues = initialValues ? structuredClone(initialValues) : {}
-  delete formInitialValues.__id
-
-  const validationRule = yup
-    .string()
-    .required('Bu alanın doldurulması zorunludur')
-
-  const validationSchema = yup.object().shape({
-    AdTitle: validationRule,
-    AdType: validationRule,
-    IsActive: validationRule,
-    StartTime: validationRule,
-    EndTime: validationRule
-  })
-
-  return (
-    <Formik
-      initialValues={
-        initialValues ?? {
-          AdTitle: '',
-          AdType: '',
-          IsActive: '',
-          StartTime: '',
-          EndTime: ''
-        }
-      }
-      validationSchema={validationSchema}
-      onSubmit={async (values, { setSubmitting }) => {
-        setSubmitting(true)
-        try {
-          const startTime = new Date(values.StartTime)
-          const endTime = new Date(values.EndTime)
-          if (endTime < startTime) {
-            console.warn(
-              'Form action blocked because that the end time before from the start time'
-            )
-            return
-          }
-
-          let postData = {
-            ...values,
-            StartTime: startTime.toISOString(),
-            EndTime: endTime.toISOString(),
-            IsActive: values.IsActive === '2',
-            AdType: Number(values.AdType),
-            CampaignId: null,
-            BrandId: brandId
-          }
-          await axios[type === 'create' ? 'post' : 'put'](
-            `https://m.dnsn.com.tr/advertisements/brand/${
-              type === 'create' ? 'new' : adId
-            }`,
-            postData,
-            {
-              headers: {
-                Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
-              }
-            }
-          )
-          callbackFnc()
-          toast.success('Yeni reklam başarıyla oluşturuldu!')
-        } catch (e) {
-          console.error(e)
-          toast.error('Bir sorun oluştu..')
-        }
-        setSubmitting(false)
-      }}
-    >
-      {({ isSubmitting }) => (
-        <Form className="flex flex-col gap-4">
-          <div>
-            <Field
-              name="AdTitle"
-              color="secondary"
-              label="Reklam Başlığı"
-              placeholder="Reklama bir isim verin"
-              fullWidth
-              bordered
-              as={Input}
-            />
-            <small className="form-err">
-              <ErrorMessage name="AdTitle" />
-            </small>
-          </div>
-
-          <div>
-            <p className="text-[#7828c8] text-sm mb-[6px]">Reklam Tipi</p>
-            <Field
-              name="AdType"
-              as="select"
-              required={true}
-              className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
-            >
-              <option value={0} selected hidden>
-                Seçiniz
-              </option>
-              <option value={1}>Görsel Reklam</option>
-              <option value={2}>Video Reklam</option>
-            </Field>
-            <small className="form-err">
-              <ErrorMessage name="AdType" />
-            </small>
-          </div>
-
-          <div>
-            <p className="text-[#7828c8] text-sm mb-[6px]">Reklam Durumu</p>
-            <Field
-              name="IsActive"
-              as="select"
-              required={true}
-              className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
-            >
-              <option value={0} selected hidden>
-                Seçiniz
-              </option>
-              <option value={1}>Pasif</option>
-              <option value={2}>Aktif</option>
-            </Field>
-            <small className="form-err">
-              <ErrorMessage name="IsActive" />
-            </small>
-          </div>
-
-          <div>
-            <Field
-              name="StartTime"
-              color="secondary"
-              label="Başlangıç Tarihi"
-              type="datetime-local"
-              fullWidth
-              bordered
-              as={Input}
-            />
-            <small className="form-err">
-              <ErrorMessage name="StartTime" />
-            </small>
-          </div>
-
-          <div>
-            <Field
-              name="EndTime"
-              color="secondary"
-              label="Bitiş Tarihi"
-              type="datetime-local"
-              fullWidth
-              bordered
-              as={Input}
-            />
-            <small className="form-err">
-              <ErrorMessage name="EndTime" />
-            </small>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 mt-4">
-            <Button auto flat color="error" onPress={callbackFnc} type="button">
-              Vazgeç
-            </Button>
-            <Button
-              auto
-              color="secondary"
-              type="submit"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Gönderiliyor..' : 'Gönder'}
-            </Button>
-          </div>
-        </Form>
-      )}
-    </Formik>
+      </div>
+    </div>
   )
 }
 
@@ -459,17 +497,17 @@ function AdvertisementManager({ brandId }) {
 
   return (
     <>
-      {row && (
+      {/* {row && (
         <AdContentManager
           handleClose={handleContentManagerClose}
           open={fileManagerModalOpen}
           item={row}
         />
-      )}
+      )} */}
 
-      <Modal open={visible} onClose={closeHandler} closeButton>
+      <Modal open={visible} width={1400} onClose={closeHandler} closeButton>
         <Modal.Header>
-          <Text size={18}>
+          <Text className="font-semibold text-[#7408a6]" size={18}>
             {formType === 'create' ? 'Yeni Reklam Oluştur' : 'Reklamı Düzenle'}
           </Text>
         </Modal.Header>
@@ -478,6 +516,7 @@ function AdvertisementManager({ brandId }) {
             <AdForm
               brandId={brandId}
               type={formType}
+              setType={setFormType}
               initialValues={row}
               adId={row?.__id}
               callbackFnc={async () => {
@@ -562,16 +601,6 @@ function AdvertisementManager({ brandId }) {
                         <div
                           className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
                         >
-                          <Tooltip content="Reklam İçeriği" color="primary">
-                            <TbFolders
-                              className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                              onClick={() => {
-                                setFileManagerModalOpen(true)
-                                setRow(item)
-                              }}
-                            />
-                          </Tooltip>
-
                           <Tooltip content="Reklamı Düzenle" color="primary">
                             <FiEdit2
                               className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
