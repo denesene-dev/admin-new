@@ -469,6 +469,7 @@ function AdForm({
                       </p>
                       <div className="flex justify-center items-center border-dashed border-2 rounded-xl border-[#7408a6]">
                         <Image
+                          alt="logobanner"
                           className="object-contain rounded-xl"
                           src="/images/logobanner.png"
                           width={500}
