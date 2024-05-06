@@ -8,9 +8,7 @@ import {
   Badge,
   Input,
   Textarea,
-  Text,
-  Switch,
-  Checkbox
+  Text
 } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import StockCards from '@/components/layout/stock-cards'
@@ -35,7 +33,7 @@ import axios from 'axios'
 import Image from 'next/image'
 import { Formik, Form, Field, useField, ErrorMessage } from 'formik'
 import ImagePicker from '@/components/custom/ImagePicker'
-import { Tabs, Tab } from '@mui/material'
+import { Tabs, Tab, Checkbox, FormControlLabel } from '@mui/material'
 import { TabPanel } from '@/components/modals/boxdef'
 import { useImageStore } from '@/store'
 import { toast } from 'react-toastify'
@@ -45,10 +43,17 @@ import ProductCategory from '@/components/custom/ProductCategory'
 import * as yup from 'yup'
 import Link from 'next/link'
 
-function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
+function AdForm({
+  brandId,
+  callbackFnc,
+  type,
+  initialValues,
+  adId,
+  isProduct
+}) {
   const [isLoading, setIsLoading] = useState(false)
   const [assets, setAssets] = useState([])
-  const [file, setFile] = useState(null)
+  const [files, setFiles] = useState(null)
   const [response, setResponse] = useState({})
   const item = initialValues ?? response
 
@@ -56,7 +61,9 @@ function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
     setIsLoading(true)
     try {
       const { data } = await axios.get(
-        `https://m.dnsn.com.tr/advertisements/brand/${item.__id}/assets`,
+        `https://m.dnsn.com.tr/advertisements/${
+          isProduct ? 'product' : 'brand'
+        }/${item.__id}/assets`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
@@ -82,7 +89,7 @@ function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
     return words.at(-1)
   }
 
-  const handleSubmit = async (id) => {
+  const handleSubmit = async (file, id) => {
     if (!file) {
       alert('Lütfen bir dosya seçin!')
       return
@@ -106,7 +113,6 @@ function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
         }
       )
       toast.success('Reklam içeriği başarıyla yüklendi!')
-      setFile(null)
       getAssets()
     } catch (error) {
       console.error('Failed file upload:', error)
@@ -114,13 +120,12 @@ function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
   }
 
   const handleFileChange = (event) => {
-    setFile(event.target.files[0])
+    setFiles(event.target.files)
   }
 
   const [adType, setAdType] = useState(
     initialValues ? initialValues.AdType : '1'
   )
-  console.log(adType)
 
   let formInitialValues = initialValues ? structuredClone(initialValues) : {}
   delete formInitialValues.__id
@@ -144,14 +149,15 @@ function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
             AdTitle: '',
             IsActive: '',
             StartTime: '',
-            EndTime: ''
-            // ShownPages: []
+            EndTime: '',
+            ShownPages: []
           }
         }
         validationSchema={validationSchema}
         onSubmit={async (values, { setSubmitting }) => {
           setSubmitting(true)
           try {
+            let shown_pages = values.ShownPages ?? []
             const startTime = new Date(values.StartTime)
             const endTime = new Date(values.EndTime)
             if (endTime < startTime) {
@@ -168,13 +174,18 @@ function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
               IsActive: values.IsActive === '2',
               AdType: Number(adType),
               CampaignId: null,
-              BrandId: brandId
+              ShowInHomePage: shown_pages.includes('home_page'),
+              ShowInBrandPage: shown_pages.includes('brand_page'),
+              ShowInProductPage: shown_pages.includes('product_page')
             }
+            postData[isProduct ? 'ProductId' : 'BrandId'] = brandId
+
+            delete postData.ShownPages
 
             const { data } = await axios[type === 'create' ? 'post' : 'put'](
-              `https://m.dnsn.com.tr/advertisements/brand/${
-                type === 'create' ? 'new' : adId
-              }`,
+              `https://m.dnsn.com.tr/advertisements/${
+                isProduct ? 'product' : 'brand'
+              }/${type === 'create' ? 'new' : adId}`,
               postData,
               {
                 headers: {
@@ -183,8 +194,13 @@ function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
               }
             )
 
-            if (file) {
-              await handleSubmit(data?.__id)
+            if (files) {
+              const promises = Array.from(files).map((file) =>
+                handleSubmit(file, data?.__id)
+              )
+              await Promise.all(promises)
+              setFiles(null)
+              // await handleSubmit(data?.__id)
               if (type === 'create') {
                 callbackFnc()
               }
@@ -196,6 +212,8 @@ function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
           } catch (e) {
             console.error(e)
             toast.error('Bir sorun oluştu..')
+          } finally {
+            callbackFnc()
           }
           setSubmitting(false)
         }}
@@ -240,7 +258,7 @@ function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
                       </option>
                       <option value={1}>Görsel Reklam</option>
                       <option value={2}>Video Reklam</option>
-                      <option value={3}>Logo Reklam</option>
+                      {!isProduct ? <option value={3}>Logo Reklam</option> : ''}
                     </select>
                     <small className="form-err">
                       <ErrorMessage name="AdType" />
@@ -299,27 +317,42 @@ function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
               </small>
             </div>
 
-            {/* <div role="group">
+            <div className="grid grid-cols-4 gap-4 items-center justify-center">
               <label>
-                <Field type="checkbox" name="ShownPages" value="One" />
-                One
+                <Field
+                  type="checkbox"
+                  name="ShownPages"
+                  value="home_page"
+                  className="w-8"
+                />
+                Ana Sayfa
               </label>
               <label>
-                <Field type="checkbox" name="ShownPages" value="Two" />
-                Two
+                <Field
+                  type="checkbox"
+                  name="ShownPages"
+                  value="brand_page"
+                  className="w-8"
+                />
+                Marka Sayfası
               </label>
               <label>
-                <Field type="checkbox" name="ShownPages" value="Three" />
-                Three
+                <Field
+                  type="checkbox"
+                  name="ShownPages"
+                  value="product_page"
+                  className="w-8"
+                />
+                Ürün Sayfası
               </label>
-            </div> */}
+            </div>
 
             <div className="grid grid-cols-2 gap-4 mt-4">
               <Button
                 auto
                 flat
                 color="error"
-                onPress={callbackFnc}
+                onPress={() => callbackFnc(true)}
                 type="button"
               >
                 Vazgeç
@@ -328,7 +361,7 @@ function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
                 auto
                 color="secondary"
                 type="submit"
-                disabled={isSubmitting || (type === 'create' && !file)}
+                disabled={isSubmitting || (type === 'create' && !files)}
               >
                 {isSubmitting ? 'Gönderiliyor..' : 'Gönder'}
               </Button>
@@ -343,24 +376,27 @@ function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
           <>
             {((adType == 2 && !assets.length) || adType == 1) && (
               <>
-                {/* <form onSubmit={handleSubmit} className="flex flex-col gap-2"> */}
                 <div>
                   <Text h4>{adType == 1 ? 'Resim' : 'Video'} Yükleyin</Text>
-                  <input type="file" onChange={handleFileChange} />
-                  {/* <Button color="secondary" type="submit" className="mt-2">
-                    <TbUpload size={18} className="mr-3" />
-                    İçerik Yükle
-                  </Button> */}
-                  {/* </form> */}
+                  <input
+                    type="file"
+                    onChange={handleFileChange}
+                    multiple
+                    accept={
+                      adType == 1
+                        ? '.png, .jpg, .jpeg'
+                        : '.mp4, .webm, .mov, .avi'
+                    }
+                  />
                 </div>
 
-                <small>
-                  Maksimum dosya boyutu {adType === 1 ? 2 : 12}MB olmalıdır.
-                  Desteklenen dosya uzantıları:{' '}
-                  {adType === 1
+                <p className="block py-4 leading-5">
+                  Maksimum dosya boyutu <b>{adType == 1 ? 2 : 12}MB</b>{' '}
+                  olmalıdır. Desteklenen dosya uzantıları:{' '}
+                  {adType == 1
                     ? '.jpg, .png, .jpeg'
                     : '.mp4, .webm, .mov, .avi. Her bir reklam için en fazla bir adet reklam videosu yükleyebilirsiniz.'}
-                </small>
+                </p>
 
                 <hr />
               </>
@@ -420,7 +456,33 @@ function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
                 />
               </Table>
             ) : (
-              <p className="text-center py-8">Henüz bir içerik yüklemediniz!</p>
+              <>
+                {adType == 1 || adType == 2 ? (
+                  <p className="text-center py-8">
+                    Henüz bir içerik yüklemediniz!
+                  </p>
+                ) : (
+                  <>
+                    <div className="px-8 flex flex-col w-full justify-center items-center border-l-2 ">
+                      <p className="text-xl font-semibold text-[#7408a6] my-6">
+                        Logo Reklamı
+                      </p>
+                      <div className="flex justify-center items-center border-dashed border-2 rounded-xl border-[#7408a6]">
+                        <Image
+                          className="object-contain rounded-xl"
+                          src="/images/logobanner.png"
+                          width={500}
+                          height={120}
+                        />
+                      </div>
+                      <p className="mt-4 text-center px-6">
+                        Markanıza Logo Reklamı vererek, DNSN Ana Sayfa ve DNSN
+                        Marka sayfalarında parlayarak ilerlemesi izleyin!
+                      </p>
+                    </div>
+                  </>
+                )}
+              </>
             )}
           </>
         )}
@@ -429,7 +491,7 @@ function AdForm({ brandId, callbackFnc, type, setType, initialValues, adId }) {
   )
 }
 
-function AdvertisementManager({ brandId }) {
+function AdvertisementManager({ brandId, isProduct }) {
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(false)
   const [visible, setVisible] = useState(false)
@@ -471,7 +533,9 @@ function AdvertisementManager({ brandId }) {
     setLoading(true)
     try {
       const { data } = await axios.get(
-        `https://m.dnsn.com.tr/advertisements/brand/${brandId}/admin`,
+        `https://m.dnsn.com.tr/advertisements/${
+          isProduct ? 'product' : 'brand'
+        }/${brandId}/admin`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
@@ -516,12 +580,15 @@ function AdvertisementManager({ brandId }) {
             <AdForm
               brandId={brandId}
               type={formType}
+              isProduct={isProduct}
               setType={setFormType}
               initialValues={row}
               adId={row?.__id}
-              callbackFnc={async () => {
+              callbackFnc={async (closeModalStrictly) => {
                 await getData()
-                closeHandler()
+                if (formType === 'create' || closeModalStrictly) {
+                  setVisible(false)
+                }
               }}
             />
           )}
@@ -532,17 +599,22 @@ function AdvertisementManager({ brandId }) {
         <>Reklamlar Yükleniyor</>
       ) : (
         <>
-          <Button
-            color="secondary"
-            className="ml-auto mb-4"
-            icon={<TbPlus />}
-            onClick={() => {
-              setFormType('create')
-              setVisible(true)
-            }}
-          >
-            Yeni Reklam
-          </Button>
+          <div className="flex items-center justify-between">
+            <p className="flex items-center justify-center font-semibold text-xl text-[#7408A6]">
+              Reklamlar
+            </p>
+            <Button
+              color="secondary"
+              className="ml-auto mb-4"
+              icon={<TbPlus />}
+              onClick={() => {
+                setFormType('create')
+                setVisible(true)
+              }}
+            >
+              Yeni Reklam
+            </Button>
+          </div>
           {data.length ? (
             <Table
               lined
@@ -605,6 +677,22 @@ function AdvertisementManager({ brandId }) {
                             <FiEdit2
                               className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
                               onClick={() => {
+                                const ShownPages = []
+                                const {
+                                  ShowInHomePage,
+                                  ShowInBrandPage,
+                                  ShowInProductPage
+                                } = item
+                                if (ShowInHomePage) {
+                                  ShownPages.push('home_page')
+                                }
+                                if (ShowInBrandPage) {
+                                  ShownPages.push('brand_page')
+                                }
+                                if (ShowInProductPage) {
+                                  ShownPages.push('product_page')
+                                }
+
                                 setRow({
                                   AdTitle: item.ad_title,
                                   AdType:
@@ -614,6 +702,7 @@ function AdvertisementManager({ brandId }) {
                                   IsActive: item.is_active ? '2' : '1',
                                   StartTime: convertDateFormat(item.start_time),
                                   EndTime: convertDateFormat(item.end_time),
+                                  ShownPages,
                                   __id: item.__id
                                 })
                                 setFormType('edit')
@@ -749,6 +838,7 @@ const CustomerManagement = ({ data }) => {
   const [towns, setTowns] = useState([])
   const [districts, setDistricts] = useState([])
   const [streets, setStreets] = useState([])
+  const [triedOps, setTriedOps] = useState(null)
   const [cityId, setCityId] = useState(null)
   const [townId, setTownId] = useState(null)
   const [districtId, setDistrictId] = useState(null)
@@ -793,6 +883,17 @@ const CustomerManagement = ({ data }) => {
     setLocDistrictId(null)
     setLocStreetId(null)
     reset()
+  }
+
+  const getOptionsForTrieds = async () => {
+    try {
+      const { data } = await axios.get(
+        `https://m.dnsn.com.tr/product/properties?scope=all`
+      )
+      setTriedOps(data)
+    } catch (e) {
+      console.error(e)
+    }
   }
 
   const formatDateTime = (date) => {
@@ -1009,6 +1110,7 @@ const CustomerManagement = ({ data }) => {
               />
               <Tab
                 label="DENEME ÜRÜN BİLGİLERİ"
+                onClick={() => getOptionsForTrieds()}
                 disabled={editCustomerId === null}
               />
               <Tab
@@ -2378,19 +2480,160 @@ const CustomerManagement = ({ data }) => {
                 )}
               </TabPanel>
               <TabPanel value={productModalValue} index={2}>
-                2
+                <AdvertisementManager
+                  brandId={singleProduct?.ProductId}
+                  isProduct
+                />
               </TabPanel>
               <TabPanel value={productModalValue} index={3}>
-                3
+                ÜRÜN SATIŞ MECRALARI
               </TabPanel>
               <TabPanel value={productModalValue} index={4}>
-                4
+                ÜRÜN STK
               </TabPanel>
               <TabPanel value={productModalValue} index={5}>
-                5
+                <p className="w-full text-center font-semibold text-xl mb-6 text-[#7408a6]">
+                  Deneme Ürün Özellikleri
+                </p>
+                <Formik
+                  initialValues={{
+                    PackagingMaterial: 0,
+                    WrapperMaterial: 0,
+                    weight: 0,
+                    height: 0,
+                    width: 0,
+                    length: 0
+                  }}
+                >
+                  {({ values }) => (
+                    <Form>
+                      {console.log(values)}
+                      <div className="grid grid-cols-3 gap-4">
+                        <div className="w-full">
+                          <p className="text-[#7828c8] text-sm mb-1">
+                            Ürün Ambalaj Malzemesi
+                          </p>
+                          <Field
+                            name="PackagingMaterial"
+                            as="select"
+                            required={true}
+                            className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
+                          >
+                            <option key={0} value={0} selected hidden>
+                              Seçiniz
+                            </option>
+                            {triedOps &&
+                              triedOps.PACKAGING_MATERIAL.map((pmaterial) => (
+                                <option
+                                  key={pmaterial.MaterialId}
+                                  value={pmaterial.MaterialId}
+                                >
+                                  {pmaterial.PackagingMaterial}
+                                </option>
+                              ))}
+                          </Field>
+                        </div>
+
+                        <div className="w-full">
+                          <p className="text-[#7828c8] text-sm mb-1">
+                            Ürün Ambalaj Formu
+                          </p>
+                          <Field
+                            name="WrappageForm"
+                            as="select"
+                            required={true}
+                            className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
+                          >
+                            <option key={0} value={0} selected hidden>
+                              Seçiniz
+                            </option>
+                            {triedOps &&
+                              triedOps.WRAPPAGE_FORMS.map((wform) => (
+                                <option
+                                  key={wform.WrappageFormId}
+                                  value={wform.WrappageFormId}
+                                >
+                                  {wform.WrappageForm}
+                                </option>
+                              ))}
+                          </Field>
+                        </div>
+
+                        <div className="flex items-center justify-center">
+                          <p className="text-[#7408a6] font-semibold text-xl">
+                            Desi :
+                          </p>
+                          <p className="ml-2 font-semibold text-xl">
+                            {(
+                              (values.width * values.height * values.length) /
+                              3000
+                            ).toFixed(2)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-4 mt-3 mb-4">
+                        <Field
+                          name="weight"
+                          required={true}
+                          bordered
+                          label="Ürün Ağırlığı"
+                          placeholder="Ürün Ağırlığı"
+                          type="number"
+                          color="secondary"
+                          as={Input}
+                        />
+
+                        <Field
+                          name="height"
+                          required={true}
+                          bordered
+                          label="Ürün Uzunluğu"
+                          placeholder="Ürün Uzunluğu"
+                          type="number"
+                          color="secondary"
+                          as={Input}
+                        />
+
+                        <Field
+                          name="width"
+                          required={true}
+                          bordered
+                          label="Ürün Genişliği"
+                          placeholder="Ürün Genişliği"
+                          type="number"
+                          color="secondary"
+                          as={Input}
+                        />
+
+                        <Field
+                          name="length"
+                          required={true}
+                          bordered
+                          label="Ürün Yüksekliği"
+                          placeholder="Ürün Yüksekliği"
+                          type="number"
+                          color="secondary"
+                          as={Input}
+                        />
+                      </div>
+
+                      <ImagePicker />
+
+                      <Button
+                        color="secondary"
+                        className="mt-6 -mb-5 w-full"
+                        type="submit"
+                        flat
+                      >
+                        KAYDET
+                      </Button>
+                    </Form>
+                  )}
+                </Formik>
               </TabPanel>
               <TabPanel value={productModalValue} index={6}>
-                6
+                ÜRÜN DEĞERLENDİRME BİLGİLERİ
               </TabPanel>
             </>
           )}

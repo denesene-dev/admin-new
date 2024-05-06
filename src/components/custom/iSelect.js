@@ -144,7 +144,7 @@ export function ISelect({
 export const Wrapper = ({ children, title }) => (
   <section>
     {title && (
-      <Text className="text-center mb-4" h3>
+      <Text className="text-center mb-4 text-[#7408a6] text-xl font-semibold">
         {title}
       </Text>
     )}
