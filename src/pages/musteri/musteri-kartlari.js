@@ -391,7 +391,7 @@ function AdForm({
                 </div>
 
                 <p className="block py-4 leading-5">
-                  Maksimum dosya boyutu <b>{adType == 1 ? 2 : 12}MB</b>{' '}
+                  Maksimum dosya boyutu <b>{adType == 1 ? 10 : 12}MB</b>{' '}
                   olmalıdır. Desteklenen dosya uzantıları:{' '}
                   {adType == 1
                     ? '.jpg, .png, .jpeg'
