@@ -821,6 +821,7 @@ const CustomerManagement = ({ data }) => {
   const [visible, setVisible] = useState(false)
   const [visible2, setVisible2] = useState(false)
   const [sectors, setSectors] = useState([])
+  const [STKs, setSTKs] = useState([])
   const [customers, setCustomers] = useState([])
   const [personels, setPersonels] = useState([])
   const [singlePersonel, setSinglePersonel] = useState([])
@@ -926,6 +927,15 @@ const CustomerManagement = ({ data }) => {
       }
     )
     setPersonels(data)
+  }
+
+  const getSTKs = async () => {
+    const { data } = await axios.get(`https://dene-sene.net/api/GetSTKs`, {
+      headers: {
+        Authorization: 'Bearer ' + token
+      }
+    })
+    setSTKs(data)
   }
 
   const getCustomerLocations = async () => {
@@ -1128,7 +1138,7 @@ const CustomerManagement = ({ data }) => {
               onChange={(_, v) => setBMValue(v)}
               centered
             >
-              <Tab label="GENEL BİLGİLERİ" />
+              <Tab label="GENEL BİLGİLER" />
               <Tab
                 label="REKLAM BİLGİLERİ"
                 disabled={editCustomerId === null}
@@ -1136,6 +1146,7 @@ const CustomerManagement = ({ data }) => {
               <Tab label="SATIŞ MECRALARI" disabled={editCustomerId === null} />
               <Tab
                 label="STK İŞBİRLİKLERİ"
+                onClick={() => getSTKs()}
                 disabled={editCustomerId === null}
               />
               <Tab
