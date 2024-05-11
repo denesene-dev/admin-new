@@ -820,6 +820,7 @@ const CustomerManagement = ({ data }) => {
   const [countries, setCountries] = useState([])
   const [visible, setVisible] = useState(false)
   const [visible2, setVisible2] = useState(false)
+  const [visible3, setVisible3] = useState(false)
   const [sectors, setSectors] = useState([])
   const [STKs, setSTKs] = useState([])
   const [customers, setCustomers] = useState([])
@@ -885,6 +886,10 @@ const CustomerManagement = ({ data }) => {
     setLocDistrictId(null)
     setLocStreetId(null)
     reset()
+  }
+
+  const closeHandler3 = () => {
+    setVisible3(false)
   }
 
   const getOptionsForTrieds = async () => {
@@ -1572,7 +1577,82 @@ const CustomerManagement = ({ data }) => {
                 SATIŞ MECRALARI
               </TabPanel>
               <TabPanel value={brandModalValue} index={3}>
-                STK İŞBİRLİKS
+                <>
+                  STK İŞBİRLİKS
+                  <Button
+                    icon={<BsShop size={20} fill="currentColor" />}
+                    color="secondary"
+                    flat
+                    onClick={() => {
+                      setVisible3(true)
+                    }}
+                  >
+                    STK İşbirliği Ekle
+                  </Button>
+                  <Modal
+                    closeButton
+                    aria-labelledby="modal-title"
+                    open={visible3}
+                    onClose={closeHandler3}
+                  >
+                    <Modal.Header>
+                      <p className="text-[#7408a6] font-semibold text-xl">
+                        STK İşbirliği Ekle
+                      </p>
+                    </Modal.Header>
+                    <Modal.Body>SEÇİCİ</Modal.Body>
+                    <Modal.Footer>EKLEYİCİ</Modal.Footer>
+                  </Modal>
+                  {STKs ? (
+                    <>
+                      <Table
+                        lined
+                        compact
+                        shadow={false}
+                        aria-label="Example table with static content"
+                        css={{
+                          height: 'auto',
+                          minWidth: '100%'
+                        }}
+                      >
+                        <Table.Header>
+                          <Table.Column>STK Logo</Table.Column>
+                          <Table.Column>STK Adı</Table.Column>
+                          <Table.Column>STK Kısa Adı</Table.Column>
+                        </Table.Header>
+                        <Table.Body>
+                          {STKs.map((stk) => (
+                            <Table.Row key={stk.STKid}>
+                              <Table.Cell>
+                                <div className="flex items-center justify-center w-[50px] h-[50px]">
+                                  <Image
+                                    src={`https://api.dnsn.com.tr/FileManager/DNSN/STKPhotos/${stk.STKLogo}`}
+                                    width={50}
+                                    height={50}
+                                    alt="ürün"
+                                    className="object-contain"
+                                  />
+                                </div>
+                              </Table.Cell>
+                              <Table.Cell>{stk.STKName}</Table.Cell>
+                              <Table.Cell>{stk.STKShortName}</Table.Cell>
+                            </Table.Row>
+                          ))}
+                        </Table.Body>
+                        <Table.Pagination
+                          shadow
+                          noMargin
+                          color="secondary"
+                          align="center"
+                          rowsPerPage={5}
+                          onPageChange={(page) => console.log({ page })}
+                        />
+                      </Table>
+                    </>
+                  ) : (
+                    'yok'
+                  )}
+                </>
               </TabPanel>
               <TabPanel value={brandModalValue} index={4}>
                 DEĞERLENDİRME QUES
