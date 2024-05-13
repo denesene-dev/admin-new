@@ -821,8 +821,11 @@ const CustomerManagement = ({ data }) => {
   const [visible, setVisible] = useState(false)
   const [visible2, setVisible2] = useState(false)
   const [visible3, setVisible3] = useState(false)
+  const [visible4, setVisible4] = useState(false)
   const [sectors, setSectors] = useState([])
   const [STKs, setSTKs] = useState([])
+  const [brandSTKs, setBrandSTKs] = useState([])
+  const [productSTKs, setProductSTKs] = useState([])
   const [customers, setCustomers] = useState([])
   const [personels, setPersonels] = useState([])
   const [singlePersonel, setSinglePersonel] = useState([])
@@ -856,6 +859,8 @@ const CustomerManagement = ({ data }) => {
   const [brandModalValue, setBMValue] = useState(0)
   const [editCustomerId, setEditCustomerId] = useState(0)
   const [modalType, setModalType] = useState('add')
+  const [collabSTK, setCollabSTK] = useState(null)
+  const [deleteCollabSTK, setDeleteCollabSTK] = useState(null)
   const [insideModalType, setInsideModalType] = useState('')
 
   const { base64url, postImage, isDataAvailable, reset, setPreviewMode } =
@@ -890,6 +895,10 @@ const CustomerManagement = ({ data }) => {
 
   const closeHandler3 = () => {
     setVisible3(false)
+  }
+
+  const closeHandler4 = () => {
+    setVisible4(false)
   }
 
   const getOptionsForTrieds = async () => {
@@ -941,6 +950,75 @@ const CustomerManagement = ({ data }) => {
       }
     })
     setSTKs(data)
+  }
+
+  const getBrandSTKs = async () => {
+    const { data } = await axios.get(
+      `https://m.dnsn.com.tr/collaboration/${singleBrand?.BrandId}/brand`
+    )
+    setBrandSTKs(data)
+  }
+
+  const getProductSTKs = async () => {
+    const { data } = await axios.get(
+      `https://m.dnsn.com.tr/collaboration/${singleProduct?.ProductId}/product`
+    )
+    setProductSTKs(data)
+  }
+
+  const addBrandSTKCollab = async () => {
+    try {
+      await axios.post(
+        `https://m.dnsn.com.tr/collaboration/${singleBrand?.BrandId}/brand`,
+        {
+          STKid: collabSTK
+        }
+      )
+      toast.success('STK İşbirliği başarıyla eklendi!')
+      getBrandSTKs()
+      setVisible3(false)
+    } catch (e) {
+      if (e.response.data.error === 'same_stk') {
+        toast.error('Bir markaya iki aynı STK işbirliği ekleyemezsiniz.')
+      } else {
+        toast.error('STK İşbirliği eklenemedi!')
+      }
+    }
+  }
+
+  const addProductSTKCollab = async () => {
+    try {
+      await axios.post(
+        `https://m.dnsn.com.tr/collaboration/${singleProduct?.ProductId}/product`,
+        {
+          STKid: collabSTK
+        }
+      )
+      toast.success('STK İşbirliği başarıyla eklendi!')
+      getProductSTKs()
+      setVisible3(false)
+    } catch (e) {
+      if (e.response.data.error === 'same_stk') {
+        toast.error('Bir ürüne iki aynı STK işbirliği ekleyemezsiniz.')
+      } else {
+        toast.error('STK İşbirliği eklenemedi!')
+      }
+    }
+  }
+
+  const removeCollabSTK = async () => {
+    try {
+      await axios.delete(
+        `https://m.dnsn.com.tr/collaboration/${deleteCollabSTK}`
+      )
+      toast.success('STK İşbirliği başarıyla kaldırıldı!')
+      setVisible4(false)
+      getBrandSTKs()
+      getProductSTKs()
+    } catch (e) {
+      console.log(e)
+      toast.error('STK İşbirliği kaldırılamadı!')
+    }
   }
 
   const getCustomerLocations = async () => {
@@ -1122,6 +1200,10 @@ const CustomerManagement = ({ data }) => {
               <Tab label="SATIŞ MECRALARI" disabled={editCustomerId === null} />
               <Tab
                 label="STK İŞBİRLİKLERİ"
+                onClick={() => {
+                  getSTKs()
+                  getProductSTKs()
+                }}
                 disabled={editCustomerId === null}
               />
               <Tab
@@ -1151,7 +1233,10 @@ const CustomerManagement = ({ data }) => {
               <Tab label="SATIŞ MECRALARI" disabled={editCustomerId === null} />
               <Tab
                 label="STK İŞBİRLİKLERİ"
-                onClick={() => getSTKs()}
+                onClick={() => {
+                  getSTKs()
+                  getBrandSTKs()
+                }}
                 disabled={editCustomerId === null}
               />
               <Tab
@@ -1578,18 +1663,23 @@ const CustomerManagement = ({ data }) => {
               </TabPanel>
               <TabPanel value={brandModalValue} index={3}>
                 <>
-                  STK İŞBİRLİKS
-                  <Button
-                    icon={<BsShop size={20} fill="currentColor" />}
-                    color="secondary"
-                    flat
-                    onClick={() => {
-                      setVisible3(true)
-                    }}
-                  >
-                    STK İşbirliği Ekle
-                  </Button>
+                  <div className="flex justify-between items-center">
+                    <p className="text-[#7408a6] font-semibold">
+                      Marka STK İşbirlikleri
+                    </p>
+                    <Button
+                      icon={<BsShop size={20} fill="currentColor" />}
+                      color="secondary"
+                      flat
+                      onClick={() => {
+                        setVisible3(true)
+                      }}
+                    >
+                      STK İşbirliği Ekle
+                    </Button>
+                  </div>
                   <Modal
+                    width="800px"
                     closeButton
                     aria-labelledby="modal-title"
                     open={visible3}
@@ -1600,10 +1690,69 @@ const CustomerManagement = ({ data }) => {
                         STK İşbirliği Ekle
                       </p>
                     </Modal.Header>
-                    <Modal.Body>SEÇİCİ</Modal.Body>
-                    <Modal.Footer>EKLEYİCİ</Modal.Footer>
+                    <Modal.Body>
+                      <p className="text-[#7408a6] -mb-1 ml-1">STK</p>
+                      <select
+                        onChange={(e) => setCollabSTK(e.target.value)}
+                        name="cars"
+                        id="cars"
+                        className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800 mt-2"
+                      >
+                        <option value={0} selected hidden>
+                          STK Seçiniz
+                        </option>
+
+                        {STKs.map((stk) => (
+                          <option key={stk.STK.id} value={stk.STKid}>
+                            <div className="flex flex-row gap-2">
+                              {stk.STKShortName} - {stk.STKName}
+                            </div>
+                          </option>
+                        ))}
+                      </select>
+                    </Modal.Body>
+                    <Modal.Footer>
+                      <Button
+                        flat
+                        color="secondary"
+                        className="w-full -mt-2"
+                        onClick={addBrandSTKCollab}
+                      >
+                        İŞBİRLİĞİ EKLE
+                      </Button>
+                    </Modal.Footer>
                   </Modal>
-                  {STKs ? (
+
+                  <Modal
+                    closeButton
+                    aria-labelledby="modal-title"
+                    open={visible4}
+                    onClose={closeHandler4}
+                  >
+                    <Modal.Header>
+                      <p className="text-[#7408a6] font-semibold text-xl">
+                        Marka STK İşbirliği Kaldır
+                      </p>
+                    </Modal.Header>
+                    <Modal.Body>
+                      <p>
+                        Marka ile olan STK İşbirliğini kaldırmak istediğinize
+                        emin misiniz?
+                      </p>
+                    </Modal.Body>
+                    <Modal.Footer>
+                      <Button
+                        flat
+                        color="secondary"
+                        className="w-full -mt-2"
+                        onClick={removeCollabSTK}
+                      >
+                        İŞBİRLİĞİ KALDIR
+                      </Button>
+                    </Modal.Footer>
+                  </Modal>
+
+                  {brandSTKs.length > 0 ? (
                     <>
                       <Table
                         lined
@@ -1619,9 +1768,10 @@ const CustomerManagement = ({ data }) => {
                           <Table.Column>STK Logo</Table.Column>
                           <Table.Column>STK Adı</Table.Column>
                           <Table.Column>STK Kısa Adı</Table.Column>
+                          <Table.Column align="center">Aksiyon</Table.Column>
                         </Table.Header>
                         <Table.Body>
-                          {STKs.map((stk) => (
+                          {brandSTKs.map((stk) => (
                             <Table.Row key={stk.STKid}>
                               <Table.Cell>
                                 <div className="flex items-center justify-center w-[50px] h-[50px]">
@@ -1636,6 +1786,19 @@ const CustomerManagement = ({ data }) => {
                               </Table.Cell>
                               <Table.Cell>{stk.STKName}</Table.Cell>
                               <Table.Cell>{stk.STKShortName}</Table.Cell>
+                              <Table.Cell>
+                                <div className="flex items-center justify-center">
+                                  <Tooltip content="Sil" color="secondary">
+                                    <TbTrash
+                                      onClick={() => {
+                                        setVisible4(true)
+                                        setDeleteCollabSTK(stk.CollaborationId)
+                                      }}
+                                      className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                                    />
+                                  </Tooltip>
+                                </div>
+                              </Table.Cell>
                             </Table.Row>
                           ))}
                         </Table.Body>
@@ -1650,7 +1813,11 @@ const CustomerManagement = ({ data }) => {
                       </Table>
                     </>
                   ) : (
-                    'yok'
+                    <div className="border-dashed border-2 mt-3 border-[#7408a6] rounded-2xl p-8">
+                      <p className="text-center font-semibold">
+                        Markaya ait herhangi bir STK İşbirliği bulunamadı!
+                      </p>
+                    </div>
                   )}
                 </>
               </TabPanel>
@@ -2581,7 +2748,164 @@ const CustomerManagement = ({ data }) => {
                 ÜRÜN SATIŞ MECRALARI
               </TabPanel>
               <TabPanel value={productModalValue} index={4}>
-                ÜRÜN STK
+                <>
+                  <div className="flex justify-between items-center">
+                    <p className="text-[#7408a6] font-semibold">
+                      Ürün STK İşbirlikleri
+                    </p>
+                    <Button
+                      icon={<BsShop size={20} fill="currentColor" />}
+                      color="secondary"
+                      flat
+                      onClick={() => {
+                        setVisible3(true)
+                      }}
+                    >
+                      STK İşbirliği Ekle
+                    </Button>
+                  </div>
+                  <Modal
+                    width="800px"
+                    closeButton
+                    aria-labelledby="modal-title"
+                    open={visible3}
+                    onClose={closeHandler3}
+                  >
+                    <Modal.Header>
+                      <p className="text-[#7408a6] font-semibold text-xl">
+                        STK İşbirliği Ekle
+                      </p>
+                    </Modal.Header>
+                    <Modal.Body>
+                      <p className="text-[#7408a6] -mb-1 ml-1">STK</p>
+                      <select
+                        onChange={(e) => setCollabSTK(e.target.value)}
+                        name="cars"
+                        id="cars"
+                        className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800 mt-2"
+                      >
+                        <option value={0} selected hidden>
+                          STK Seçiniz
+                        </option>
+
+                        {STKs.map((stk) => (
+                          <option key={stk.STK.id} value={stk.STKid}>
+                            <div className="flex flex-row gap-2">
+                              {stk.STKShortName} - {stk.STKName}
+                            </div>
+                          </option>
+                        ))}
+                      </select>
+                    </Modal.Body>
+                    <Modal.Footer>
+                      <Button
+                        flat
+                        color="secondary"
+                        className="w-full -mt-2"
+                        onClick={addProductSTKCollab}
+                      >
+                        İŞBİRLİĞİ EKLE
+                      </Button>
+                    </Modal.Footer>
+                  </Modal>
+
+                  <Modal
+                    closeButton
+                    aria-labelledby="modal-title"
+                    open={visible4}
+                    onClose={closeHandler4}
+                  >
+                    <Modal.Header>
+                      <p className="text-[#7408a6] font-semibold text-xl">
+                        Ürün STK İşbirliği Kaldır
+                      </p>
+                    </Modal.Header>
+                    <Modal.Body>
+                      <p>
+                        Ürün ile olan STK İşbirliğini kaldırmak istediğinize
+                        emin misiniz?
+                      </p>
+                    </Modal.Body>
+                    <Modal.Footer>
+                      <Button
+                        flat
+                        color="secondary"
+                        className="w-full -mt-2"
+                        onClick={removeCollabSTK}
+                      >
+                        İŞBİRLİĞİ KALDIR
+                      </Button>
+                    </Modal.Footer>
+                  </Modal>
+
+                  {productSTKs.length > 0 ? (
+                    <>
+                      <Table
+                        lined
+                        compact
+                        shadow={false}
+                        aria-label="Example table with static content"
+                        css={{
+                          height: 'auto',
+                          minWidth: '100%'
+                        }}
+                      >
+                        <Table.Header>
+                          <Table.Column>STK Logo</Table.Column>
+                          <Table.Column>STK Adı</Table.Column>
+                          <Table.Column>STK Kısa Adı</Table.Column>
+                          <Table.Column align="center">Aksiyon</Table.Column>
+                        </Table.Header>
+                        <Table.Body>
+                          {productSTKs.map((stk) => (
+                            <Table.Row key={stk.STKid}>
+                              <Table.Cell>
+                                <div className="flex items-center justify-center w-[50px] h-[50px]">
+                                  <Image
+                                    src={`https://api.dnsn.com.tr/FileManager/DNSN/STKPhotos/${stk.STKLogo}`}
+                                    width={50}
+                                    height={50}
+                                    alt="ürün"
+                                    className="object-contain"
+                                  />
+                                </div>
+                              </Table.Cell>
+                              <Table.Cell>{stk.STKName}</Table.Cell>
+                              <Table.Cell>{stk.STKShortName}</Table.Cell>
+                              <Table.Cell>
+                                <div className="flex items-center justify-center">
+                                  <Tooltip content="Sil" color="secondary">
+                                    <TbTrash
+                                      onClick={() => {
+                                        setVisible4(true)
+                                        setDeleteCollabSTK(stk.CollaborationId)
+                                      }}
+                                      className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                                    />
+                                  </Tooltip>
+                                </div>
+                              </Table.Cell>
+                            </Table.Row>
+                          ))}
+                        </Table.Body>
+                        <Table.Pagination
+                          shadow
+                          noMargin
+                          color="secondary"
+                          align="center"
+                          rowsPerPage={5}
+                          onPageChange={(page) => console.log({ page })}
+                        />
+                      </Table>
+                    </>
+                  ) : (
+                    <div className="border-dashed border-2 mt-3 border-[#7408a6] rounded-2xl p-8">
+                      <p className="text-center font-semibold">
+                        Ürüne ait herhangi bir STK İşbirliği bulunamadı!
+                      </p>
+                    </div>
+                  )}
+                </>
               </TabPanel>
               <TabPanel value={productModalValue} index={5}>
                 <p className="w-full text-center font-semibold text-xl mb-6 text-[#7408a6]">
