@@ -1703,7 +1703,7 @@ const CustomerManagement = ({ data }) => {
                         </option>
 
                         {STKs.map((stk) => (
-                          <option key={stk.STK.id} value={stk.STKid}>
+                          <option key={stk.STKid} value={stk.STKid}>
                             <div className="flex flex-row gap-2">
                               {stk.STKShortName} - {stk.STKName}
                             </div>
@@ -2789,7 +2789,7 @@ const CustomerManagement = ({ data }) => {
                         </option>
 
                         {STKs.map((stk) => (
-                          <option key={stk.STK.id} value={stk.STKid}>
+                          <option key={stk.STKid} value={stk.STKid}>
                             <div className="flex flex-row gap-2">
                               {stk.STKShortName} - {stk.STKName}
                             </div>
