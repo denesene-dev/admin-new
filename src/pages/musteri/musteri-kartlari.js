@@ -8,7 +8,8 @@ import {
   Badge,
   Input,
   Textarea,
-  Text
+  Text,
+  Switch
 } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import StockCards from '@/components/layout/stock-cards'
@@ -25,7 +26,10 @@ import {
   TbWorld,
   TbPlus,
   TbExternalLink,
-  TbUpload
+  TbUpload,
+  TbQuestionMark,
+  TbCategoryPlus,
+  TbSquareRoundedPlus
 } from 'react-icons/tb'
 import { FiEdit2, FiSave } from 'react-icons/fi'
 import { useEffect, useState, useLayoutEffect, useCallback } from 'react'
@@ -39,6 +43,7 @@ import { useImageStore } from '@/store'
 import { toast } from 'react-toastify'
 import InputMask from 'react-input-mask'
 import { BsShop } from 'react-icons/bs'
+import { PiHandshake } from 'react-icons/pi'
 import ProductCategory from '@/components/custom/ProductCategory'
 import * as yup from 'yup'
 import Link from 'next/link'
@@ -822,6 +827,7 @@ const CustomerManagement = ({ data }) => {
   const [visible2, setVisible2] = useState(false)
   const [visible3, setVisible3] = useState(false)
   const [visible4, setVisible4] = useState(false)
+  const [visible5, setVisible5] = useState(false)
   const [sectors, setSectors] = useState([])
   const [STKs, setSTKs] = useState([])
   const [brandSTKs, setBrandSTKs] = useState([])
@@ -861,7 +867,17 @@ const CustomerManagement = ({ data }) => {
   const [modalType, setModalType] = useState('add')
   const [collabSTK, setCollabSTK] = useState(null)
   const [deleteCollabSTK, setDeleteCollabSTK] = useState(null)
+  const [deleteSurveyQuestion, setDeleteSurveyQuestion] = useState(null)
   const [insideModalType, setInsideModalType] = useState('')
+  const [surveyQuestion, setSurveyQuestion] = useState('')
+  const [questionActivity, setQuestionActivity] = useState(true)
+  const [surveyQuestionAction, setSurveyQuestionAction] = useState('add')
+  const [brandSurveyOptions, setBrandSurveyOptions] = useState([])
+  const [altLinkArr, setAltLinkArr] = useState([])
+  const [brandSurveyQues, setBrandSurveyQues] = useState([])
+  const [productSurveyQues, setProductSurveyQues] = useState([])
+  const [optionText, setOptionText] = useState([])
+  const [altLink, setAltLink] = useState([])
 
   const { base64url, postImage, isDataAvailable, reset, setPreviewMode } =
     useImageStore()
@@ -899,6 +915,14 @@ const CustomerManagement = ({ data }) => {
 
   const closeHandler4 = () => {
     setVisible4(false)
+  }
+
+  const closeHandler5 = () => {
+    setSurveyQuestionAction('add')
+    setQuestionActivity(true)
+    setSurveyQuestion('')
+    setBrandSurveyOptions([])
+    setVisible5(false)
   }
 
   const getOptionsForTrieds = async () => {
@@ -952,6 +976,20 @@ const CustomerManagement = ({ data }) => {
     setSTKs(data)
   }
 
+  const getBrandSurveyQues = async () => {
+    const { data } = await axios.get(
+      `https://m.dnsn.com.tr/survey/brand/${singleBrand?.BrandId}`
+    )
+    setBrandSurveyQues(data)
+  }
+
+  const getProductSurveyQues = async () => {
+    const { data } = await axios.get(
+      `https://m.dnsn.com.tr/survey/product/${singleProduct?.ProductId}`
+    )
+    setProductSurveyQues(data)
+  }
+
   const getBrandSTKs = async () => {
     const { data } = await axios.get(
       `https://m.dnsn.com.tr/collaboration/${singleBrand?.BrandId}/brand`
@@ -986,6 +1024,58 @@ const CustomerManagement = ({ data }) => {
     }
   }
 
+  const addBrandSurveyQuestion = async () => {
+    try {
+      await axios.post(
+        `https://m.dnsn.com.tr/survey/brand/${singleBrand?.BrandId}`,
+        {
+          Question: surveyQuestion,
+          Options: brandSurveyOptions,
+          IsActive: questionActivity
+        }
+      )
+      toast.success('Markaya Değerlendirme Sorusu başarıyla eklendi!')
+      getBrandSurveyQues()
+      setVisible5(false)
+    } catch (e) {
+      toast.error('Markaya Değerlendirme Sorusu eklenemedi!')
+    }
+  }
+
+  const addProductSurveyQuestion = async () => {
+    try {
+      await axios.post(
+        `https://m.dnsn.com.tr/survey/product/${singleProduct.ProductId}`,
+        {
+          Question: surveyQuestion,
+          Options: brandSurveyOptions,
+          IsActive: questionActivity
+        }
+      )
+      toast.success('Ürüne Değerlendirme Sorusu başarıyla eklendi!')
+      getProductSurveyQues()
+      setVisible5(false)
+    } catch (e) {
+      toast.error('Ürüne Değerlendirme Sorusu eklenemedi!')
+    }
+  }
+
+  const editSurveyQuestion = async () => {
+    try {
+      await axios.put(`https://m.dnsn.com.tr/survey/${deleteSurveyQuestion}`, {
+        Question: surveyQuestion,
+        Options: brandSurveyOptions,
+        IsActive: questionActivity
+      })
+      toast.success('Değerlendirme Sorusu başarıyla eklendi!')
+      getBrandSurveyQues()
+      getProductSurveyQues()
+      setVisible5(false)
+    } catch (e) {
+      toast.error('Değerlendirme Sorusu eklenemedi!')
+    }
+  }
+
   const addProductSTKCollab = async () => {
     try {
       await axios.post(
@@ -1003,6 +1093,19 @@ const CustomerManagement = ({ data }) => {
       } else {
         toast.error('STK İşbirliği eklenemedi!')
       }
+    }
+  }
+
+  const removeSurveyQuestion = async () => {
+    try {
+      await axios.delete(`https://m.dnsn.com.tr/survey/${deleteSurveyQuestion}`)
+      toast.success('Değerlendirme Sorusu başarıyla kaldırıldı!')
+      setVisible4(false)
+      getBrandSurveyQues()
+      getProductSurveyQues()
+    } catch (e) {
+      console.log(e)
+      toast.error('Değerlendirme Sorusu kaldırılamadı!')
     }
   }
 
@@ -1213,6 +1316,10 @@ const CustomerManagement = ({ data }) => {
               />
               <Tab
                 label="DEĞERLENDİRME BİLGİLERİ"
+                onClick={() => {
+                  getProductSurveyQues()
+                  console.log(singleProduct.ProductId)
+                }}
                 disabled={editCustomerId === null}
               />
             </Tabs>
@@ -1241,6 +1348,9 @@ const CustomerManagement = ({ data }) => {
               />
               <Tab
                 label="DEĞERLENDİRME SORULARI"
+                onClick={() => {
+                  getBrandSurveyQues()
+                }}
                 disabled={editCustomerId === null}
               />
             </Tabs>
@@ -1659,7 +1769,147 @@ const CustomerManagement = ({ data }) => {
                 <AdvertisementManager brandId={singleBrand?.BrandId} />
               </TabPanel>
               <TabPanel value={brandModalValue} index={2}>
-                SATIŞ MECRALARI
+                <div className="flex items-center justify-between mb-4">
+                  <p className="font-semibold text-[#7408a6] text-lg -mt-3 mb-4">
+                    MARKA SATIŞ MECRALARI
+                  </p>
+                  <Button flat color="secondary">
+                    <FiSave className="mr-2" size={22} />
+                    Bağlantıları Kaydet
+                  </Button>
+                </div>
+                <div className="sale-links">
+                  <div className="grid grid-cols-2 gap-x-8 gap-y-5">
+                    <div className="flex flex-row gap-6">
+                      <div className="w-[100px] h-[100px]">
+                        <Image
+                          src="/images/amazon-logo.png"
+                          width={100}
+                          height={100}
+                          alt="amazon"
+                          className="object-contain"
+                        />
+                      </div>
+                      <Input
+                        bordered
+                        color="secondary"
+                        label="Amazon Satış Bağlantısı"
+                        placeholder="Amazon Satış Bağlantısı"
+                        fullWidth
+                      />
+                    </div>
+                    <div className="flex flex-row gap-6">
+                      <div className="w-[100px] h-[100px]">
+                        <Image
+                          src="/images/trendyol-logo.png"
+                          width={100}
+                          height={100}
+                          alt="trendyol"
+                          className="object-contain"
+                        />
+                      </div>
+                      <Input
+                        bordered
+                        color="secondary"
+                        label="Trendyol Satış Bağlantısı"
+                        placeholder="Trendyol Satış Bağlantısı"
+                        fullWidth
+                      />
+                    </div>
+                    <div className="flex flex-row gap-6">
+                      <div className="w-[100px] h-[100px]">
+                        <Image
+                          src="/images/hepsiburada-logo.png"
+                          width={100}
+                          height={100}
+                          alt="hepsiburada"
+                          className="object-contain"
+                        />
+                      </div>
+                      <Input
+                        bordered
+                        color="secondary"
+                        label="Hepsiburada Satış Bağlantısı"
+                        placeholder="Hepsiburada Satış Bağlantısı"
+                        fullWidth
+                      />
+                    </div>
+                    <div className="flex flex-row gap-6">
+                      <div className="w-[100px] h-[100px]">
+                        <Image
+                          src="/images/n11-logo.png"
+                          width={100}
+                          height={100}
+                          alt="n11"
+                          className="object-contain"
+                        />
+                      </div>
+                      <Input
+                        bordered
+                        color="secondary"
+                        label="n11 Satış Bağlantısı"
+                        placeholder="n11 Satış Bağlantısı"
+                        fullWidth
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-1 w-full flex flex-col">
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault()
+                        const optionValue = altLink.trim()
+                        if (!optionValue || altLinkArr.includes(optionValue)) {
+                          return
+                        }
+                        setAltLinkArr((prevOptions) => [
+                          ...prevOptions,
+                          { text: optionValue }
+                        ])
+                        setAltLink('')
+                      }}
+                      className="flex items-center justify-between gap-3"
+                    >
+                      <Input
+                        label="Alternatif Satış Bağlantısı"
+                        fullWidth
+                        placeholder="Satış Bağlantısı girin."
+                        bordered
+                        color="secondary"
+                        value={altLink}
+                        onChange={(e) => setAltLink(e.target.value)}
+                      />
+                      <Button
+                        className="p-2 mt-6"
+                        auto
+                        ghost
+                        color="secondary"
+                        type="submit"
+                      >
+                        <TbPlus size={22} />
+                      </Button>
+                    </form>
+
+                    <div className="px-4 mt-3">
+                      {altLinkArr.map((item) => (
+                        <div key={item.text} className="flex justify-between">
+                          <p className="text-sm">
+                            {item.text.substring(0, 20) + '...'}
+                          </p>
+                          <TbTrash
+                            className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                            onClick={() =>
+                              setAltLinkArr((prevOptions) =>
+                                prevOptions.filter(
+                                  (option) => option.text !== item.text
+                                )
+                              )
+                            }
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </TabPanel>
               <TabPanel value={brandModalValue} index={3}>
                 <>
@@ -1668,7 +1918,7 @@ const CustomerManagement = ({ data }) => {
                       Marka STK İşbirlikleri
                     </p>
                     <Button
-                      icon={<BsShop size={20} fill="currentColor" />}
+                      icon={<PiHandshake size={20} fill="currentColor" />}
                       color="secondary"
                       flat
                       onClick={() => {
@@ -1678,6 +1928,7 @@ const CustomerManagement = ({ data }) => {
                       STK İşbirliği Ekle
                     </Button>
                   </div>
+
                   <Modal
                     width="800px"
                     closeButton
@@ -1735,7 +1986,7 @@ const CustomerManagement = ({ data }) => {
                       </p>
                     </Modal.Header>
                     <Modal.Body>
-                      <p>
+                      <p className="text-center">
                         Marka ile olan STK İşbirliğini kaldırmak istediğinize
                         emin misiniz?
                       </p>
@@ -1822,7 +2073,255 @@ const CustomerManagement = ({ data }) => {
                 </>
               </TabPanel>
               <TabPanel value={brandModalValue} index={4}>
-                DEĞERLENDİRME QUES
+                <Modal
+                  width="500px"
+                  closeButton
+                  aria-labelledby="modal-title"
+                  open={visible5}
+                  onClose={closeHandler5}
+                >
+                  <Modal.Header>
+                    <p className="text-[#7408a6] font-semibold text-xl">
+                      {surveyQuestionAction === 'add'
+                        ? 'Değerlendirme Sorusu Ekle'
+                        : 'Değerlendirme Sorusunu Düzenle'}
+                    </p>
+                  </Modal.Header>
+                  <Modal.Body>
+                    <Input
+                      className="mb-2"
+                      bordered
+                      label="Soru"
+                      color="secondary"
+                      placeholder="Soru belirleyin."
+                      value={surveyQuestion}
+                      onChange={(e) => setSurveyQuestion(e.target.value)}
+                    />
+                    <div>
+                      <hr />
+                    </div>
+                    <div className="flex flex-row gap-6 w-full">
+                      <div className="mt-1 w-full flex flex-col">
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault()
+                            const optionValue = optionText.trim()
+                            if (
+                              !optionValue ||
+                              brandSurveyOptions.includes(optionValue)
+                            ) {
+                              return
+                            }
+                            setBrandSurveyOptions((prevOptions) => [
+                              ...prevOptions,
+                              { text: optionValue }
+                            ])
+                            setOptionText('')
+                          }}
+                          className="flex items-center justify-between gap-3"
+                        >
+                          <Input
+                            label="Seçenek"
+                            fullWidth
+                            placeholder="Seçenek girin."
+                            bordered
+                            color="secondary"
+                            value={optionText}
+                            onChange={(e) => setOptionText(e.target.value)}
+                          />
+                          <Button
+                            className="p-2 mt-6"
+                            auto
+                            ghost
+                            color="secondary"
+                            type="submit"
+                          >
+                            <TbPlus size={22} />
+                          </Button>
+                        </form>
+
+                        <div className="px-4 mt-3">
+                          {brandSurveyOptions.map((item) => (
+                            <div
+                              key={item.text}
+                              className="flex justify-between"
+                            >
+                              <p className="text-sm">{item.text}</p>
+                              <TbTrash
+                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                                onClick={() =>
+                                  setBrandSurveyOptions((prevOptions) =>
+                                    prevOptions.filter(
+                                      (option) => option.text !== item.text
+                                    )
+                                  )
+                                }
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col">
+                        <p className="text-[#7408a6] font-semibold mr-2 text-xs my-2 whitespace-nowrap">
+                          Soru Durumu:
+                        </p>
+                        <div className="flex items-center justify-center">
+                          <Switch
+                            color="secondary"
+                            checked={questionActivity}
+                            onChange={() => {
+                              console.log(questionActivity)
+                              setQuestionActivity(!questionActivity)
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </Modal.Body>
+                  <Modal.Footer>
+                    <Button
+                      flat
+                      color="secondary"
+                      className="w-full -mt-2"
+                      onClick={
+                        surveyQuestionAction === 'add'
+                          ? addBrandSurveyQuestion
+                          : editSurveyQuestion
+                      }
+                    >
+                      {surveyQuestionAction === 'add'
+                        ? 'SORUYU EKLE'
+                        : 'SORUYU DÜZENLE'}
+                    </Button>
+                  </Modal.Footer>
+                </Modal>
+
+                <Modal
+                  closeButton
+                  aria-labelledby="modal-title"
+                  open={visible4}
+                  onClose={closeHandler4}
+                >
+                  <Modal.Header>
+                    <p className="text-[#7408a6] font-semibold text-xl">
+                      Değerlendirme Sorusu Kaldır
+                    </p>
+                  </Modal.Header>
+                  <Modal.Body>
+                    <p className="text-center">
+                      Markaya eklenen Değerlendirme Sorusunu kaldırmak
+                      istediğinize emin misiniz?
+                    </p>
+                  </Modal.Body>
+                  <Modal.Footer>
+                    <Button
+                      flat
+                      color="secondary"
+                      className="w-full -mt-2"
+                      onClick={removeSurveyQuestion}
+                    >
+                      SORUYU KALDIR
+                    </Button>
+                  </Modal.Footer>
+                </Modal>
+
+                <div className="flex justify-between items-center">
+                  <p className="text-[#7408a6] font-semibold">
+                    Marka Değerlendirme Soruları
+                  </p>
+                  <Button
+                    color="secondary"
+                    flat
+                    onClick={() => {
+                      setSurveyQuestionAction('add')
+                      setVisible5(true)
+                    }}
+                  >
+                    <TbQuestionMark size={20} />
+                    Değerlendirme Sorusu Ekle
+                  </Button>
+                </div>
+                {brandSurveyQues.length > 0 ? (
+                  <>
+                    <Table
+                      shadow={false}
+                      css={{
+                        height: 'auto',
+                        minWidth: '100%'
+                      }}
+                    >
+                      <Table.Header>
+                        <Table.Column>Değerlendirme Sorusu</Table.Column>
+                        <Table.Column>Soru Durumu</Table.Column>
+                        <Table.Column align="center">Aksiyon</Table.Column>
+                      </Table.Header>
+                      <Table.Body>
+                        {brandSurveyQues.map((sq) => (
+                          <Table.Row key={sq.SurveyQuestionId}>
+                            <Table.Cell>{sq.Question}</Table.Cell>
+                            <Table.Cell>
+                              {sq.IsActive === true ? (
+                                <Badge color="success" variant="flat">
+                                  Aktif
+                                </Badge>
+                              ) : (
+                                <Badge color="error" variant="flat">
+                                  Pasif
+                                </Badge>
+                              )}
+                            </Table.Cell>
+                            <Table.Cell>
+                              <div className="flex flex-row gap-5 items-center justify-center">
+                                <Tooltip content="Düzenle" color="secondary">
+                                  <FiEdit2
+                                    onClick={() => {
+                                      setSurveyQuestionAction('edit')
+                                      setVisible5(true)
+                                      setDeleteSurveyQuestion(
+                                        sq.SurveyQuestionId
+                                      )
+                                      setQuestionActivity(sq.IsActive)
+                                      setSurveyQuestion(sq.Question)
+                                      setBrandSurveyOptions(sq.Options)
+                                    }}
+                                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                                  />
+                                </Tooltip>
+
+                                <Tooltip content="Sil" color="secondary">
+                                  <TbTrash
+                                    onClick={() => {
+                                      setVisible4(true)
+                                      setDeleteSurveyQuestion(
+                                        sq.SurveyQuestionId
+                                      )
+                                    }}
+                                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                                  />
+                                </Tooltip>
+                              </div>
+                            </Table.Cell>
+                          </Table.Row>
+                        ))}
+                      </Table.Body>
+                      <Table.Pagination
+                        shadow
+                        noMargin
+                        color="secondary"
+                        align="center"
+                        rowsPerPage={5}
+                        onPageChange={(page) => console.log({ page })}
+                      />
+                    </Table>
+                  </>
+                ) : (
+                  <div className="border-dashed border-2 mt-3 border-[#7408a6] rounded-2xl p-8">
+                    <p className="text-center font-semibold">
+                      Markaya ait herhangi bir Değerlendirme Sorusu bulunamadı!
+                    </p>
+                  </div>
+                )}
               </TabPanel>
             </>
           )}
@@ -2745,7 +3244,147 @@ const CustomerManagement = ({ data }) => {
                 />
               </TabPanel>
               <TabPanel value={productModalValue} index={3}>
-                ÜRÜN SATIŞ MECRALARI
+                <div className="flex items-center justify-between mb-4">
+                  <p className="font-semibold text-[#7408a6] text-lg -mt-3 mb-4">
+                    ÜRÜN SATIŞ MECRALARI
+                  </p>
+                  <Button flat color="secondary">
+                    <FiSave className="mr-2" size={22} />
+                    Bağlantıları Kaydet
+                  </Button>
+                </div>
+                <div className="sale-links">
+                  <div className="grid grid-cols-2 gap-x-8 gap-y-5">
+                    <div className="flex flex-row gap-6">
+                      <div className="w-[100px] h-[100px]">
+                        <Image
+                          src="/images/amazon-logo.png"
+                          width={100}
+                          height={100}
+                          alt="amazon"
+                          className="object-contain"
+                        />
+                      </div>
+                      <Input
+                        bordered
+                        color="secondary"
+                        label="Amazon Satış Bağlantısı"
+                        placeholder="Amazon Satış Bağlantısı"
+                        fullWidth
+                      />
+                    </div>
+                    <div className="flex flex-row gap-6">
+                      <div className="w-[100px] h-[100px]">
+                        <Image
+                          src="/images/trendyol-logo.png"
+                          width={100}
+                          height={100}
+                          alt="trendyol"
+                          className="object-contain"
+                        />
+                      </div>
+                      <Input
+                        bordered
+                        color="secondary"
+                        label="Trendyol Satış Bağlantısı"
+                        placeholder="Trendyol Satış Bağlantısı"
+                        fullWidth
+                      />
+                    </div>
+                    <div className="flex flex-row gap-6">
+                      <div className="w-[100px] h-[100px]">
+                        <Image
+                          src="/images/hepsiburada-logo.png"
+                          width={100}
+                          height={100}
+                          alt="hepsiburada"
+                          className="object-contain"
+                        />
+                      </div>
+                      <Input
+                        bordered
+                        color="secondary"
+                        label="Hepsiburada Satış Bağlantısı"
+                        placeholder="Hepsiburada Satış Bağlantısı"
+                        fullWidth
+                      />
+                    </div>
+                    <div className="flex flex-row gap-6">
+                      <div className="w-[100px] h-[100px]">
+                        <Image
+                          src="/images/n11-logo.png"
+                          width={100}
+                          height={100}
+                          alt="n11"
+                          className="object-contain"
+                        />
+                      </div>
+                      <Input
+                        bordered
+                        color="secondary"
+                        label="n11 Satış Bağlantısı"
+                        placeholder="n11 Satış Bağlantısı"
+                        fullWidth
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-1 w-full flex flex-col">
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault()
+                        const optionValue = altLink.trim()
+                        if (!optionValue || altLinkArr.includes(optionValue)) {
+                          return
+                        }
+                        setAltLinkArr((prevOptions) => [
+                          ...prevOptions,
+                          { text: optionValue }
+                        ])
+                        setAltLink('')
+                      }}
+                      className="flex items-center justify-between gap-3"
+                    >
+                      <Input
+                        label="Alternatif Satış Bağlantısı"
+                        fullWidth
+                        placeholder="Satış Bağlantısı girin."
+                        bordered
+                        color="secondary"
+                        value={altLink}
+                        onChange={(e) => setAltLink(e.target.value)}
+                      />
+                      <Button
+                        className="p-2 mt-6"
+                        auto
+                        ghost
+                        color="secondary"
+                        type="submit"
+                      >
+                        <TbPlus size={22} />
+                      </Button>
+                    </form>
+
+                    <div className="px-4 mt-3">
+                      {altLinkArr.map((item) => (
+                        <div key={item.text} className="flex justify-between">
+                          <p className="text-sm">
+                            {item.text.substring(0, 20) + '...'}
+                          </p>
+                          <TbTrash
+                            className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                            onClick={() =>
+                              setAltLinkArr((prevOptions) =>
+                                prevOptions.filter(
+                                  (option) => option.text !== item.text
+                                )
+                              )
+                            }
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </TabPanel>
               <TabPanel value={productModalValue} index={4}>
                 <>
@@ -2754,7 +3393,7 @@ const CustomerManagement = ({ data }) => {
                       Ürün STK İşbirlikleri
                     </p>
                     <Button
-                      icon={<BsShop size={20} fill="currentColor" />}
+                      icon={<PiHandshake size={20} fill="currentColor" />}
                       color="secondary"
                       flat
                       onClick={() => {
@@ -2821,7 +3460,7 @@ const CustomerManagement = ({ data }) => {
                       </p>
                     </Modal.Header>
                     <Modal.Body>
-                      <p>
+                      <p className="text-center">
                         Ürün ile olan STK İşbirliğini kaldırmak istediğinize
                         emin misiniz?
                       </p>
@@ -3049,7 +3688,253 @@ const CustomerManagement = ({ data }) => {
                 </Formik>
               </TabPanel>
               <TabPanel value={productModalValue} index={6}>
-                ÜRÜN DEĞERLENDİRME BİLGİLERİ
+                <Modal
+                  width="500px"
+                  closeButton
+                  aria-labelledby="modal-title"
+                  open={visible5}
+                  onClose={closeHandler5}
+                >
+                  <Modal.Header>
+                    <p className="text-[#7408a6] font-semibold text-xl">
+                      {surveyQuestionAction === 'add'
+                        ? 'Değerlendirme Sorusu Ekle'
+                        : 'Değerlendirme Sorusunu Düzenle'}
+                    </p>
+                  </Modal.Header>
+                  <Modal.Body>
+                    <Input
+                      className="mb-2"
+                      bordered
+                      label="Soru"
+                      color="secondary"
+                      placeholder="Soru belirleyin."
+                      value={surveyQuestion}
+                      onChange={(e) => setSurveyQuestion(e.target.value)}
+                    />
+                    <div>
+                      <hr />
+                    </div>
+                    <div className="flex flex-row gap-6 w-full">
+                      <div className="mt-1 w-full flex flex-col">
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault()
+                            const optionValue = optionText.trim()
+                            if (
+                              !optionValue ||
+                              brandSurveyOptions.includes(optionValue)
+                            ) {
+                              return
+                            }
+                            setBrandSurveyOptions((prevOptions) => [
+                              ...prevOptions,
+                              { text: optionValue }
+                            ])
+                            setOptionText('')
+                          }}
+                          className="flex items-center justify-between gap-3"
+                        >
+                          <Input
+                            label="Seçenek"
+                            fullWidth
+                            placeholder="Seçenek girin."
+                            bordered
+                            color="secondary"
+                            value={optionText}
+                            onChange={(e) => setOptionText(e.target.value)}
+                          />
+                          <Button
+                            className="p-2 mt-6"
+                            auto
+                            ghost
+                            color="secondary"
+                            type="submit"
+                          >
+                            <TbPlus size={22} />
+                          </Button>
+                        </form>
+
+                        <div className="px-4 mt-3">
+                          {brandSurveyOptions.map((item) => (
+                            <div
+                              key={item.text}
+                              className="flex justify-between"
+                            >
+                              <p className="text-sm">{item.text}</p>
+                              <TbTrash
+                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                                onClick={() =>
+                                  setBrandSurveyOptions((prevOptions) =>
+                                    prevOptions.filter(
+                                      (option) => option.text !== item.text
+                                    )
+                                  )
+                                }
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col">
+                        <p className="text-[#7408a6] font-semibold mr-2 text-xs my-2 whitespace-nowrap">
+                          Soru Durumu:
+                        </p>
+                        <div className="flex items-center justify-center">
+                          <Switch
+                            color="secondary"
+                            checked={questionActivity}
+                            onChange={() => {
+                              console.log(questionActivity)
+                              setQuestionActivity(!questionActivity)
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </Modal.Body>
+                  <Modal.Footer>
+                    <Button
+                      flat
+                      color="secondary"
+                      className="w-full -mt-2"
+                      onClick={
+                        surveyQuestionAction === 'add'
+                          ? addProductSurveyQuestion
+                          : editSurveyQuestion
+                      }
+                    >
+                      {surveyQuestionAction === 'add'
+                        ? 'SORUYU EKLE'
+                        : 'SORUYU DÜZENLE'}
+                    </Button>
+                  </Modal.Footer>
+                </Modal>
+                <Modal
+                  closeButton
+                  aria-labelledby="modal-title"
+                  open={visible4}
+                  onClose={closeHandler4}
+                >
+                  <Modal.Header>
+                    <p className="text-[#7408a6] font-semibold text-xl">
+                      Değerlendirme Sorusu Kaldır
+                    </p>
+                  </Modal.Header>
+                  <Modal.Body>
+                    <p className="text-center">
+                      Ürüne eklenen Değerlendirme Sorusunu kaldırmak
+                      istediğinize emin misiniz?
+                    </p>
+                  </Modal.Body>
+                  <Modal.Footer>
+                    <Button
+                      flat
+                      color="secondary"
+                      className="w-full -mt-2"
+                      onClick={removeSurveyQuestion}
+                    >
+                      SORUYU KALDIR
+                    </Button>
+                  </Modal.Footer>
+                </Modal>
+                <div className="flex justify-between items-center">
+                  <p className="text-[#7408a6] font-semibold">
+                    Ürün Değerlendirme Soruları
+                  </p>
+                  <Button
+                    color="secondary"
+                    flat
+                    onClick={() => {
+                      setSurveyQuestionAction('add')
+                      setVisible5(true)
+                    }}
+                  >
+                    <TbQuestionMark size={20} />
+                    Değerlendirme Sorusu Ekle
+                  </Button>
+                </div>
+                {productSurveyQues.length > 0 ? (
+                  <>
+                    <Table
+                      shadow={false}
+                      css={{
+                        height: 'auto',
+                        minWidth: '100%'
+                      }}
+                    >
+                      <Table.Header>
+                        <Table.Column>Değerlendirme Sorusu</Table.Column>
+                        <Table.Column>Soru Durumu</Table.Column>
+                        <Table.Column align="center">Aksiyon</Table.Column>
+                      </Table.Header>
+                      <Table.Body>
+                        {productSurveyQues.map((sq) => (
+                          <Table.Row key={sq.SurveyQuestionId}>
+                            <Table.Cell>{sq.Question}</Table.Cell>
+                            <Table.Cell>
+                              {sq.IsActive === true ? (
+                                <Badge color="success" variant="flat">
+                                  Aktif
+                                </Badge>
+                              ) : (
+                                <Badge color="error" variant="flat">
+                                  Pasif
+                                </Badge>
+                              )}
+                            </Table.Cell>
+                            <Table.Cell>
+                              <div className="flex flex-row gap-5 items-center justify-center">
+                                <Tooltip content="Düzenle" color="secondary">
+                                  <FiEdit2
+                                    onClick={() => {
+                                      setSurveyQuestionAction('edit')
+                                      setVisible5(true)
+                                      setDeleteSurveyQuestion(
+                                        sq.SurveyQuestionId
+                                      )
+                                      setQuestionActivity(sq.IsActive)
+                                      setSurveyQuestion(sq.Question)
+                                      setBrandSurveyOptions(sq.Options)
+                                    }}
+                                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                                  />
+                                </Tooltip>
+
+                                <Tooltip content="Sil" color="secondary">
+                                  <TbTrash
+                                    onClick={() => {
+                                      setVisible4(true)
+                                      setDeleteSurveyQuestion(
+                                        sq.SurveyQuestionId
+                                      )
+                                    }}
+                                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                                  />
+                                </Tooltip>
+                              </div>
+                            </Table.Cell>
+                          </Table.Row>
+                        ))}
+                      </Table.Body>
+                      <Table.Pagination
+                        shadow
+                        noMargin
+                        color="secondary"
+                        align="center"
+                        rowsPerPage={5}
+                        onPageChange={(page) => console.log({ page })}
+                      />
+                    </Table>
+                  </>
+                ) : (
+                  <div className="border-dashed border-2 mt-3 border-[#7408a6] rounded-2xl p-8">
+                    <p className="text-center font-semibold">
+                      Ürüne ait herhangi bir Değerlendirme Sorusu bulunamadı!
+                    </p>
+                  </div>
+                )}
               </TabPanel>
             </>
           )}

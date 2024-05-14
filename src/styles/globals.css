@@ -253,6 +253,26 @@ html.dark-theme .table-actions:hover {
   @apply p-4;
 }
 
+.sale-links {
+  display: grid;
+  grid-template: 1fr / repeat(3, 1fr);
+  gap: 16px;
+  grid-template-areas: 'a a a a b';
+}
+
+.sale-links > div:first-child {
+  grid-area: a;
+  border-right: 1px solid #7408a6;
+}
+
+.sale-links > div:last-child {
+  grid-area: b;
+}
+
+.sale-links > div {
+  @apply p-4;
+}
+
 .styled-tab-btn {
   @apply bg-[#7408a6]/70 text-white font-semibold border-0 px-4 py-1 rounded-2xl cursor-pointer hover:bg-[#7408a6] transition-all select-none;
 }
