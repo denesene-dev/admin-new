@@ -255,9 +255,9 @@ html.dark-theme .table-actions:hover {
 
 .sale-links {
   display: grid;
-  grid-template: 1fr / repeat(3, 1fr);
+  grid-template: 1fr / repeat(2, 1fr);
   gap: 16px;
-  grid-template-areas: 'a a a a b';
+  grid-template-areas: 'a a b b';
 }
 
 .sale-links > div:first-child {

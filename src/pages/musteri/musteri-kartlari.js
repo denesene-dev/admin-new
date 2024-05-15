@@ -47,6 +47,7 @@ import { PiHandshake } from 'react-icons/pi'
 import ProductCategory from '@/components/custom/ProductCategory'
 import * as yup from 'yup'
 import Link from 'next/link'
+import { limitString } from '@/utils'
 
 function AdForm({
   brandId,
@@ -878,12 +879,58 @@ const CustomerManagement = ({ data }) => {
   const [productSurveyQues, setProductSurveyQues] = useState([])
   const [optionText, setOptionText] = useState([])
   const [altLink, setAltLink] = useState([])
+  const [amazonLink, setAmazonLink] = useState([])
+  const [trendyolLink, setTrendyolLink] = useState([])
+  const [hepsiburadaLink, setHepsiburadaLink] = useState([])
+  const [n11Link, setN11Link] = useState([])
+  const [platformName, setPlatformName] = useState('')
+  const [promotionImage, setPromotionImage] = useState(null)
+  const [promotionImageSrc, setPromotionImageSrc] = useState('')
+  const [promotionProps, setPromotionProps] = useState(null)
 
   const { base64url, postImage, isDataAvailable, reset, setPreviewMode } =
     useImageStore()
 
   const handleChange = (event, newValue) => {
     setValue(newValue)
+  }
+
+  const handleImageSubmit = async (file) => {
+    if (!file) {
+      alert('Lütfen bir dosya seçin!')
+      return
+    }
+
+    const formData = new FormData()
+    formData.append('image', file)
+
+    try {
+      const { data } = await axios.post(
+        'https://m.dnsn.com.tr/product/promotion',
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+          }
+        }
+      )
+      return data.fileName
+    } catch (error) {
+      console.error('Failed file upload:', error)
+    }
+  }
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    setPromotionImage(file)
+
+    const reader = new FileReader()
+    reader.onloadend = () => {
+      setPromotionImageSrc(reader.result)
+    }
+    reader.readAsDataURL(file)
   }
 
   const closeHandler = () => {
@@ -907,6 +954,11 @@ const CustomerManagement = ({ data }) => {
     setLocDistrictId(null)
     setLocStreetId(null)
     reset()
+    setAmazonLink('')
+    setTrendyolLink('')
+    setHepsiburadaLink('')
+    setN11Link('')
+    setAltLinkArr([])
   }
 
   const closeHandler3 = () => {
@@ -931,6 +983,17 @@ const CustomerManagement = ({ data }) => {
         `https://m.dnsn.com.tr/product/properties?scope=all`
       )
       setTriedOps(data)
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const getPromotionProps = async () => {
+    try {
+      const { data } = await axios.get(
+        `https://m.dnsn.com.tr/product/promotion/${singleProduct.ProductId}`
+      )
+      setPromotionProps(data)
     } catch (e) {
       console.error(e)
     }
@@ -1300,7 +1363,30 @@ const CustomerManagement = ({ data }) => {
                 label="REKLAM BİLGİLERİ"
                 disabled={editCustomerId === null}
               />
-              <Tab label="SATIŞ MECRALARI" disabled={editCustomerId === null} />
+              <Tab
+                label="SATIŞ MECRALARI"
+                disabled={editCustomerId === null}
+                onClick={async () => {
+                  try {
+                    const { data } = await axios.get(
+                      `https://m.dnsn.com.tr/product/links/${singleProduct.ProductId}`,
+                      {
+                        headers: {
+                          Authorization: `Bearer ${localStorage['apiToken-v2']}`
+                        }
+                      }
+                    )
+
+                    setAmazonLink(data.AmazonLink)
+                    setTrendyolLink(data.TrendyolLink)
+                    setN11Link(data.N11Link)
+                    setHepsiburadaLink(data.HepsiburadaLink)
+                    setAltLinkArr(data.AlternativeLinks)
+                  } catch (e) {
+                    console.error(e)
+                  }
+                }}
+              />
               <Tab
                 label="STK İŞBİRLİKLERİ"
                 onClick={() => {
@@ -1311,7 +1397,10 @@ const CustomerManagement = ({ data }) => {
               />
               <Tab
                 label="DENEME ÜRÜN BİLGİLERİ"
-                onClick={() => getOptionsForTrieds()}
+                onClick={() => {
+                  getOptionsForTrieds()
+                  getPromotionProps()
+                }}
                 disabled={editCustomerId === null}
               />
               <Tab
@@ -1337,7 +1426,25 @@ const CustomerManagement = ({ data }) => {
                 label="REKLAM BİLGİLERİ"
                 disabled={editCustomerId === null}
               />
-              <Tab label="SATIŞ MECRALARI" disabled={editCustomerId === null} />
+              <Tab
+                label="SATIŞ MECRALARI"
+                disabled={editCustomerId === null}
+                onClick={async () => {
+                  try {
+                    const { data } = await axios.get(
+                      `https://m.dnsn.com.tr/brand/links/${singleBrand.BrandId}`
+                    )
+
+                    setAmazonLink(data.AmazonLink)
+                    setTrendyolLink(data.TrendyolLink)
+                    setN11Link(data.N11Link)
+                    setHepsiburadaLink(data.HepsiburadaLink)
+                    setAltLinkArr(data.AlternativeLinks)
+                  } catch (e) {
+                    console.error(e)
+                  }
+                }}
+              />
               <Tab
                 label="STK İŞBİRLİKLERİ"
                 onClick={() => {
@@ -1773,7 +1880,53 @@ const CustomerManagement = ({ data }) => {
                   <p className="font-semibold text-[#7408a6] text-lg -mt-3 mb-4">
                     MARKA SATIŞ MECRALARI
                   </p>
-                  <Button flat color="secondary">
+                  <Button
+                    flat
+                    color="secondary"
+                    onClick={async () => {
+                      if (
+                        !amazonLink ||
+                        !trendyolLink ||
+                        !n11Link ||
+                        !hepsiburadaLink
+                      ) {
+                        toast.error(
+                          'Lütfen satış bağlantılarını doğru girdiğinizden emin olun'
+                        )
+                        return
+                      }
+
+                      try {
+                        const { data } = await axios.post(
+                          `https://m.dnsn.com.tr/brand/links/${singleBrand.BrandId}`,
+                          {
+                            AmazonLink: amazonLink,
+                            TrendyolLink: trendyolLink,
+                            N11Link: n11Link,
+                            HepsiburadaLink: hepsiburadaLink,
+                            AlternativeLinks: altLinkArr
+                          },
+                          {
+                            headers: {
+                              Authorization: `Bearer ${localStorage.getItem(
+                                'apiToken-v2'
+                              )}`
+                            }
+                          }
+                        )
+                        if (data.status === 'done') {
+                          toast.success(
+                            'Marka satış mecraları başarıyla kaydedildi!'
+                          )
+                        }
+                      } catch (e) {
+                        console.error(e)
+                        toast.error(
+                          'Lütfen satış bağlantılarını doğru girdiğinizden emin olun'
+                        )
+                      }
+                    }}
+                  >
                     <FiSave className="mr-2" size={22} />
                     Bağlantıları Kaydet
                   </Button>
@@ -1795,6 +1948,8 @@ const CustomerManagement = ({ data }) => {
                         color="secondary"
                         label="Amazon Satış Bağlantısı"
                         placeholder="Amazon Satış Bağlantısı"
+                        value={amazonLink}
+                        onChange={(e) => setAmazonLink(e.target.value)}
                         fullWidth
                       />
                     </div>
@@ -1813,6 +1968,8 @@ const CustomerManagement = ({ data }) => {
                         color="secondary"
                         label="Trendyol Satış Bağlantısı"
                         placeholder="Trendyol Satış Bağlantısı"
+                        value={trendyolLink}
+                        onChange={(e) => setTrendyolLink(e.target.value)}
                         fullWidth
                       />
                     </div>
@@ -1831,6 +1988,8 @@ const CustomerManagement = ({ data }) => {
                         color="secondary"
                         label="Hepsiburada Satış Bağlantısı"
                         placeholder="Hepsiburada Satış Bağlantısı"
+                        value={hepsiburadaLink}
+                        onChange={(e) => setHepsiburadaLink(e.target.value)}
                         fullWidth
                       />
                     </div>
@@ -1849,6 +2008,8 @@ const CustomerManagement = ({ data }) => {
                         color="secondary"
                         label="n11 Satış Bağlantısı"
                         placeholder="n11 Satış Bağlantısı"
+                        value={n11Link}
+                        onChange={(e) => setN11Link(e.target.value)}
                         fullWidth
                       />
                     </div>
@@ -1858,17 +2019,31 @@ const CustomerManagement = ({ data }) => {
                       onSubmit={(e) => {
                         e.preventDefault()
                         const optionValue = altLink.trim()
-                        if (!optionValue || altLinkArr.includes(optionValue)) {
+                        if (
+                          !optionValue ||
+                          altLinkArr.includes(optionValue) ||
+                          !platformName
+                        ) {
                           return
                         }
                         setAltLinkArr((prevOptions) => [
                           ...prevOptions,
-                          { text: optionValue }
+                          { PlatformName: platformName, Url: optionValue }
                         ])
                         setAltLink('')
+                        setPlatformName('')
                       }}
                       className="flex items-center justify-between gap-3"
                     >
+                      <Input
+                        label="Platform Adı"
+                        fullWidth
+                        placeholder="Platform adını girin."
+                        bordered
+                        color="secondary"
+                        value={platformName}
+                        onChange={(e) => setPlatformName(e.target.value)}
+                      />
                       <Input
                         label="Alternatif Satış Bağlantısı"
                         fullWidth
@@ -1891,9 +2066,15 @@ const CustomerManagement = ({ data }) => {
 
                     <div className="px-4 mt-3">
                       {altLinkArr.map((item) => (
-                        <div key={item.text} className="flex justify-between">
+                        <div
+                          key={item.PlatformName}
+                          className="flex justify-between"
+                        >
+                          <p className="text-sm font-semibold">
+                            {limitString(item.PlatformName)}
+                          </p>
                           <p className="text-sm">
-                            {item.text.substring(0, 20) + '...'}
+                            {item.Url.substring(0, 20) + '...'}
                           </p>
                           <TbTrash
                             className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
@@ -3248,7 +3429,52 @@ const CustomerManagement = ({ data }) => {
                   <p className="font-semibold text-[#7408a6] text-lg -mt-3 mb-4">
                     ÜRÜN SATIŞ MECRALARI
                   </p>
-                  <Button flat color="secondary">
+                  <Button
+                    flat
+                    color="secondary"
+                    onClick={async () => {
+                      if (
+                        !amazonLink ||
+                        !trendyolLink ||
+                        !n11Link ||
+                        !hepsiburadaLink
+                      ) {
+                        toast.error(
+                          'Lütfen satış bağlantılarını doğru girdiğinizden emin olun'
+                        )
+                        return
+                      }
+
+                      try {
+                        const { data } = await axios.post(
+                          `https://m.dnsn.com.tr/product/links/${singleProduct.ProductId}`,
+                          {
+                            AmazonLink: amazonLink,
+                            TrendyolLink: trendyolLink,
+                            N11Link: n11Link,
+                            HepsiburadaLink: hepsiburadaLink,
+                            AlternativeLinks: altLinkArr
+                          },
+                          {
+                            headers: {
+                              Authorization: `Bearer ${localStorage.getItem(
+                                'apiToken-v2'
+                              )}`
+                            }
+                          }
+                        )
+                        if (data.status === 'done') {
+                          toast.success(
+                            'Marka satış mecraları başarıyla kaydedildi!'
+                          )
+                        }
+                      } catch (e) {
+                        toast.error(
+                          'Lütfen satış bağlantılarını doğru girdiğinizden emin olun'
+                        )
+                      }
+                    }}
+                  >
                     <FiSave className="mr-2" size={22} />
                     Bağlantıları Kaydet
                   </Button>
@@ -3270,6 +3496,8 @@ const CustomerManagement = ({ data }) => {
                         color="secondary"
                         label="Amazon Satış Bağlantısı"
                         placeholder="Amazon Satış Bağlantısı"
+                        value={amazonLink}
+                        onChange={(e) => setAmazonLink(e.target.value)}
                         fullWidth
                       />
                     </div>
@@ -3288,6 +3516,8 @@ const CustomerManagement = ({ data }) => {
                         color="secondary"
                         label="Trendyol Satış Bağlantısı"
                         placeholder="Trendyol Satış Bağlantısı"
+                        value={trendyolLink}
+                        onChange={(e) => setTrendyolLink(e.target.value)}
                         fullWidth
                       />
                     </div>
@@ -3306,6 +3536,8 @@ const CustomerManagement = ({ data }) => {
                         color="secondary"
                         label="Hepsiburada Satış Bağlantısı"
                         placeholder="Hepsiburada Satış Bağlantısı"
+                        value={hepsiburadaLink}
+                        onChange={(e) => setHepsiburadaLink(e.target.value)}
                         fullWidth
                       />
                     </div>
@@ -3324,6 +3556,8 @@ const CustomerManagement = ({ data }) => {
                         color="secondary"
                         label="n11 Satış Bağlantısı"
                         placeholder="n11 Satış Bağlantısı"
+                        value={n11Link}
+                        onChange={(e) => setN11Link(e.target.value)}
                         fullWidth
                       />
                     </div>
@@ -3333,17 +3567,31 @@ const CustomerManagement = ({ data }) => {
                       onSubmit={(e) => {
                         e.preventDefault()
                         const optionValue = altLink.trim()
-                        if (!optionValue || altLinkArr.includes(optionValue)) {
+                        if (
+                          !optionValue ||
+                          altLinkArr.includes(optionValue) ||
+                          !platformName
+                        ) {
                           return
                         }
                         setAltLinkArr((prevOptions) => [
                           ...prevOptions,
-                          { text: optionValue }
+                          { PlatformName: platformName, Url: optionValue }
                         ])
                         setAltLink('')
+                        setPlatformName('')
                       }}
                       className="flex items-center justify-between gap-3"
                     >
+                      <Input
+                        label="Platform Adı"
+                        fullWidth
+                        placeholder="Platform adını girin."
+                        bordered
+                        color="secondary"
+                        value={platformName}
+                        onChange={(e) => setPlatformName(e.target.value)}
+                      />
                       <Input
                         label="Alternatif Satış Bağlantısı"
                         fullWidth
@@ -3366,9 +3614,15 @@ const CustomerManagement = ({ data }) => {
 
                     <div className="px-4 mt-3">
                       {altLinkArr.map((item) => (
-                        <div key={item.text} className="flex justify-between">
+                        <div
+                          key={item.PlatformName}
+                          className="flex justify-between"
+                        >
+                          <p className="text-sm font-semibold">
+                            {limitString(item.PlatformName)}
+                          </p>
                           <p className="text-sm">
-                            {item.text.substring(0, 20) + '...'}
+                            {item.Url.substring(0, 20) + '...'}
                           </p>
                           <TbTrash
                             className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
@@ -3547,145 +3801,215 @@ const CustomerManagement = ({ data }) => {
                 </>
               </TabPanel>
               <TabPanel value={productModalValue} index={5}>
-                <p className="w-full text-center font-semibold text-xl mb-6 text-[#7408a6]">
-                  Deneme Ürün Özellikleri
-                </p>
-                <Formik
-                  initialValues={{
-                    PackagingMaterial: 0,
-                    WrapperMaterial: 0,
-                    weight: 0,
-                    height: 0,
-                    width: 0,
-                    length: 0
-                  }}
-                >
-                  {({ values }) => (
-                    <Form>
-                      {console.log(values)}
-                      <div className="grid grid-cols-3 gap-4">
-                        <div className="w-full">
-                          <p className="text-[#7828c8] text-sm mb-1">
-                            Ürün Ambalaj Malzemesi
-                          </p>
-                          <Field
-                            name="PackagingMaterial"
-                            as="select"
-                            required={true}
-                            className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                          >
-                            <option key={0} value={0} selected hidden>
-                              Seçiniz
-                            </option>
-                            {triedOps &&
-                              triedOps.PACKAGING_MATERIAL.map((pmaterial) => (
-                                <option
-                                  key={pmaterial.MaterialId}
-                                  value={pmaterial.MaterialId}
-                                >
-                                  {pmaterial.PackagingMaterial}
+                {promotionProps ? (
+                  <>
+                    <p className="w-full text-center font-semibold text-xl mb-6 text-[#7408a6]">
+                      Deneme Ürün Özellikleri
+                    </p>
+                    <Formik
+                      initialValues={{
+                        PackagingMaterialId: promotionProps
+                          ? promotionProps.PackagingMaterialId
+                          : 0,
+                        WrappageFormId: promotionProps
+                          ? promotionProps.WrappageFormId
+                          : 0,
+                        ProductWeight: promotionProps
+                          ? promotionProps.ProductWeight
+                          : 0,
+                        ProductHeight: promotionProps
+                          ? promotionProps.ProductHeight
+                          : 0,
+                        ProductWidth: promotionProps
+                          ? promotionProps.ProductWidth
+                          : 0,
+                        ProductLength: promotionProps
+                          ? promotionProps.ProductLength
+                          : 0
+                      }}
+                      onSubmit={async (values) => {
+                        let ProductPhotoUrl
+                        if (!promotionImage && !promotionProps) {
+                          toast.error('Lütfen bir resim yükleyin!')
+                          return
+                        }
+
+                        if (promotionProps) {
+                          ProductPhotoUrl = promotionProps.ProductPhotoUrl
+                        }
+
+                        if (promotionImage) {
+                          ProductPhotoUrl = await handleImageSubmit(
+                            promotionImage
+                          )
+                        }
+
+                        const requestBody = {
+                          ...values,
+                          ProductPhotoUrl,
+                          PackagingMaterialId: Number(
+                            values.PackagingMaterialId
+                          ),
+                          WrappageFormId: Number(values.WrappageFormId)
+                        }
+
+                        await axios.put(
+                          `https://m.dnsn.com.tr/product/promotion/props/${singleProduct.ProductId}`,
+                          requestBody
+                        )
+                        toast.success('Değişiklikler başarıyla kaydedildi!')
+                      }}
+                    >
+                      {({ values }) => (
+                        <Form>
+                          <div className="grid grid-cols-3 gap-4">
+                            <div className="w-full">
+                              <p className="text-[#7828c8] text-sm mb-1">
+                                Ürün Ambalaj Malzemesi
+                              </p>
+                              <Field
+                                name="PackagingMaterialId"
+                                as="select"
+                                required={true}
+                                className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
+                              >
+                                <option key={0} value={0} selected hidden>
+                                  Seçiniz
                                 </option>
-                              ))}
-                          </Field>
-                        </div>
+                                {triedOps &&
+                                  triedOps.PACKAGING_MATERIAL.map(
+                                    (pmaterial) => (
+                                      <option
+                                        key={pmaterial.MaterialId}
+                                        value={pmaterial.MaterialId}
+                                      >
+                                        {pmaterial.PackagingMaterial}
+                                      </option>
+                                    )
+                                  )}
+                              </Field>
+                            </div>
 
-                        <div className="w-full">
-                          <p className="text-[#7828c8] text-sm mb-1">
-                            Ürün Ambalaj Formu
-                          </p>
-                          <Field
-                            name="WrappageForm"
-                            as="select"
-                            required={true}
-                            className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                          >
-                            <option key={0} value={0} selected hidden>
-                              Seçiniz
-                            </option>
-                            {triedOps &&
-                              triedOps.WRAPPAGE_FORMS.map((wform) => (
-                                <option
-                                  key={wform.WrappageFormId}
-                                  value={wform.WrappageFormId}
-                                >
-                                  {wform.WrappageForm}
+                            <div className="w-full">
+                              <p className="text-[#7828c8] text-sm mb-1">
+                                Ürün Ambalaj Formu
+                              </p>
+                              <Field
+                                name="WrappageFormId"
+                                as="select"
+                                required={true}
+                                className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
+                              >
+                                <option key={0} value={0} selected hidden>
+                                  Seçiniz
                                 </option>
-                              ))}
-                          </Field>
-                        </div>
+                                {triedOps &&
+                                  triedOps.WRAPPAGE_FORMS.map((wform) => (
+                                    <option
+                                      key={wform.WrappageFormId}
+                                      value={wform.WrappageFormId}
+                                    >
+                                      {wform.WrappageForm}
+                                    </option>
+                                  ))}
+                              </Field>
+                            </div>
 
-                        <div className="flex items-center justify-center">
-                          <p className="text-[#7408a6] font-semibold text-xl">
-                            Desi :
-                          </p>
-                          <p className="ml-2 font-semibold text-xl">
-                            {(
-                              (values.width * values.height * values.length) /
-                              3000
-                            ).toFixed(2)}
-                          </p>
-                        </div>
-                      </div>
+                            <div className="flex items-center justify-center">
+                              <p className="text-[#7408a6] font-semibold text-xl">
+                                Desi :
+                              </p>
+                              <p className="ml-2 font-semibold text-xl">
+                                {(
+                                  (values.ProductWidth *
+                                    values.ProductHeight *
+                                    values.ProductLength) /
+                                  3000
+                                ).toFixed(2)}
+                              </p>
+                            </div>
+                          </div>
 
-                      <div className="grid grid-cols-4 gap-4 mt-3 mb-4">
-                        <Field
-                          name="weight"
-                          required={true}
-                          bordered
-                          label="Ürün Ağırlığı"
-                          placeholder="Ürün Ağırlığı"
-                          type="number"
-                          color="secondary"
-                          as={Input}
-                        />
+                          <div className="grid grid-cols-4 gap-4 mt-3 mb-4">
+                            <Field
+                              name="ProductWeight"
+                              required={true}
+                              bordered
+                              label="Ürün Ağırlığı"
+                              placeholder="Ürün Ağırlığı"
+                              type="number"
+                              color="secondary"
+                              as={Input}
+                            />
 
-                        <Field
-                          name="height"
-                          required={true}
-                          bordered
-                          label="Ürün Uzunluğu"
-                          placeholder="Ürün Uzunluğu"
-                          type="number"
-                          color="secondary"
-                          as={Input}
-                        />
+                            <Field
+                              name="ProductLength"
+                              required={true}
+                              bordered
+                              label="Ürün Uzunluğu"
+                              placeholder="Ürün Uzunluğu"
+                              type="number"
+                              color="secondary"
+                              as={Input}
+                            />
 
-                        <Field
-                          name="width"
-                          required={true}
-                          bordered
-                          label="Ürün Genişliği"
-                          placeholder="Ürün Genişliği"
-                          type="number"
-                          color="secondary"
-                          as={Input}
-                        />
+                            <Field
+                              name="ProductWidth"
+                              required={true}
+                              bordered
+                              label="Ürün Genişliği"
+                              placeholder="Ürün Genişliği"
+                              type="number"
+                              color="secondary"
+                              as={Input}
+                            />
 
-                        <Field
-                          name="length"
-                          required={true}
-                          bordered
-                          label="Ürün Yüksekliği"
-                          placeholder="Ürün Yüksekliği"
-                          type="number"
-                          color="secondary"
-                          as={Input}
-                        />
-                      </div>
+                            <Field
+                              name="ProductHeight"
+                              required={true}
+                              bordered
+                              label="Ürün Yüksekliği"
+                              placeholder="Ürün Yüksekliği"
+                              type="number"
+                              color="secondary"
+                              as={Input}
+                            />
+                          </div>
 
-                      <ImagePicker />
+                          <input
+                            type="file"
+                            onChange={handleFileChange}
+                            accept=".png, .jpg, .jpeg"
+                          />
 
-                      <Button
-                        color="secondary"
-                        className="mt-6 -mb-5 w-full"
-                        type="submit"
-                        flat
-                      >
-                        KAYDET
-                      </Button>
-                    </Form>
-                  )}
-                </Formik>
+                          {(promotionImageSrc || promotionProps) && (
+                            <Image
+                              src={
+                                promotionImageSrc.length > 0
+                                  ? promotionImageSrc
+                                  : promotionProps.ProductPhotoUrl
+                              }
+                              width={300}
+                              height={300}
+                              alt="img_preview"
+                            />
+                          )}
+
+                          <Button
+                            color="secondary"
+                            className="mt-6 -mb-5 w-full"
+                            type="submit"
+                            flat
+                          >
+                            KAYDET
+                          </Button>
+                        </Form>
+                      )}
+                    </Formik>
+                  </>
+                ) : (
+                  <Text>Lütfen bekleyin..</Text>
+                )}
               </TabPanel>
               <TabPanel value={productModalValue} index={6}>
                 <Modal
