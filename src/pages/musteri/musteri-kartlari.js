@@ -29,7 +29,9 @@ import {
   TbUpload,
   TbQuestionMark,
   TbCategoryPlus,
-  TbSquareRoundedPlus
+  TbSquareRoundedPlus,
+  TbStar,
+  TbStarFilled
 } from 'react-icons/tb'
 import { FiEdit2, FiSave } from 'react-icons/fi'
 import { useEffect, useState, useLayoutEffect, useCallback } from 'react'
@@ -945,6 +947,9 @@ const CustomerManagement = ({ data }) => {
     setVisible2(false)
     setSingleBrand(null)
     setSingleProduct(null)
+    setPromotionProps(null)
+    setPromotionImage(null)
+    setPromotionImageSrc('')
     setSingleLocation(null)
     setSinglePersonel(null)
     setPMValue(0)
@@ -1877,25 +1882,22 @@ const CustomerManagement = ({ data }) => {
               </TabPanel>
               <TabPanel value={brandModalValue} index={2}>
                 <div className="flex items-center justify-between mb-4">
-                  <p className="font-semibold text-[#7408a6] text-lg -mt-3 mb-4">
-                    MARKA SATIŞ MECRALARI
-                  </p>
+                  <div className="flex flex-col gap-1">
+                    <p className="font-semibold text-[#7408a6] text-lg -mt-3">
+                      MARKA SATIŞ MECRALARI
+                    </p>
+                    <span className="text-gray-400 text-[12px] mb-4">
+                      <TbStarFilled size={11} className="text-[#7408a6] mr-1" />
+                      Satış Mecraları markanızın sayfasında yer alacaktır.
+                      Aşağıdaki kısımlar boş bırakıldığı takdirde DNSN Amazon,
+                      Trendyol, Hepsiburada ve n11 siteleri üzerinde markanızın
+                      ismiyle otomatik arama gerçekleştirir.
+                    </span>
+                  </div>
                   <Button
                     flat
                     color="secondary"
                     onClick={async () => {
-                      if (
-                        !amazonLink ||
-                        !trendyolLink ||
-                        !n11Link ||
-                        !hepsiburadaLink
-                      ) {
-                        toast.error(
-                          'Lütfen satış bağlantılarını doğru girdiğinizden emin olun'
-                        )
-                        return
-                      }
-
                       try {
                         const { data } = await axios.post(
                           `https://m.dnsn.com.tr/brand/links/${singleBrand.BrandId}`,
@@ -3426,25 +3428,22 @@ const CustomerManagement = ({ data }) => {
               </TabPanel>
               <TabPanel value={productModalValue} index={3}>
                 <div className="flex items-center justify-between mb-4">
-                  <p className="font-semibold text-[#7408a6] text-lg -mt-3 mb-4">
-                    ÜRÜN SATIŞ MECRALARI
-                  </p>
+                  <div className="flex flex-col gap-1">
+                    <p className="font-semibold text-[#7408a6] text-lg -mt-3">
+                      ÜRÜN SATIŞ MECRALARI
+                    </p>
+                    <span className="text-gray-400 text-[12px] mb-4">
+                      <TbStarFilled size={11} className="text-[#7408a6] mr-1" />
+                      Satış Mecraları ürününüzün sayfasında yer alacaktır.
+                      Aşağıdaki kısımlar boş bırakıldığı takdirde DNSN Amazon,
+                      Trendyol, Hepsiburada ve n11 siteleri üzerinde ürününüzün
+                      ismiyle otomatik arama gerçekleştirir.
+                    </span>
+                  </div>
                   <Button
                     flat
                     color="secondary"
                     onClick={async () => {
-                      if (
-                        !amazonLink ||
-                        !trendyolLink ||
-                        !n11Link ||
-                        !hepsiburadaLink
-                      ) {
-                        toast.error(
-                          'Lütfen satış bağlantılarını doğru girdiğinizden emin olun'
-                        )
-                        return
-                      }
-
                       try {
                         const { data } = await axios.post(
                           `https://m.dnsn.com.tr/product/links/${singleProduct.ProductId}`,
