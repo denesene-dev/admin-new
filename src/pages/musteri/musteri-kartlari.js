@@ -4921,9 +4921,6 @@ const CustomerManagement = ({ data }) => {
                     <div className="mx-1">Marka Adı</div>
                   </Table.Column>
                   <Table.Column align="center">
-                    <div className="mx-1">Ürün Çeşidi</div>
-                  </Table.Column>
-                  <Table.Column align="center">
                     <div className="mx-1">Ürün Adı</div>
                   </Table.Column>
                   <Table.Column align="center">
@@ -4975,12 +4972,7 @@ const CustomerManagement = ({ data }) => {
                       </Table.Cell>
                       <Table.Cell>
                         <div className="text-sm text-center">
-                          {product.Name}
-                        </div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm text-center">
-                          {product.ProductSalesName}
+                          {product.BrandName}
                         </div>
                       </Table.Cell>
                       <Table.Cell>
