@@ -4780,7 +4780,7 @@ const CustomerManagement = ({ data }) => {
                   <Table.Column align="center">Marka Adı</Table.Column>
                   <Table.Column align="center">Müşteri Temsilcisi</Table.Column>
                   <Table.Column align="center">Satış Temsilcisi</Table.Column>
-                  <Table.Column align="center">Müşteri Durumu</Table.Column>
+                  <Table.Column align="center">Marka Durumu</Table.Column>
                   <Table.Column align="center">Stok Durumu</Table.Column>
                   <Table.Column align="center">Aksiyonlar</Table.Column>
                 </Table.Header>
@@ -4815,22 +4815,22 @@ const CustomerManagement = ({ data }) => {
                       <Table.Cell>
                         {brand.StatusId === 1 && (
                           <div className="text-sm text-center">
-                            <Badge color="primary" variant="flat">
-                              Potansiyel
+                            <Badge color="success" variant="flat">
+                              Çalışıyor
                             </Badge>
                           </div>
                         )}
                         {brand.StatusId === 2 && (
                           <div className="text-sm text-center">
-                            <Badge color="success" variant="flat">
-                              Aday
+                            <Badge color="secondary" variant="flat">
+                              Çalışmıyor
                             </Badge>
                           </div>
                         )}
                         {brand.StatusId === 3 && (
                           <div className="text-sm text-center">
-                            <Badge color="secondary" variant="flat">
-                              Müşteri
+                            <Badge color="error" variant="flat">
+                              Pasif
                             </Badge>
                           </div>
                         )}
