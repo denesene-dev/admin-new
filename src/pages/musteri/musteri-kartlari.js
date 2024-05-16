@@ -4916,14 +4916,14 @@ const CustomerManagement = ({ data }) => {
                 }}
               >
                 <Table.Header>
-                  <Table.Column align="center">DNSN Kodu</Table.Column>
-                  <Table.Column align="center">
+                  <Table.Column>DNSN Kodu</Table.Column>
+                  <Table.Column>
                     <div className="mx-1">Marka Adı</div>
                   </Table.Column>
-                  <Table.Column align="center">
+                  <Table.Column>
                     <div className="mx-1">Ürün Adı</div>
                   </Table.Column>
-                  <Table.Column align="center">
+                  <Table.Column>
                     <div className="mx-1">Ürün Satış Adı</div>
                   </Table.Column>
                   <Table.Column align="center">
@@ -4958,7 +4958,7 @@ const CustomerManagement = ({ data }) => {
                   {products.map((product) => (
                     <Table.Row key={product.CustomerId}>
                       <Table.Cell>
-                        <div className="text-center">
+                        <div>
                           {product.ProductCode ? (
                             <p className="text-sm font-semibold text-[#7408a6]">
                               {product.ProductCode}
@@ -4971,17 +4971,13 @@ const CustomerManagement = ({ data }) => {
                         </div>
                       </Table.Cell>
                       <Table.Cell>
-                        <div className="text-sm text-center">
-                          {product.BrandName}
-                        </div>
+                        <div className="text-sm">{product.BrandName}</div>
                       </Table.Cell>
                       <Table.Cell>
-                        <div className="text-sm text-center">
-                          {product.ProductName}
-                        </div>
+                        <div className="text-sm">{product.ProductName}</div>
                       </Table.Cell>
                       <Table.Cell>
-                        <div className="text-sm text-center">
+                        <div className="text-sm">
                           {product.ProductSalesName}
                         </div>
                       </Table.Cell>
