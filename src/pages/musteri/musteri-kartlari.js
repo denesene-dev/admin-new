@@ -4938,146 +4938,161 @@ const CustomerManagement = ({ data }) => {
                   Ürün Ekle
                 </Button>
               </div>
-              <Table
-                lined
-                headerLined
-                shadow={false}
-                aria-label="Example table with static content"
-                css={{
-                  height: 'auto',
-                  minWidth: '100%'
-                }}
-              >
-                <Table.Header>
-                  <Table.Column>DNSN Kodu</Table.Column>
-                  <Table.Column>
-                    <div className="mx-1">Marka Adı</div>
-                  </Table.Column>
-                  <Table.Column>
-                    <div className="mx-1">Ürün Adı</div>
-                  </Table.Column>
-                  <Table.Column>
-                    <div className="mx-1">Ürün Satış Adı</div>
-                  </Table.Column>
-                  <Table.Column align="center">
-                    <div className="mx-1">İlk Giriş Adedi</div>
-                  </Table.Column>
-                  <Table.Column align="center">
-                    Toplam Ek Giriş Adedi
-                  </Table.Column>
-                  <Table.Column align="center">
-                    Toplam Stok Giriş Adedi
-                  </Table.Column>
-                  <Table.Column align="center">Ek Hizmet Adedi</Table.Column>
-                  <Table.Column align="center">
-                    Ek Hizmetten İade Adedi
-                  </Table.Column>
-                  <Table.Column align="center">
-                    Toplam Dağıtım Adedi
-                  </Table.Column>
-                  <Table.Column align="center">
-                    Toplam Dağıtımdan İade Adedi
-                  </Table.Column>
-                  <Table.Column align="center">
-                    Toplam Hasarlı Adedi
-                  </Table.Column>
-                  <Table.Column align="center">
-                    Toplam Müşteriye İade Adedi
-                  </Table.Column>
-                  <Table.Column align="center">Toplam Stok Adedi</Table.Column>
-                  <Table.Column align="center">Aksiyonlar</Table.Column>
-                </Table.Header>
-                <Table.Body>
-                  {products.map((product) => (
-                    <Table.Row key={product.CustomerId}>
-                      <Table.Cell>
-                        <div>
-                          {product.ProductCode ? (
-                            <p className="text-sm font-semibold text-[#7408a6]">
-                              {product.ProductCode}
-                            </p>
-                          ) : (
-                            <p className="text-xs font-semibold text-[#ff4800]">
-                              Ürün Tanımlanamadı.
-                            </p>
-                          )}
-                        </div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm">{product.BrandName}</div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm">{product.ProductName}</div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm">
-                          {product.ProductSalesName}
-                        </div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm text-center">-</div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm text-center">-</div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm text-center">-</div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm text-center">-</div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm text-center">-</div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm text-center">-</div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm text-center">-</div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm text-center">-</div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm text-center">-</div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-sm text-center">-</div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-center">
-                          <div
-                            className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
-                          >
-                            <Tooltip content="Düzenle" color="primary">
-                              <FiEdit2
-                                onClick={() => {
-                                  setSingleProduct(product)
-                                  if (product.ProductPhoto) {
-                                    setPreviewMode(product.ProductPhoto)
-                                  }
-                                  setVisible2(true)
-                                  setInsideModalType('editProduct')
-                                }}
-                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                              />
-                            </Tooltip>
-                          </div>
-                        </div>
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-                {products.length > 9 && (
-                  <Table.Pagination
-                    rounded
-                    color="secondary"
-                    align="center"
-                    rowsPerPage={10}
-                    onPageChange={(page) => console.log({ page })}
-                  />
-                )}
-              </Table>
+              {products && products.length > 0 ? (
+                <>
+                  {' '}
+                  <Table
+                    lined
+                    headerLined
+                    shadow={false}
+                    aria-label="Example table with static content"
+                    css={{
+                      height: 'auto',
+                      minWidth: '100%'
+                    }}
+                  >
+                    <Table.Header>
+                      <Table.Column>DNSN Kodu</Table.Column>
+                      <Table.Column>
+                        <div className="mx-1">Marka Adı</div>
+                      </Table.Column>
+                      <Table.Column>
+                        <div className="mx-1">Ürün Adı</div>
+                      </Table.Column>
+                      <Table.Column>
+                        <div className="mx-1">Ürün Satış Adı</div>
+                      </Table.Column>
+                      <Table.Column align="center">
+                        <div className="mx-1">İlk Giriş Adedi</div>
+                      </Table.Column>
+                      <Table.Column align="center">
+                        Toplam Ek Giriş Adedi
+                      </Table.Column>
+                      <Table.Column align="center">
+                        Toplam Stok Giriş Adedi
+                      </Table.Column>
+                      <Table.Column align="center">
+                        Ek Hizmet Adedi
+                      </Table.Column>
+                      <Table.Column align="center">
+                        Ek Hizmetten İade Adedi
+                      </Table.Column>
+                      <Table.Column align="center">
+                        Toplam Dağıtım Adedi
+                      </Table.Column>
+                      <Table.Column align="center">
+                        Toplam Dağıtımdan İade Adedi
+                      </Table.Column>
+                      <Table.Column align="center">
+                        Toplam Hasarlı Adedi
+                      </Table.Column>
+                      <Table.Column align="center">
+                        Toplam Müşteriye İade Adedi
+                      </Table.Column>
+                      <Table.Column align="center">
+                        Toplam Stok Adedi
+                      </Table.Column>
+                      <Table.Column align="center">Aksiyonlar</Table.Column>
+                    </Table.Header>
+                    <Table.Body>
+                      {products.map((product) => (
+                        <Table.Row key={product.CustomerId}>
+                          <Table.Cell>
+                            <div>
+                              {product.ProductCode ? (
+                                <p className="text-sm font-semibold text-[#7408a6]">
+                                  {product.ProductCode}
+                                </p>
+                              ) : (
+                                <p className="text-xs font-semibold text-[#ff4800]">
+                                  Ürün Tanımlanamadı.
+                                </p>
+                              )}
+                            </div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-sm">{product.BrandName}</div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-sm">{product.ProductName}</div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-sm">
+                              {product.ProductSalesName}
+                            </div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-sm text-center">-</div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-sm text-center">-</div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-sm text-center">-</div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-sm text-center">-</div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-sm text-center">-</div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-sm text-center">-</div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-sm text-center">-</div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-sm text-center">-</div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-sm text-center">-</div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-sm text-center">-</div>
+                          </Table.Cell>
+                          <Table.Cell>
+                            <div className="text-center">
+                              <div
+                                className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                              >
+                                <Tooltip content="Düzenle" color="primary">
+                                  <FiEdit2
+                                    onClick={() => {
+                                      setSingleProduct(product)
+                                      if (product.ProductPhoto) {
+                                        setPreviewMode(product.ProductPhoto)
+                                      }
+                                      setVisible2(true)
+                                      setInsideModalType('editProduct')
+                                    }}
+                                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                                  />
+                                </Tooltip>
+                              </div>
+                            </div>
+                          </Table.Cell>
+                        </Table.Row>
+                      ))}
+                    </Table.Body>
+                    {products.length > 9 && (
+                      <Table.Pagination
+                        rounded
+                        color="secondary"
+                        align="center"
+                        rowsPerPage={10}
+                        onPageChange={(page) => console.log({ page })}
+                      />
+                    )}
+                  </Table>{' '}
+                </>
+              ) : (
+                <div className="text-center p-6 border-dashed border-2 rounded-2xl border-[#7408a6] mt-3">
+                  <p className="font-semibold text-lg ">
+                    Müşteriye ait herhangi bir ürün bulunamadı!
+                  </p>
+                </div>
+              )}
             </TabPanel>
 
             <TabPanel value={value} index={3}>
