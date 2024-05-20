@@ -831,6 +831,7 @@ const CustomerManagement = ({ data }) => {
   const [visible3, setVisible3] = useState(false)
   const [visible4, setVisible4] = useState(false)
   const [visible5, setVisible5] = useState(false)
+  const [visible6, setVisible6] = useState(false)
   const [sectors, setSectors] = useState([])
   const [STKs, setSTKs] = useState([])
   const [brandSTKs, setBrandSTKs] = useState([])
@@ -872,6 +873,7 @@ const CustomerManagement = ({ data }) => {
   const [deleteCollabSTK, setDeleteCollabSTK] = useState(null)
   const [deleteSurveyQuestion, setDeleteSurveyQuestion] = useState(null)
   const [insideModalType, setInsideModalType] = useState('')
+  const [deleteModalType, setDeleteModalType] = useState('')
   const [surveyQuestion, setSurveyQuestion] = useState('')
   const [questionActivity, setQuestionActivity] = useState(true)
   const [surveyQuestionAction, setSurveyQuestionAction] = useState('add')
@@ -982,6 +984,10 @@ const CustomerManagement = ({ data }) => {
     setVisible5(false)
   }
 
+  const closeHandler6 = () => {
+    setVisible6(false)
+  }
+
   const getOptionsForTrieds = async () => {
     try {
       const { data } = await axios.get(
@@ -1033,6 +1039,32 @@ const CustomerManagement = ({ data }) => {
       }
     )
     setPersonels(data)
+  }
+
+  const deleteCustomerUser = async () => {
+    await axios.delete(
+      `https://dene-sene.net/api/DeleteCustomerUser/${singlePersonel?.UserId}`,
+      {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      }
+    )
+    setVisible6(false)
+    getCustomerPersonels()
+  }
+
+  const deleteLocation = async () => {
+    await axios.delete(
+      `https://dene-sene.net/api/DeleteLocation/${singleLocation?.LocationId}`,
+      {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      }
+    )
+    setVisible6(false)
+    getCustomerLocations()
   }
 
   const getSTKs = async () => {
@@ -3566,6 +3598,7 @@ const CustomerManagement = ({ data }) => {
                       onSubmit={(e) => {
                         e.preventDefault()
                         const optionValue = altLink.trim()
+                        console.log(optionValue, altLink)
                         if (
                           !optionValue ||
                           altLinkArr.includes(optionValue) ||
@@ -5048,6 +5081,48 @@ const CustomerManagement = ({ data }) => {
             </TabPanel>
 
             <TabPanel value={value} index={3}>
+              <Modal
+                closeButton
+                aria-labelledby="modal-title"
+                open={visible6}
+                onClose={closeHandler6}
+              >
+                <Modal.Header>
+                  {deleteModalType === 'deletePersonel' ? (
+                    <p className="text-[#7408a6] text-lg font-semibold">
+                      Yetkili Kaldır
+                    </p>
+                  ) : (
+                    <p className="text-[#7408a6] text-lg font-semibold">
+                      Lokasyon Kaldır
+                    </p>
+                  )}
+                </Modal.Header>
+                <Modal.Body>
+                  {deleteModalType === 'deletePersonel' ? (
+                    <p className="font-semibold">
+                      DNSN Sistemine eklediğiniz yetkiliyi kaldırmak
+                      istediğinizden emin misiniz?
+                    </p>
+                  ) : (
+                    <p className="font-semibold">
+                      DNSN Sistemine eklediğiniz lokasyonu kaldırmak
+                      istediğinizden emin misiniz?
+                    </p>
+                  )}
+                </Modal.Body>
+                <Modal.Footer>
+                  {deleteModalType === 'deletePersonel' ? (
+                    <Button flat color="secondary" onClick={deleteCustomerUser}>
+                      YETKİLİYİ KALDIR
+                    </Button>
+                  ) : (
+                    <Button flat color="secondary">
+                      LOKASYONU KALDIR
+                    </Button>
+                  )}
+                </Modal.Footer>
+              </Modal>
               <div className="flex items-center justify-between">
                 <div className="text-[#7408a6]">
                   <b>{singleCustomer.CustomerCode}</b> /{' '}
@@ -5147,6 +5222,12 @@ const CustomerManagement = ({ data }) => {
                                 </Tooltip>
                                 <Tooltip content="Sil" color="secondary">
                                   <TbTrash
+                                    onClick={() => {
+                                      reset()
+                                      setVisible6(true)
+                                      setSinglePersonel(personel)
+                                      setDeleteModalType('deletePersonel')
+                                    }}
                                     className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
                                   />
                                 </Tooltip>
@@ -5168,6 +5249,48 @@ const CustomerManagement = ({ data }) => {
             </TabPanel>
 
             <TabPanel value={value} index={4}>
+              <Modal
+                closeButton
+                aria-labelledby="modal-title"
+                open={visible6}
+                onClose={closeHandler6}
+              >
+                <Modal.Header>
+                  {deleteModalType === 'deletePersonel' ? (
+                    <p className="text-[#7408a6] text-lg font-semibold">
+                      Yetkili Kaldır
+                    </p>
+                  ) : (
+                    <p className="text-[#7408a6] text-lg font-semibold">
+                      Lokasyon Kaldır
+                    </p>
+                  )}
+                </Modal.Header>
+                <Modal.Body>
+                  {deleteModalType === 'deletePersonel' ? (
+                    <p className="font-semibold">
+                      DNSN Sistemine eklediğiniz yetkiliyi kaldırmak
+                      istediğinizden emin misiniz?
+                    </p>
+                  ) : (
+                    <p className="font-semibold">
+                      DNSN Sistemine eklediğiniz lokasyonu kaldırmak
+                      istediğinizden emin misiniz?
+                    </p>
+                  )}
+                </Modal.Body>
+                <Modal.Footer>
+                  {deleteModalType === 'deletePersonel' ? (
+                    <Button flat color="secondary" onClick={deleteCustomerUser}>
+                      YETKİLİYİ KALDIR
+                    </Button>
+                  ) : (
+                    <Button flat color="secondary" onClick={deleteLocation}>
+                      LOKASYONU KALDIR
+                    </Button>
+                  )}
+                </Modal.Footer>
+              </Modal>
               <div className="flex items-center justify-between">
                 <div className="text-[#7408a6]">
                   <b>{singleCustomer.CustomerCode}</b> /{' '}
@@ -5248,6 +5371,12 @@ const CustomerManagement = ({ data }) => {
 
                                 <Tooltip content="Sil" color="secondary">
                                   <TbTrash
+                                    onClick={() => {
+                                      reset()
+                                      setSingleLocation(location)
+                                      setVisible6(true)
+                                      setDeleteModalType('deleteLocation')
+                                    }}
                                     className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
                                   />
                                 </Tooltip>
