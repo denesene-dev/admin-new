@@ -369,7 +369,11 @@ function AdForm({
                 auto
                 color="secondary"
                 type="submit"
-                disabled={isSubmitting || (type === 'create' && !files)}
+                disabled={
+                  isSubmitting ||
+                  (adType == 1 && !files) ||
+                  (adType == 2 && !files)
+                }
               >
                 {isSubmitting ? 'Gönderiliyor..' : 'Gönder'}
               </Button>
