@@ -325,35 +325,37 @@ function AdForm({
               </small>
             </div>
 
-            <div className="grid grid-cols-4 gap-4 items-center justify-center">
-              <label>
-                <Field
-                  type="checkbox"
-                  name="ShownPages"
-                  value="home_page"
-                  className="w-8"
-                />
-                Ana Sayfa
-              </label>
-              <label>
-                <Field
-                  type="checkbox"
-                  name="ShownPages"
-                  value="brand_page"
-                  className="w-8"
-                />
-                Marka Sayfası
-              </label>
-              <label>
-                <Field
-                  type="checkbox"
-                  name="ShownPages"
-                  value="product_page"
-                  className="w-8"
-                />
-                Ürün Sayfası
-              </label>
-            </div>
+            {(adType == 1 || adType == 2) && (
+              <div className="grid grid-cols-4 gap-4 items-center justify-center">
+                <label>
+                  <Field
+                    type="checkbox"
+                    name="ShownPages"
+                    value="home_page"
+                    className="w-8"
+                  />
+                  Ana Sayfa
+                </label>
+                <label>
+                  <Field
+                    type="checkbox"
+                    name="ShownPages"
+                    value="brand_page"
+                    className="w-8"
+                  />
+                  Marka Sayfası
+                </label>
+                <label>
+                  <Field
+                    type="checkbox"
+                    name="ShownPages"
+                    value="product_page"
+                    className="w-8"
+                  />
+                  Ürün Sayfası
+                </label>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-4 mt-4">
               <Button
