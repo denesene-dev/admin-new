@@ -5596,6 +5596,12 @@ const CustomerManagement = ({ data }) => {
               </Table.Row>
             ))}
           </Table.Body>
+          <Table.Pagination
+            color="secondary"
+            align="center"
+            rowsPerPage={8}
+            onPageChange={(page) => console.log({ page })}
+          />
         </Table>
       </Container>
     </>
