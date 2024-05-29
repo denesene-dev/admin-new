@@ -110,6 +110,20 @@ const ProductCategory = ({ productId }) => (
         label="Bölge Tipi"
         fetchDetail="body-part-type"
       />
+      <ISelect
+        tableKey="PRODUCT_WARNINGS"
+        identifier="WarningId"
+        titleKey="WarningName"
+        label="Ürün Üzerindeki Uyarılar"
+        fetchDetail="warnings"
+      />
+      <ISelect
+        tableKey="PRODUCT_EXTRAS"
+        identifier="ExtraFeatureId"
+        titleKey="ExtraFeature"
+        label="Ek Özellikler"
+        fetchDetail="extra-features"
+      />
     </Wrapper>
 
     <SubmitButton formDataPostUri="https://m.dnsn.com.tr/product/:mainId/property" />

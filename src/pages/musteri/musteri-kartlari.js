@@ -3018,53 +3018,61 @@ const CustomerManagement = ({ data }) => {
           )}
 
           {insideModalType === 'brandProducts' && (
-            <div>
-              <Table
-                lined
-                compact
-                shadow={false}
-                aria-label="Example table with static content"
-                css={{
-                  height: 'auto',
-                  minWidth: '100%'
-                }}
-              >
-                <Table.Header>
-                  <Table.Column>Ürün Fotoğrafı</Table.Column>
-                  <Table.Column>Ürün Adı</Table.Column>
-                  <Table.Column>Ürün Kısa Adı</Table.Column>
-                  <Table.Column>Ürün Açıklaması</Table.Column>
-                </Table.Header>
-                <Table.Body>
-                  {brandProducts.map((product) => (
-                    <Table.Row key="1">
-                      <Table.Cell>
-                        <div className="flex items-center justify-center w-[50px] h-[50px]">
-                          <Image
-                            src={`https://api.dnsn.com.tr/FileManager/DNSN/ProductPhotos/${product.ProductPhoto}`}
-                            width={50}
-                            height={50}
-                            alt="ürün"
-                            className="object-contain"
-                          />
-                        </div>
-                      </Table.Cell>
-                      <Table.Cell>{product.ProductName}</Table.Cell>
-                      <Table.Cell>{product.ProductSalesName}</Table.Cell>
-                      <Table.Cell>
-                        {product?.ProductDetails?.length > 0 ? (
-                          <p className="text-sm">
-                            {product?.ProductDetail?.slice(0, 30) + '...'}
-                          </p>
-                        ) : (
-                          <p className="text-sm">Açıklama bulunamadı.</p>
-                        )}
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table>
-            </div>
+            <>
+              {brandProducts.length > 0 ? (
+                <div>
+                  <Table
+                    lined
+                    compact
+                    shadow={false}
+                    aria-label="Example table with static content"
+                    css={{
+                      height: 'auto',
+                      minWidth: '100%'
+                    }}
+                  >
+                    <Table.Header>
+                      <Table.Column>Ürün Fotoğrafı</Table.Column>
+                      <Table.Column>Ürün Adı</Table.Column>
+                      <Table.Column>Ürün Kısa Adı</Table.Column>
+                      <Table.Column>Ürün Açıklaması</Table.Column>
+                    </Table.Header>
+                    <Table.Body>
+                      {brandProducts.map((product) => (
+                        <Table.Row key="1">
+                          <Table.Cell>
+                            <div className="flex items-center justify-center w-[50px] h-[50px]">
+                              <Image
+                                src={`https://api.dnsn.com.tr/FileManager/DNSN/ProductPhotos/${product.ProductPhoto}`}
+                                width={50}
+                                height={50}
+                                alt="ürün"
+                                className="object-contain"
+                              />
+                            </div>
+                          </Table.Cell>
+                          <Table.Cell>{product.ProductName}</Table.Cell>
+                          <Table.Cell>{product.ProductSalesName}</Table.Cell>
+                          <Table.Cell>
+                            {product?.ProductDetails?.length > 0 ? (
+                              <p className="text-sm">
+                                {product?.ProductDetail?.slice(0, 30) + '...'}
+                              </p>
+                            ) : (
+                              <p className="text-sm">Açıklama bulunamadı.</p>
+                            )}
+                          </Table.Cell>
+                        </Table.Row>
+                      ))}
+                    </Table.Body>
+                  </Table>
+                </div>
+              ) : (
+                <div className="w-full p-4 border-2 border-dashed rounded-2xl border-[#7408a6]">
+                  Markaya ait herhangi bir ürün bulunamadı!
+                </div>
+              )}
+            </>
           )}
 
           {(insideModalType === 'addProduct' ||
@@ -4828,7 +4836,9 @@ const CustomerManagement = ({ data }) => {
                     <Table.Row key={brand.Id}>
                       <Table.Cell>
                         <div className="text-sm text-center font-semibold text-[#7408a6]">
-                          {brand.BrandCode}
+                          {brand.BrandCode
+                            ? brand.BrandCode
+                            : 'Henüz Oluşturulmadı.'}
                         </div>
                       </Table.Cell>
                       <Table.Cell>
@@ -4861,21 +4871,23 @@ const CustomerManagement = ({ data }) => {
                         )}
                         {brand.StatusId === 2 && (
                           <div className="text-sm text-center">
-                            <Badge color="secondary" variant="flat">
+                            <Badge color="error" variant="flat">
                               Çalışmıyor
                             </Badge>
                           </div>
                         )}
                         {brand.StatusId === 3 && (
                           <div className="text-sm text-center">
-                            <Badge color="error" variant="flat">
+                            <Badge color="warning" variant="flat">
                               Pasif
                             </Badge>
                           </div>
                         )}
                       </Table.Cell>
                       <Table.Cell>
-                        <div className="text-sm text-center">{brand.Stock}</div>
+                        <div className="text-sm text-center">
+                          {brand.Stock ? brand.Stock : 0}
+                        </div>
                       </Table.Cell>
                       <Table.Cell>
                         <div className="text-center">
@@ -5093,8 +5105,8 @@ const CustomerManagement = ({ data }) => {
                   </Table>{' '}
                 </>
               ) : (
-                <div className="text-center p-6 border-dashed border-2 rounded-2xl border-[#7408a6] mt-3">
-                  <p className="font-semibold text-lg ">
+                <div className="text-center p-6 border-dashed border-2 rounded-2xl border-[#7408a6] mt-3 ">
+                  <p className="font-semibold text-lg text-center ">
                     Müşteriye ait herhangi bir ürün bulunamadı!
                   </p>
                 </div>
