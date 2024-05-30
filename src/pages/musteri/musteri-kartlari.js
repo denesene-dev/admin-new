@@ -1466,6 +1466,14 @@ const CustomerManagement = ({ data }) => {
             >
               <Tab label="GENEL BİLGİLER" />
               <Tab
+                label="ÜRÜN BİLGİLERİ"
+                disabled={editCustomerId === null}
+                onClick={() => {
+                  getCustomerBrands()
+                  getBrandProducts(singleBrand.BrandId)
+                }}
+              />
+              <Tab
                 label="REKLAM BİLGİLERİ"
                 disabled={editCustomerId === null}
               />
@@ -1916,9 +1924,185 @@ const CustomerManagement = ({ data }) => {
               </TabPanel>
 
               <TabPanel value={brandModalValue} index={1}>
+                <>
+                  YENİ ÜRÜNLER TABİ
+                  <div className="flex items-center justify-between">
+                    <div className="text-[#7408a6]">
+                      <b>{singleCustomer.CustomerCode}</b> /{' '}
+                      {singleCustomer.CustomerName} /{' '}
+                      {singleCustomer.CustomerShortName}
+                    </div>
+                    <Button
+                      icon={<TbShoppingBag size={20} />}
+                      color="secondary"
+                      flat
+                      onClick={() => {
+                        reset()
+                        setVisible2(true)
+                        setInsideModalType('addProduct')
+                      }}
+                    >
+                      Ürün Ekle
+                    </Button>
+                  </div>
+                  {brandProducts && brandProducts.length > 0 ? (
+                    <>
+                      {' '}
+                      <Table
+                        lined
+                        headerLined
+                        shadow={false}
+                        aria-label="Example table with static content"
+                        css={{
+                          height: 'auto',
+                          minWidth: '100%'
+                        }}
+                      >
+                        <Table.Header>
+                          <Table.Column>DNSN Kodu</Table.Column>
+                          <Table.Column>
+                            <div className="mx-1">Ürün Adı</div>
+                          </Table.Column>
+                          <Table.Column>
+                            <div className="mx-1">Ürün Satış Adı</div>
+                          </Table.Column>
+                          <Table.Column align="center">
+                            <div className="mx-1">İlk Giriş Adedi</div>
+                          </Table.Column>
+                          <Table.Column align="center">
+                            Toplam Ek Giriş Adedi
+                          </Table.Column>
+                          <Table.Column align="center">
+                            Toplam Stok Giriş Adedi
+                          </Table.Column>
+                          <Table.Column align="center">
+                            Ek Hizmet Adedi
+                          </Table.Column>
+                          <Table.Column align="center">
+                            Ek Hizmetten İade Adedi
+                          </Table.Column>
+                          <Table.Column align="center">
+                            Toplam Dağıtım Adedi
+                          </Table.Column>
+                          <Table.Column align="center">
+                            Toplam Dağıtımdan İade Adedi
+                          </Table.Column>
+                          <Table.Column align="center">
+                            Toplam Hasarlı Adedi
+                          </Table.Column>
+                          <Table.Column align="center">
+                            Toplam Müşteriye İade Adedi
+                          </Table.Column>
+                          <Table.Column align="center">
+                            Toplam Stok Adedi
+                          </Table.Column>
+                          <Table.Column align="center">Aksiyonlar</Table.Column>
+                        </Table.Header>
+                        <Table.Body>
+                          {brandProducts.map((product) => (
+                            <Table.Row key={product.CustomerId}>
+                              <Table.Cell>
+                                <div>
+                                  {product.ProductCode ? (
+                                    <p className="text-sm font-semibold text-[#7408a6] mr-2">
+                                      {product.ProductCode}
+                                    </p>
+                                  ) : (
+                                    <p className="text-xs font-semibold text-[#ff4800] mr-2">
+                                      Ürün Tanımlanamadı.
+                                    </p>
+                                  )}
+                                </div>
+                              </Table.Cell>
+                              <Table.Cell>
+                                <div className="text-sm mr-2">
+                                  {product.ProductName}
+                                </div>
+                              </Table.Cell>
+                              <Table.Cell>
+                                <div className="text-sm mr-2">
+                                  {product.ProductSalesName}
+                                </div>
+                              </Table.Cell>
+                              <Table.Cell>
+                                <div className="text-sm text-center">-</div>
+                              </Table.Cell>
+                              <Table.Cell>
+                                <div className="text-sm text-center">-</div>
+                              </Table.Cell>
+                              <Table.Cell>
+                                <div className="text-sm text-center">-</div>
+                              </Table.Cell>
+                              <Table.Cell>
+                                <div className="text-sm text-center">-</div>
+                              </Table.Cell>
+                              <Table.Cell>
+                                <div className="text-sm text-center">-</div>
+                              </Table.Cell>
+                              <Table.Cell>
+                                <div className="text-sm text-center">-</div>
+                              </Table.Cell>
+                              <Table.Cell>
+                                <div className="text-sm text-center">-</div>
+                              </Table.Cell>
+                              <Table.Cell>
+                                <div className="text-sm text-center">-</div>
+                              </Table.Cell>
+                              <Table.Cell>
+                                <div className="text-sm text-center">-</div>
+                              </Table.Cell>
+                              <Table.Cell>
+                                <div className="text-sm text-center">-</div>
+                              </Table.Cell>
+                              <Table.Cell>
+                                <div className="text-center">
+                                  <div
+                                    className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                                  >
+                                    <Tooltip content="Düzenle" color="primary">
+                                      <FiEdit2
+                                        onClick={() => {
+                                          setSingleProduct(product)
+                                          if (product.ProductPhoto) {
+                                            setPreviewMode(product.ProductPhoto)
+                                          }
+                                          setVisible2(true)
+                                          setInsideModalType('editProduct')
+                                        }}
+                                        className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                                      />
+                                    </Tooltip>
+                                  </div>
+                                </div>
+                              </Table.Cell>
+                            </Table.Row>
+                          ))}
+                        </Table.Body>
+                        {products.length > 9 && (
+                          <Table.Pagination
+                            rounded
+                            color="secondary"
+                            align="center"
+                            rowsPerPage={10}
+                            onPageChange={(page) => console.log({ page })}
+                          />
+                        )}
+                      </Table>{' '}
+                    </>
+                  ) : (
+                    <div className="text-center p-6 border-dashed border-2 rounded-2xl border-[#7408a6] mt-3 ">
+                      <p className="font-semibold text-lg text-center ">
+                        Müşteriye ait herhangi bir ürün bulunamadı!
+                      </p>
+                    </div>
+                  )}
+                </>
+              </TabPanel>
+
+              <TabPanel value={brandModalValue} index={2}>
                 <AdvertisementManager brandId={singleBrand?.BrandId} />
               </TabPanel>
-              <TabPanel value={brandModalValue} index={2}>
+              <TabPanel value={brandModalValue} index={3}>
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex flex-col gap-1">
                     <p className="font-semibold text-[#7408a6] text-lg -mt-3">
@@ -2132,7 +2316,7 @@ const CustomerManagement = ({ data }) => {
                   </div>
                 </div>
               </TabPanel>
-              <TabPanel value={brandModalValue} index={3}>
+              <TabPanel value={brandModalValue} index={4}>
                 <>
                   <div className="flex justify-between items-center">
                     <p className="text-[#7408a6] font-semibold">
@@ -2293,7 +2477,7 @@ const CustomerManagement = ({ data }) => {
                   )}
                 </>
               </TabPanel>
-              <TabPanel value={brandModalValue} index={4}>
+              <TabPanel value={brandModalValue} index={5}>
                 <Modal
                   width="500px"
                   closeButton
@@ -3096,7 +3280,6 @@ const CustomerManagement = ({ data }) => {
                       singleProduct
                         ? {
                             SectorId: singleProduct.SectorId,
-                            BrandId: singleProduct.BrandId,
                             ContactId: singleProduct.ContactId,
                             StatusId: singleProduct.StatusId,
                             ProductName: singleProduct.ProductName,
@@ -3114,7 +3297,6 @@ const CustomerManagement = ({ data }) => {
                           }
                         : {
                             SectorId: 0,
-                            BrandId: 0,
                             ContactId: 0,
                             StatusId: 0,
                             ProductName: '',
@@ -3154,7 +3336,7 @@ const CustomerManagement = ({ data }) => {
                             ...values,
                             StatusId: Number(values.StatusId),
                             ContactId: Number(values.ContactId),
-                            BrandId: Number(values.BrandId),
+                            BrandId: Number(singleBrand.BrandId),
                             SectorId: Number(values.SectorId),
                             ProductGroupId: 2
                           },
@@ -3337,7 +3519,7 @@ const CustomerManagement = ({ data }) => {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-4 gap-4 mt-3">
+                      <div className="grid grid-cols-3 gap-4 mt-3">
                         <div>
                           <p className="text-[#7828c8] h-[24.5px] text-sm">
                             Ürün Müşteri Hattı
@@ -3348,27 +3530,6 @@ const CustomerManagement = ({ data }) => {
                             mask="(999) 999-9999"
                             className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-[14px] text-gray-800"
                           />
-                        </div>
-
-                        <div className="w-full">
-                          <p className="text-[#7828c8] text-sm mb-1">
-                            Ürün Markası
-                          </p>
-                          <Field
-                            name="BrandId"
-                            as="select"
-                            required={true}
-                            className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
-                          >
-                            <option value={0} selected hidden>
-                              Seçiniz
-                            </option>
-                            {brands.map((brand) => (
-                              <option key={brand.BrandId} value={brand.BrandId}>
-                                {brand.BrandName}
-                              </option>
-                            ))}
-                          </Field>
                         </div>
 
                         <div className="w-full">
@@ -4358,14 +4519,6 @@ const CustomerManagement = ({ data }) => {
                   onClick={() => getCustomerBrands()}
                 />
                 <Tab
-                  label="Ürün Bilgileri"
-                  disabled={editCustomerId === null}
-                  onClick={() => {
-                    getCustomerBrands()
-                    getCustomerProducts(singleCustomer.CustomerId)
-                  }}
-                />
-                <Tab
                   label="Yetkililer"
                   disabled={editCustomerId === null}
                   onClick={() => getCustomerPersonels()}
@@ -4937,183 +5090,6 @@ const CustomerManagement = ({ data }) => {
             </TabPanel>
 
             <TabPanel value={value} index={2}>
-              <div className="flex items-center justify-between">
-                <div className="text-[#7408a6]">
-                  <b>{singleCustomer.CustomerCode}</b> /{' '}
-                  {singleCustomer.CustomerName} /{' '}
-                  {singleCustomer.CustomerShortName}
-                </div>
-                <Button
-                  icon={<TbShoppingBag size={20} />}
-                  color="secondary"
-                  flat
-                  onClick={() => {
-                    reset()
-                    setVisible2(true)
-                    setInsideModalType('addProduct')
-                  }}
-                >
-                  Ürün Ekle
-                </Button>
-              </div>
-              {products && products.length > 0 ? (
-                <>
-                  {' '}
-                  <Table
-                    lined
-                    headerLined
-                    shadow={false}
-                    aria-label="Example table with static content"
-                    css={{
-                      height: 'auto',
-                      minWidth: '100%'
-                    }}
-                  >
-                    <Table.Header>
-                      <Table.Column>DNSN Kodu</Table.Column>
-                      <Table.Column>
-                        <div className="mx-1">Marka Adı</div>
-                      </Table.Column>
-                      <Table.Column>
-                        <div className="mx-1">Ürün Adı</div>
-                      </Table.Column>
-                      <Table.Column>
-                        <div className="mx-1">Ürün Satış Adı</div>
-                      </Table.Column>
-                      <Table.Column align="center">
-                        <div className="mx-1">İlk Giriş Adedi</div>
-                      </Table.Column>
-                      <Table.Column align="center">
-                        Toplam Ek Giriş Adedi
-                      </Table.Column>
-                      <Table.Column align="center">
-                        Toplam Stok Giriş Adedi
-                      </Table.Column>
-                      <Table.Column align="center">
-                        Ek Hizmet Adedi
-                      </Table.Column>
-                      <Table.Column align="center">
-                        Ek Hizmetten İade Adedi
-                      </Table.Column>
-                      <Table.Column align="center">
-                        Toplam Dağıtım Adedi
-                      </Table.Column>
-                      <Table.Column align="center">
-                        Toplam Dağıtımdan İade Adedi
-                      </Table.Column>
-                      <Table.Column align="center">
-                        Toplam Hasarlı Adedi
-                      </Table.Column>
-                      <Table.Column align="center">
-                        Toplam Müşteriye İade Adedi
-                      </Table.Column>
-                      <Table.Column align="center">
-                        Toplam Stok Adedi
-                      </Table.Column>
-                      <Table.Column align="center">Aksiyonlar</Table.Column>
-                    </Table.Header>
-                    <Table.Body>
-                      {products.map((product) => (
-                        <Table.Row key={product.CustomerId}>
-                          <Table.Cell>
-                            <div>
-                              {product.ProductCode ? (
-                                <p className="text-sm font-semibold text-[#7408a6]">
-                                  {product.ProductCode}
-                                </p>
-                              ) : (
-                                <p className="text-xs font-semibold text-[#ff4800]">
-                                  Ürün Tanımlanamadı.
-                                </p>
-                              )}
-                            </div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="text-sm">{product.BrandName}</div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="text-sm">{product.ProductName}</div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="text-sm">
-                              {product.ProductSalesName}
-                            </div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="text-sm text-center">-</div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="text-sm text-center">-</div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="text-sm text-center">-</div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="text-sm text-center">-</div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="text-sm text-center">-</div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="text-sm text-center">-</div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="text-sm text-center">-</div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="text-sm text-center">-</div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="text-sm text-center">-</div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="text-sm text-center">-</div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="text-center">
-                              <div
-                                className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
-                              >
-                                <Tooltip content="Düzenle" color="primary">
-                                  <FiEdit2
-                                    onClick={() => {
-                                      setSingleProduct(product)
-                                      if (product.ProductPhoto) {
-                                        setPreviewMode(product.ProductPhoto)
-                                      }
-                                      setVisible2(true)
-                                      setInsideModalType('editProduct')
-                                    }}
-                                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                                  />
-                                </Tooltip>
-                              </div>
-                            </div>
-                          </Table.Cell>
-                        </Table.Row>
-                      ))}
-                    </Table.Body>
-                    {products.length > 9 && (
-                      <Table.Pagination
-                        rounded
-                        color="secondary"
-                        align="center"
-                        rowsPerPage={10}
-                        onPageChange={(page) => console.log({ page })}
-                      />
-                    )}
-                  </Table>{' '}
-                </>
-              ) : (
-                <div className="text-center p-6 border-dashed border-2 rounded-2xl border-[#7408a6] mt-3 ">
-                  <p className="font-semibold text-lg text-center ">
-                    Müşteriye ait herhangi bir ürün bulunamadı!
-                  </p>
-                </div>
-              )}
-            </TabPanel>
-
-            <TabPanel value={value} index={3}>
               <Modal
                 closeButton
                 aria-labelledby="modal-title"
@@ -5281,7 +5257,7 @@ const CustomerManagement = ({ data }) => {
               )}
             </TabPanel>
 
-            <TabPanel value={value} index={4}>
+            <TabPanel value={value} index={3}>
               <Modal
                 closeButton
                 aria-labelledby="modal-title"
@@ -5430,15 +5406,15 @@ const CustomerManagement = ({ data }) => {
               )}
             </TabPanel>
 
-            <TabPanel value={value} index={5}>
+            <TabPanel value={value} index={4}>
               <StockCards customerId={singleCustomer.CustomerId} />
             </TabPanel>
+
+            <TabPanel value={value} index={5}></TabPanel>
 
             <TabPanel value={value} index={6}></TabPanel>
 
             <TabPanel value={value} index={7}></TabPanel>
-
-            <TabPanel value={value} index={8}></TabPanel>
           </Modal.Body>
         </Modal>
         <Table

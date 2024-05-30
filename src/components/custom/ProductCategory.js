@@ -2,7 +2,7 @@ import { ISelect, ISelectProvider, SubmitButton, Wrapper } from './iSelect'
 
 const ProductCategory = ({ productId }) => (
   <ISelectProvider
-    defaultOptionsUri="https://m.dnsn.com.tr/product/:mainId/property"
+    defaultOptionsUri={`https://m.dnsn.com.tr/product/${productId}/property`}
     optionsUri="https://m.dnsn.com.tr/product/properties?scope=all"
     mainId={productId}
   >
@@ -123,6 +123,30 @@ const ProductCategory = ({ productId }) => (
         titleKey="ExtraFeature"
         label="Ek Özellikler"
         fetchDetail="extra-features"
+      />
+
+      <ISelect
+        tableKey="PRODUCT_CATEGORIES"
+        identifier="CategoryId"
+        titleKey="CategoryName"
+        label="Kategori"
+        fetchDetail="product-category"
+      />
+
+      <ISelect
+        tableKey="PRODUCT_SUBCATEGORIES"
+        identifier="SubCategoryId"
+        titleKey="SubCategoryName"
+        label="Alt Kategori"
+        fetchDetail="product-sub-category"
+      />
+
+      <ISelect
+        tableKey="PRODUCT_GROUP"
+        identifier="ProductGroupId"
+        titleKey="ProductGroup"
+        label="Ürün Grubu"
+        fetchDetail="product-group"
       />
     </Wrapper>
 
