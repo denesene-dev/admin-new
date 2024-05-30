@@ -1187,6 +1187,8 @@ const CustomerManagement = ({ data }) => {
       await axios.post(
         `https://m.dnsn.com.tr/collaboration/${singleProduct?.ProductId}/product`,
         {
+          BrandId: singleBrand.BrandId,
+          ProductId: singleProduct?.ProductId,
           STKid: collabSTK
         }
       )
@@ -2392,8 +2394,9 @@ const CustomerManagement = ({ data }) => {
                     </Modal.Header>
                     <Modal.Body>
                       <p className="text-center">
-                        Marka ile olan STK İşbirliğini kaldırmak istediğinize
-                        emin misiniz?
+                        Bu işlem Markanın içerisinde bulunan Ürün STK
+                        İşbirliklerine etki edebilir. Marka ile olan STK
+                        İşbirliğini kaldırmak istediğinize emin misiniz?
                       </p>
                     </Modal.Body>
                     <Modal.Footer>
@@ -2424,6 +2427,7 @@ const CustomerManagement = ({ data }) => {
                           <Table.Column>STK Logo</Table.Column>
                           <Table.Column>STK Adı</Table.Column>
                           <Table.Column>STK Kısa Adı</Table.Column>
+                          <Table.Column>STK Durumu</Table.Column>
                           <Table.Column align="center">Aksiyon</Table.Column>
                         </Table.Header>
                         <Table.Body>
@@ -2442,6 +2446,17 @@ const CustomerManagement = ({ data }) => {
                               </Table.Cell>
                               <Table.Cell>{stk.STKName}</Table.Cell>
                               <Table.Cell>{stk.STKShortName}</Table.Cell>
+                              <Table.Cell>
+                                {stk.ProductId ? (
+                                  <Badge color="success" variant="flat">
+                                    Marka - Ürün
+                                  </Badge>
+                                ) : (
+                                  <Badge color="secondary" variant="flat">
+                                    Marka
+                                  </Badge>
+                                )}
+                              </Table.Cell>
                               <Table.Cell>
                                 <div className="flex items-center justify-center">
                                   <Tooltip content="Sil" color="secondary">
