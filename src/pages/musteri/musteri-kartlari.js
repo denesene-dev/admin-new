@@ -3324,7 +3324,7 @@ const CustomerManagement = ({ data }) => {
                             XUrl: '',
                             YoutubeUrl: '',
                             Phone: '',
-                            Color: '',
+                            Color: '#000',
                             OriginalPrice: ''
                           }
                     }
@@ -3425,7 +3425,6 @@ const CustomerManagement = ({ data }) => {
 
                           <Field
                             name="ProductSalesName"
-                            required={true}
                             bordered
                             label="Ürün Kısa Adı"
                             placeholder="Ürün Kısa Adı"
@@ -3434,7 +3433,6 @@ const CustomerManagement = ({ data }) => {
                           />
                           <Field
                             name="OriginalPrice"
-                            required={true}
                             bordered
                             type="number"
                             label="Orijinal Fiyatı"
@@ -3579,7 +3577,6 @@ const CustomerManagement = ({ data }) => {
                           <Field
                             name="SectorId"
                             as="select"
-                            required={true}
                             className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-500"
                           >
                             <option value={0} selected hidden>
