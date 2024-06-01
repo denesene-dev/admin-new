@@ -1115,6 +1115,7 @@ const CustomerManagement = ({ data }) => {
       await axios.post(
         `https://m.dnsn.com.tr/collaboration/${singleBrand?.BrandId}/brand`,
         {
+          BrandId: singleBrand?.BrandId,
           STKid: collabSTK
         }
       )
@@ -3352,7 +3353,10 @@ const CustomerManagement = ({ data }) => {
                             StatusId: Number(values.StatusId),
                             ContactId: Number(values.ContactId),
                             BrandId: Number(singleBrand.BrandId),
-                            SectorId: Number(values.SectorId),
+                            SectorId:
+                              values.SectorId == 0
+                                ? null
+                                : Number(values.SectorId),
                             ProductGroupId: 2
                           },
                           {
