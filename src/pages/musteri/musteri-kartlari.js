@@ -35,7 +35,13 @@ import {
 } from 'react-icons/tb'
 import { IoMdSearch } from 'react-icons/io'
 import { FiEdit2, FiSave } from 'react-icons/fi'
-import { useEffect, useState, useLayoutEffect, useCallback } from 'react'
+import {
+  useEffect,
+  useState,
+  useLayoutEffect,
+  useCallback,
+  useMemo
+} from 'react'
 import axios from 'axios'
 import Image from 'next/image'
 import { Formik, Form, Field, useField, ErrorMessage } from 'formik'
@@ -898,6 +904,19 @@ const CustomerManagement = ({ data }) => {
   const [promotionImage, setPromotionImage] = useState(null)
   const [promotionImageSrc, setPromotionImageSrc] = useState('')
   const [promotionProps, setPromotionProps] = useState(null)
+  const [searchInput, setSearchInput] = useState('')
+
+  const searchedCustomers = useMemo(() => {
+    return customers.filter((customer) => {
+      const { CustomerName, CustomerShortName } = customer
+      const searchValue = searchInput.toLocaleLowerCase('tr-TR')
+      const shortName = CustomerShortName.toLocaleLowerCase('tr-TR')
+      const customerName = CustomerName.toLocaleLowerCase('tr-TR')
+      return (
+        shortName.includes(searchValue) || customerName.includes(searchValue)
+      )
+    })
+  }, [searchInput, customers])
 
   const { base64url, postImage, isDataAvailable, reset, setPreviewMode } =
     useImageStore()
@@ -5435,12 +5454,24 @@ const CustomerManagement = ({ data }) => {
           </Modal.Body>
         </Modal>
 
-        <form className="relative">
+        <form
+          className="relative mx-auto transition-all"
+          style={{ width: `${searchInput.trim().length ? 400 : 340}px` }}
+        >
           <IoMdSearch
-            className="absolute left-0 top-2/4 -translate-y-2/4"
+            className="absolute left-[8px] top-2/4"
+            style={{ transform: 'translateY(-50%)' }}
+            color="#2d3143"
             size={24}
           />
-          <input className="py-2" />
+          <input
+            className="py-2 pr-4 border border-[#9098a2] rounded-md w-full"
+            placeholder="Müşterilerde Arayın.."
+            style={{ paddingLeft: 'calc(1rem + 32px)' }}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            type="search"
+          />
         </form>
 
         <Table
@@ -5470,7 +5501,7 @@ const CustomerManagement = ({ data }) => {
             <Table.Column align="center">Aksiyonlar</Table.Column>
           </Table.Header>
           <Table.Body>
-            {customers.map((customer) => (
+            {searchedCustomers.map((customer) => (
               <Table.Row key={customer.CustomerId}>
                 <Table.Cell>
                   <div className="flex items-center justify-center w-full">
