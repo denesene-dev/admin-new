@@ -33,6 +33,7 @@ import {
   TbStar,
   TbStarFilled
 } from 'react-icons/tb'
+import { IoMdSearch } from 'react-icons/io'
 import { FiEdit2, FiSave } from 'react-icons/fi'
 import { useEffect, useState, useLayoutEffect, useCallback } from 'react'
 import axios from 'axios'
@@ -5433,6 +5434,15 @@ const CustomerManagement = ({ data }) => {
             <TabPanel value={value} index={7}></TabPanel>
           </Modal.Body>
         </Modal>
+
+        <form className="relative">
+          <IoMdSearch
+            className="absolute left-0 top-2/4 -translate-y-2/4"
+            size={24}
+          />
+          <input className="py-2" />
+        </form>
+
         <Table
           striped
           sticked

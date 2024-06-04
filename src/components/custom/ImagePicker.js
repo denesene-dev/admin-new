@@ -148,11 +148,11 @@ const ImagePicker = () => {
               style={{ gridArea: 'controllers' }}
             >
               <h3 className="font-bold text-slate-800 dark:text-slate-200 text-xl text-center tracking-tighter mb-2 leading-5">
-                Fotoğraf Seçildi
+                Logo Seçildi
               </h3>
               {previewMode.isEnabled && (
                 <span className="text-xs text-center bg-zinc-200 dark:bg-zinc-950 rounded-lg px-3 font-medium leading-3 text-slate-600 dark:text-slate-500 inline-flex items-center justify-center">
-                  <MdInfoOutline size={26} /> Önceden yüklenmiş fotoğraf
+                  <MdInfoOutline size={26} /> Önceden yüklenmiş logo
                   önizleniyor.
                 </span>
               )}
@@ -181,7 +181,7 @@ const ImagePicker = () => {
             <GlobeIcon width={28} height={28} />
 
             <span className="text-purple-900 dark:text-purple-400 font-semibold tracking-tighter">
-              Fotoğraf Seçin veya Sürükleyin
+              Logo Seçin veya Sürükleyin
             </span>
             <input
               type="file"
