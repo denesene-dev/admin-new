@@ -218,11 +218,11 @@ function Tickets() {
           (details.status_id === 1 || details.status_id === 2) ? (
             <>
               <FormControl variant="standard" color="secondary" fullWidth>
-                <InputLabel id="status-selecter">Bilet Durumu</InputLabel>
+                <InputLabel id="status-selecter">Talep Durumu</InputLabel>
                 <Select
                   labelId="status-selecter"
                   value={statusId}
-                  label="Bilet Durumu"
+                  label="Talep Durumu"
                   onChange={handleChange}
                 >
                   <MenuItem value={3}>Yanıtınız Bekleniyor</MenuItem>
