@@ -4986,14 +4986,19 @@ const CustomerManagement = ({ data }) => {
                     <ImagePicker />
 
                     {modalType !== 'add' && (
-                      <div className="flex flex-col items-start text-[#7408a6]">
-                        <p>
+                      <div className="grid grid-cols-4 gap-3 items-start text-[#7408a6]">
+                        <p className="border-2 border-[#7408a6] border-solid">
                           {singleCustomer?.PotentialCustomerRecordDate ? (
-                            <p>
-                              Potansiyel Müşteri Kaydı -{' '}
-                              {singleCustomer?.PotentialCustomerRecordDate} -{' '}
-                              {singleCustomer?.SalesRepresentativeName}
-                            </p>
+                            <>
+                              {' '}
+                              <p className="text-center font-semibold border-b-[1px] border-b-black border-solid">
+                                Potansiyel Müşteri Kayıt
+                              </p>
+                              <p>
+                                {singleCustomer?.PotentialCustomerRecordDate} -{' '}
+                                {singleCustomer?.SalesRepresentativeName}
+                              </p>
+                            </>
                           ) : (
                             'Potansiyel Müşteri Sicil kaydına ulaşılamıyor.'
                           )}
@@ -5538,7 +5543,7 @@ const CustomerManagement = ({ data }) => {
             <Table.Column align="center">DNSN Kodu</Table.Column>
             <Table.Column align="center">Müşteri Kısa Adı</Table.Column>
             <Table.Column align="center">Müşteri Adı</Table.Column>
-            <Table.Column align="center">Fatura Adı</Table.Column>
+            <Table.Column align="center">Fatura Unvanı</Table.Column>
             <Table.Column align="center">Sektör</Table.Column>
             <Table.Column align="center">Lokasyon</Table.Column>
             <Table.Column align="center">Cari Bakiye</Table.Column>
