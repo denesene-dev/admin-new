@@ -3135,8 +3135,8 @@ const CustomerManagement = ({ data }) => {
                           name="UserCode"
                           required={true}
                           bordered
-                          label="C.DNSN Kullanı Adı"
-                          placeholder="C.DNSN Kullanı Adı"
+                          label="C.DNSN Kullanıcı Adı"
+                          placeholder="C.DNSN Kullanıcı Adı"
                           color="warning"
                           as={Input}
                         />
@@ -3168,7 +3168,7 @@ const CustomerManagement = ({ data }) => {
                         />
                         <div>
                           <p className="text-[#7828c8] h-[24.5px] text-sm mb-1 ml-2">
-                            Telefon Numarası
+                            Direkt Numarası
                           </p>
                           <Field
                             name="MobilePhone"
@@ -3183,6 +3183,16 @@ const CustomerManagement = ({ data }) => {
                           </p>
                           <Field
                             name="InternalNumber"
+                            as={InputMask}
+                            mask="(999) 999-9999"
+                            className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-[14px] text-gray-800"
+                          />
+                        </div>
+                        <div>
+                          <p className="text-[#7828c8] h-[24.5px] text-sm mb-1 ml-2">
+                            Cep Telefon Numarası
+                          </p>
+                          <Field
                             as={InputMask}
                             mask="(999) 999-9999"
                             className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-[14px] text-gray-800"
@@ -3206,43 +3216,41 @@ const CustomerManagement = ({ data }) => {
                           color="secondary"
                           as={Input}
                         />
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <p className="text-[#7828c8] text-sm mb-[6px]">
-                              Çalışma Durumu
-                            </p>
-                            <Field
-                              name="Active"
-                              as="select"
-                              required={true}
-                              className="py-2 px-3 border-2 w-full border-[#00000026] hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
-                            >
-                              <option key={true} value={'true'}>
-                                Aktif
-                              </option>
-                              <option key={false} value={'false'}>
-                                Pasif
-                              </option>
-                            </Field>
-                          </div>
-                          <div>
-                            <p className="text-[#7828c8] text-sm mb-[6px]">
-                              C.DNSN Hesap Durumu
-                            </p>
-                            <Field
-                              name="isMain"
-                              as="select"
-                              required={true}
-                              className="py-2 px-3 border-2 w-full border-[#00000026] hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
-                            >
-                              <option key={true} value={'true'}>
-                                Ana Hesap
-                              </option>
-                              <option key={false} value={'false'}>
-                                Hesap Yetkilisi
-                              </option>
-                            </Field>
-                          </div>
+                        <div>
+                          <p className="text-[#7828c8] text-sm mb-[6px]">
+                            Çalışma Durumu
+                          </p>
+                          <Field
+                            name="Active"
+                            as="select"
+                            required={true}
+                            className="py-2 px-3 border-2 w-full border-[#00000026] hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+                          >
+                            <option key={true} value={'true'}>
+                              Aktif
+                            </option>
+                            <option key={false} value={'false'}>
+                              Pasif
+                            </option>
+                          </Field>
+                        </div>
+                        <div>
+                          <p className="text-[#7828c8] text-sm mb-[6px]">
+                            C.DNSN Hesap Durumu
+                          </p>
+                          <Field
+                            name="isMain"
+                            as="select"
+                            required={true}
+                            className="py-2 px-3 border-2 w-full border-[#00000026] hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+                          >
+                            <option key={true} value={'true'}>
+                              Ana Hesap
+                            </option>
+                            <option key={false} value={'false'}>
+                              Hesap Yetkilisi
+                            </option>
+                          </Field>
                         </div>
                       </div>
                     </div>
