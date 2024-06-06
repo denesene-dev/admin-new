@@ -5459,13 +5459,13 @@ const CustomerManagement = ({ data }) => {
           style={{ width: `${searchInput.trim().length ? 400 : 340}px` }}
         >
           <IoMdSearch
-            className="absolute left-[8px] top-2/4"
+            className="absolute left-[12px] top-2/4"
             style={{ transform: 'translateY(-50%)' }}
-            color="#2d3143"
+            color="#7408a6"
             size={24}
           />
           <input
-            className="py-2 pr-4 border border-[#9098a2] rounded-md w-full"
+            className="py-3 pr-4 border-[2px] border-[#7408a6] bg-[#7408a620] rounded-[40px] w-full"
             placeholder="Müşterilerde Arayın.."
             style={{ paddingLeft: 'calc(1rem + 32px)' }}
             value={searchInput}
@@ -5497,7 +5497,6 @@ const CustomerManagement = ({ data }) => {
             <Table.Column align="center">Telefon</Table.Column>
             <Table.Column align="center">Durum</Table.Column>
             <Table.Column align="center">Çalışma Durumu</Table.Column>
-            <Table.Column align="center">Stok Durumu</Table.Column>
             <Table.Column align="center">Aksiyonlar</Table.Column>
           </Table.Header>
           <Table.Body>
@@ -5607,9 +5606,6 @@ const CustomerManagement = ({ data }) => {
                       </Badge>
                     </div>
                   )}
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-sm text-center">-</div>
                 </Table.Cell>
                 <Table.Cell>
                   <div className="text-center">
