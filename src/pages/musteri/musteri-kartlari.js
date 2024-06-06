@@ -4987,10 +4987,10 @@ const CustomerManagement = ({ data }) => {
 
                     {modalType !== 'add' && (
                       <div className="flex flex-col items-start text-[#7408a6]">
-                        <p>{singleCustomer?.CardCreationTimeStr}</p>
                         <p>
                           {singleCustomer?.PotentialCustomerRecordDate ? (
                             <p>
+                              Potansiyel Müşteri Kaydı -{' '}
                               {singleCustomer?.PotentialCustomerRecordDate} -{' '}
                               {singleCustomer?.SalesRepresentativeName}
                             </p>
