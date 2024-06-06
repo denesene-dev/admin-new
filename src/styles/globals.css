@@ -22,6 +22,10 @@ div[data-overlay-container='true'] {
   --toastify-z-index: 9999999999999 !important;
 }
 
+.informal-text {
+  @apply text-xl;
+}
+
 * {
   margin: 0;
   padding: 0;

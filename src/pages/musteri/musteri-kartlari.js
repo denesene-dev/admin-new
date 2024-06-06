@@ -3139,7 +3139,6 @@ const CustomerManagement = ({ data }) => {
                           placeholder="C.DNSN Kullanıcı Adı"
                           color="warning"
                           as={Input}
-                          autoComplete="off"
                         />
                         <Field
                           name="Password"
