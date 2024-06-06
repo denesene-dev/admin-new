@@ -5539,7 +5539,6 @@ const CustomerManagement = ({ data }) => {
           }}
         >
           <Table.Header>
-            <Table.Column align="center">Logo</Table.Column>
             <Table.Column align="center">DNSN Kodu</Table.Column>
             <Table.Column align="center">Müşteri Kısa Adı</Table.Column>
             <Table.Column align="center">Müşteri Adı</Table.Column>
@@ -5549,7 +5548,6 @@ const CustomerManagement = ({ data }) => {
             <Table.Column align="center">Cari Bakiye</Table.Column>
             <Table.Column align="center">Müşteri Temsilcisi</Table.Column>
             <Table.Column align="center">Satış Temsilcisi</Table.Column>
-            <Table.Column align="center">Telefon</Table.Column>
             <Table.Column align="center">Durum</Table.Column>
             <Table.Column align="center">Çalışma Durumu</Table.Column>
             <Table.Column align="center">Aksiyonlar</Table.Column>
@@ -5557,17 +5555,6 @@ const CustomerManagement = ({ data }) => {
           <Table.Body>
             {searchedCustomers.map((customer) => (
               <Table.Row key={customer.CustomerId}>
-                <Table.Cell>
-                  <div className="flex items-center justify-center w-full">
-                    <Image
-                      src={customer.Base64Logo ?? '/logo.png'}
-                      width={50}
-                      height={50}
-                      className="object-contain"
-                      alt="brand_logo"
-                    />
-                  </div>
-                </Table.Cell>
                 <Table.Cell>
                   <div className="text-center">
                     {customer.CustomerCode ? (
@@ -5612,9 +5599,6 @@ const CustomerManagement = ({ data }) => {
                   <div className="text-sm text-center">
                     {customer.SalesRepresentativeName}
                   </div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-sm text-center">{customer.Phone1}</div>
                 </Table.Cell>
                 <Table.Cell>
                   {customer.StatusId === 1 && (
@@ -5695,7 +5679,7 @@ const CustomerManagement = ({ data }) => {
           <Table.Pagination
             color="secondary"
             align="center"
-            rowsPerPage={8}
+            rowsPerPage={10}
             onPageChange={(page) => console.log({ page })}
           />
         </Table>
