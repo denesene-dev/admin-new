@@ -9,7 +9,8 @@ import {
   Input,
   Textarea,
   Text,
-  Switch
+  Switch,
+  useCollator
 } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import StockCards from '@/components/layout/stock-cards'
@@ -155,6 +156,33 @@ function AdForm({
     StartTime: validationRule,
     EndTime: validationRule
   })
+
+  /* new shits */
+
+  const collator = useCollator({ numeric: true })
+  async function load({ signal }) {
+    const res = await fetch('https://m.dnsn.com.tr/customer', {
+      signal
+    })
+    const json = await res.json()
+    return {
+      items: json.results
+    }
+  }
+  async function sort({ items, sortDescriptor }) {
+    return {
+      items: items.sort((a, b) => {
+        let first = a[sortDescriptor.column]
+        let second = b[sortDescriptor.column]
+        let cmp = collator.compare(first, second)
+        if (sortDescriptor.direction === 'descending') {
+          cmp *= -1
+        }
+        return cmp
+      })
+    }
+  }
+  const list = useAsyncList({ load, sort })
 
   return (
     <div className="grid grid-cols-2 gap-6">
@@ -4610,7 +4638,9 @@ const CustomerManagement = ({ data }) => {
                         ...values,
                         Active: Number(values.Active),
                         StatusId: Number(values.StatusId),
-                        Base64Logo: base64url
+                        Base64Logo: isDataAvailable
+                          ? base64url
+                          : singleCustomer.Base64Logo
                       },
                       {
                         headers: {
@@ -4958,6 +4988,26 @@ const CustomerManagement = ({ data }) => {
                     {modalType !== 'add' && (
                       <div className="flex flex-col items-start text-[#7408a6]">
                         <p>{singleCustomer?.CardCreationTimeStr}</p>
+                        <p>
+                          {singleCustomer?.PotentialCustomerRecordDate ? (
+                            <p>
+                              {singleCustomer?.PotentialCustomerRecordDate} -{' '}
+                              {singleCustomer?.SalesRepresentativeName}
+                            </p>
+                          ) : (
+                            'Potansiyel Müşteri Sicil kaydına ulaşılamıyor.'
+                          )}
+                        </p>
+                        <p>
+                          {singleCustomer?.CandidateCustomerDate
+                            ? singleCustomer?.CandidateCustomerDate
+                            : 'Henüz Aday Müşteri Sicil Girişi yapılmadı.'}
+                        </p>
+                        <p>
+                          {singleCustomer?.CustomerDate
+                            ? singleCustomer?.CustomerDate
+                            : 'Müşteri Sicil Girişi yapılmadı.'}
+                        </p>
                         <p>{singleCustomer?.CardUpdateTimeStr}</p>
                       </div>
                     )}
@@ -5636,7 +5686,7 @@ const CustomerManagement = ({ data }) => {
                 </Table.Cell>
               </Table.Row>
             ))}
-          </Table.Body>
+          </Table.Body>{' '}
           <Table.Pagination
             color="secondary"
             align="center"
