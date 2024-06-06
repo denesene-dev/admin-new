@@ -3168,10 +3168,10 @@ const CustomerManagement = ({ data }) => {
                         />
                         <div>
                           <p className="text-[#7828c8] h-[24.5px] text-sm mb-1 ml-2">
-                            Dahili Numarası
+                            Telefon Numarası
                           </p>
                           <Field
-                            name="InternalNumber"
+                            name="MobilePhone"
                             as={InputMask}
                             mask="(999) 999-9999"
                             className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-[14px] text-gray-800"
@@ -3179,10 +3179,10 @@ const CustomerManagement = ({ data }) => {
                         </div>
                         <div>
                           <p className="text-[#7828c8] h-[24.5px] text-sm mb-1 ml-2">
-                            Telefon Numarası
+                            Dahili Numarası
                           </p>
                           <Field
-                            name="MobilePhone"
+                            name="InternalNumber"
                             as={InputMask}
                             mask="(999) 999-9999"
                             className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-[14px] text-gray-800"
@@ -4578,14 +4578,14 @@ const CustomerManagement = ({ data }) => {
                   }}
                 />
                 <Tab
-                  label="Marka Bilgileri"
-                  disabled={editCustomerId === null}
-                  onClick={() => getCustomerBrands()}
-                />
-                <Tab
                   label="Yetkililer"
                   disabled={editCustomerId === null}
                   onClick={() => getCustomerPersonels()}
+                />
+                <Tab
+                  label="Marka Bilgileri"
+                  disabled={editCustomerId === null}
+                  onClick={() => getCustomerBrands()}
                 />
                 <Tab
                   label="Lokasyon Bilgileri"
@@ -5035,13 +5035,21 @@ const CustomerManagement = ({ data }) => {
               </Formik>
             </TabPanel>
 
-            <TabPanel value={value} index={1}>
+            <TabPanel value={value} index={2}>
               <div className="flex items-center justify-between">
-                <div className="text-[#7408a6]">
-                  <b>{singleCustomer.CustomerCode}</b> /{' '}
-                  {singleCustomer.CustomerName} /{' '}
-                  {singleCustomer.CustomerShortName}
-                </div>
+                {singleCustomer.CustomerCode ? (
+                  <>
+                    <div className="text-[#7408a6]">
+                      <b>{singleCustomer.CustomerCode}</b> /{' '}
+                      {singleCustomer.CustomerName} /{' '}
+                      {singleCustomer.CustomerShortName}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-[#ff4800] font-semibold">
+                    Henüz Müşteri oluşturulmadı.
+                  </p>
+                )}
                 <Button
                   icon={<BsShop size={20} fill="currentColor" />}
                   color="secondary"
@@ -5180,7 +5188,7 @@ const CustomerManagement = ({ data }) => {
               </Table>
             </TabPanel>
 
-            <TabPanel value={value} index={2}>
+            <TabPanel value={value} index={1}>
               <Modal
                 closeButton
                 aria-labelledby="modal-title"
