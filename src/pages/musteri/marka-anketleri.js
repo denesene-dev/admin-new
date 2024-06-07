@@ -109,7 +109,9 @@ export default function MarkaAnketleri() {
 
   React.useLayoutEffect(() => {
     if (visible === true && customers.length === 0) {
-      axios.get(apiUrl('/Customer')).then(({ data }) => setCustomers(data))
+      axios
+        .get('https://m.dnsn.com.tr/customer')
+        .then(({ data }) => setCustomers(data))
     }
   }, [visible])
 
