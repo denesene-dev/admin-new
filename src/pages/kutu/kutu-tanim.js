@@ -238,7 +238,7 @@ const BoxDefinitions = () => {
                             content={
                               <Image
                                 className="rounded-xl"
-                                src={`http://api.dene-sene.xyz/FileManager/DNSN/BoxPhotos/${box.BoxPhoto}`}
+                                src={`https://api.dnsn.com.tr/FileManager/DNSN/${box.BoxPhoto}`}
                                 alt="BoxImage"
                                 width={200}
                                 height={175}
@@ -248,7 +248,7 @@ const BoxDefinitions = () => {
                           >
                             <Image
                               className="rounded-xl"
-                              src={`http://api.dene-sene.xyz/FileManager/DNSN/BoxPhotos/${box.BoxPhoto}`}
+                              src={`https://api.dnsn.com.tr/FileManager/DNSN/${box.BoxPhoto}`}
                               alt="BoxImage"
                               width={50}
                               height={50}
