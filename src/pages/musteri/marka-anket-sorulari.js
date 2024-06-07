@@ -100,6 +100,7 @@ const ListItem = ({ itemId, data }) => {
               color="secondary"
               size="md"
               icon={<IoIosAddCircleOutline size={24} />}
+              onClick={() => setVisible(true)}
             >
               Yeni Soru Ekle
             </Button>

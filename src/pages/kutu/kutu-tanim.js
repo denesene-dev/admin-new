@@ -248,7 +248,7 @@ const BoxDefinitions = () => {
                           >
                             <Image
                               className="rounded-xl"
-                              src={`https://api.dnsn.com.tr/FileManager/DNSN/BoxPhotos${box.BoxPhoto}`}
+                              src={`https://api.dnsn.com.tr/FileManager/DNSN/BoxPhotos/${box.BoxPhoto}`}
                               alt="BoxImage"
                               width={50}
                               height={50}
