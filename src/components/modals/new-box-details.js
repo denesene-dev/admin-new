@@ -94,18 +94,24 @@ export default function NewBoxDetails({ formState, id, type }) {
   }
 
   useEffect(() => {
-    axios.get(`${process.env.NEXT_PUBLIC_API_URL}/Product`).then(({ data }) => {
-      // prepare for select
-      const $products = data?.reduce((acc, val) => {
-        acc.push({
-          label: val?.ProductName,
-          value: val?.ProductId
-        })
-        return acc
-      }, [])
+    axios
+      .get(`https://m.dnsn.com.tr/product/all`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+        }
+      })
+      .then(({ data }) => {
+        // prepare for select
+        const $products = data?.reduce((acc, val) => {
+          acc.push({
+            label: val?.ProductName,
+            value: val?.ProductId
+          })
+          return acc
+        }, [])
 
-      setProducts($products)
-    })
+        setProducts($products)
+      })
 
     axios
       .get(
@@ -264,12 +270,7 @@ export default function NewBoxDetails({ formState, id, type }) {
                 color="secondary"
                 type="submit"
                 className="w-full mt-4"
-                disabled={
-                  Quantity === 0 ||
-                  !selectedProductId ||
-                  !selectedPreSurvey ||
-                  !selectedProductSurvey
-                }
+                disabled={Quantity === 0 || !selectedProductId}
               >
                 KAYDET
               </Button>
