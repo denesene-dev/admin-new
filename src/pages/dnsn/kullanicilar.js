@@ -6,6 +6,7 @@ import {
   Tooltip,
   Modal,
   Text,
+  Textarea,
   Input,
   Checkbox
 } from '@nextui-org/react'
@@ -73,6 +74,9 @@ const DNSN = ({ data }) => {
   const [delVisible, setDelVisible] = useState(false)
   const [delUserId, setDelUserId] = useState('')
   const [delUserName, setDelUserName] = useState('')
+  const [gName, setGName] = useState('')
+  const [gDesc, setGDesc] = useState('')
+  const [editGID, setEditGID] = useState('')
   const [delCVisible, setDelCVisible] = useState(false)
   const [delCUserId, setDelCUserId] = useState('')
   const [delCUserName, setDelCUserName] = useState('')
@@ -81,6 +85,8 @@ const DNSN = ({ data }) => {
   const [cVisible, setCVisible] = useState(false)
   const [ucVisible, setUCVisible] = useState(false)
   const [cgVisible, setCGVisible] = useState(false)
+  const [addGVisible, setAddGVisible] = useState(false)
+  const [addGType, setAddGType] = useState('add')
   const [gVisible, setGVisible] = useState(false)
   const [rVisible, setRVisible] = useState(false)
   const [arVisible, setARVisible] = useState(false)
@@ -127,6 +133,7 @@ const DNSN = ({ data }) => {
   const closeHandler = () => {
     setVisible(false)
     setCVisible(false)
+    setAddGVisible(false)
     setCGVisible(false)
     setGVisible(false)
     setRVisible(false)
@@ -138,6 +145,12 @@ const DNSN = ({ data }) => {
 
   const closeARHandler = () => {
     setARVisible(false)
+  }
+
+  const closeAddGHandler = () => {
+    setAddGVisible(false)
+    setGDesc('')
+    setGName('')
   }
 
   const [value, setValue] = useState(0)
@@ -205,6 +218,11 @@ const DNSN = ({ data }) => {
     RoleDescription: rDesc
   }
 
+  const gPayload = {
+    GroupName: gName,
+    GroupDescription: gDesc
+  }
+
   const handleChange = (event, newValue) => {
     setValue(newValue)
   }
@@ -216,6 +234,17 @@ const DNSN = ({ data }) => {
     setUCustomer(event.target.value)
   }
 
+  const addGroup = async () => {
+    try {
+      await dotnetFetcher.post(`/AddGroup`, gPayload)
+      toast.success('Grup başarıyla eklendi!')
+      getAdminGroups()
+      closeAddGHandler()
+    } catch (err) {
+      toast.error('Grup oluşturulamadı!')
+    }
+  }
+
   const getCustomerUsers = async () => {
     const { data } = await axios.get(apiUrl(`Customer/GetUsers`), {
       headers: {
@@ -223,15 +252,6 @@ const DNSN = ({ data }) => {
       }
     })
     setCustomerUsers(data)
-  }
-
-  const getCustomerGroups = async () => {
-    const { data } = await axios.get(apiUrl(`Customer/GetGroups`), {
-      headers: {
-        Authorization: 'Bearer ' + token
-      }
-    })
-    setCGroups(data)
   }
 
   const getCustomers = async () => {
@@ -243,13 +263,14 @@ const DNSN = ({ data }) => {
     setCustomers(data)
   }
 
-  const getGroups = async () => {
-    const { data } = await axios.get(apiUrl(`GetGroups`), {
-      headers: {
-        Authorization: 'Bearer ' + token
-      }
-    })
+  const getAdminGroups = async () => {
+    const { data } = await dotnetFetcher.get(`/GetAdminGroups`)
     setGroups(data)
+  }
+
+  const getCustomerGroups = async () => {
+    const { data } = await dotnetFetcher.get(`/GetCustomerGroups`)
+    setCGroups(data)
   }
 
   const getRoles = async () => {
@@ -266,7 +287,7 @@ const DNSN = ({ data }) => {
     getCustomerUsers()
     getCustomerGroups()
     getCustomers()
-    getGroups()
+    getAdminGroups()
     getRoles()
     getPages()
   }, [])
@@ -318,6 +339,7 @@ const DNSN = ({ data }) => {
         }
       })
       toast.success('Admin Kullanıcısı başarıyla silindi!')
+      getServerSideData()
     } catch (err) {
       toast.error('Admin kullanıcısı silinemedi!')
     }
@@ -333,6 +355,33 @@ const DNSN = ({ data }) => {
       toast.success('Müşteri Kullanıcısı başarıyla silindi!')
     } catch (err) {
       toast.error('Müşteri kullanıcısı silinemedi!')
+    }
+  }
+
+  const ugPayload = {
+    GroupName: gName,
+    GroupDescription: gDesc
+  }
+
+  const updateAdminGroup = async () => {
+    try {
+      await dotnetFetcher.put(`/UpdateGroup/${editGID}`, ugPayload)
+      toast.success('Grup başarıyla güncellendi!')
+      getAdminGroups()
+      closeAddGHandler()
+    } catch (err) {
+      toast.error('Grup güncellenemedi!')
+    }
+  }
+
+  const deleteAdminGroup = async () => {
+    try {
+      await dotnetFetcher.delete(`/DeleteAdminGroup/${editGID}`)
+      toast.success('Admin Grubu başarıyla silindi!')
+      getAdminGroups()
+      closeAddGHandler()
+    } catch (err) {
+      toast.error('Admin grubu silinemedi!')
     }
   }
 
@@ -417,7 +466,7 @@ const DNSN = ({ data }) => {
           </Text>
         </Modal.Header>
         <Modal.Body>
-          <p>
+          <p className="text-center">
             Seçili admin kullanıcısı:{' '}
             <b className="text-[#7408a6]">{delUserName}</b>
             <br />
@@ -458,7 +507,7 @@ const DNSN = ({ data }) => {
           </Text>
         </Modal.Header>
         <Modal.Body>
-          <p>
+          <p className="text-center">
             Seçili müşteri kullanıcısı:{' '}
             <b className="text-[#7408a6]">{delCUserName}</b>
             <br />
@@ -1194,23 +1243,157 @@ const DNSN = ({ data }) => {
       <Modal
         closeButton
         aria-labelledby="modal-title"
+        open={addGVisible}
+        onClose={closeAddGHandler}
+        width="500px"
+      >
+        <Modal.Header>
+          <Text
+            className="text-[#7408a6] font-semibold overflow-hidden"
+            id="modal-title"
+            size={18}
+          >
+            {addGType === 'add' && 'Grup Ekle'}
+            {addGType === 'edit' && 'Grup Güncelle'}
+            {addGType === 'delete' && 'Grup Sil'}
+          </Text>
+        </Modal.Header>
+        <Modal.Body className="overflow-hidden">
+          {addGType === 'add' || addGType === 'edit' ? (
+            <>
+              <Input
+                clearable
+                bordered
+                rounded
+                fullWidth
+                color="secondary"
+                label="Grup Adı"
+                placeholder="Grup Adı"
+                value={gName}
+                onChange={(e) => setGName(e.target.value)}
+              />
+              <Textarea
+                clearable
+                bordered
+                rounded
+                fullWidth
+                color="secondary"
+                label="Grup Açıklaması"
+                placeholder="Grup Açıklaması"
+                value={gDesc}
+                onChange={(e) => setGDesc(e.target.value)}
+              />
+              <FormControl className="w-full" sx={{ m: 1, width: 300 }}>
+                <InputLabel color="secondary" id="demo-multiple-chip-label">
+                  Sayfalar
+                </InputLabel>
+                <Select
+                  disabled={!selected}
+                  color="secondary"
+                  labelId="demo-multiple-chip-label"
+                  id="demo-multiple-chip"
+                  multiple
+                  value={personName}
+                  onChange={selectChange}
+                  input={
+                    <OutlinedInput id="select-multiple-chip" label="Sayfalar" />
+                  }
+                  renderValue={(selectedPages) => (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                      {selectedPages.map((value) => (
+                        <Chip
+                          color={selected ? 'secondary' : 'default'}
+                          key={value}
+                          label={value}
+                        />
+                      ))}
+                    </Box>
+                  )}
+                  MenuProps={MenuProps}
+                >
+                  {pages.map((page) => (
+                    <MenuItem key={page.link_id} value={page.text_content}>
+                      {page.text_content}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <div className="flex items-center justify-center w-full mt-4">
+                <Button
+                  flat
+                  color="secondary"
+                  onClick={() => {
+                    addGType === 'add' ? addGroup() : updateAdminGroup()
+                  }}
+                  disabled={!gName || !gDesc}
+                >
+                  <FiSave className="mr-2" />
+                  KAYDET
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-center">
+                <b className="text-[#7408a6]">{gName}</b> isimli Admin Grubunu
+                silmek istediğinize emin misiniz?
+              </p>
+              <div className="flex items-center justify-center w-full mt-4">
+                <Button
+                  flat
+                  color="error"
+                  onClick={() => {
+                    deleteAdminGroup()
+                    setAddGVisible(false)
+                  }}
+                >
+                  <TbUserMinus className="mr-2" />
+                  Eminim
+                </Button>
+              </div>
+            </>
+          )}
+        </Modal.Body>
+      </Modal>
+
+      <Modal
+        width="600px"
+        closeButton
+        aria-labelledby="modal-title"
         open={gVisible}
         onClose={closeHandler}
       >
         <Modal.Header>
-          <Text
-            className="text-[#7408a6] font-semibold"
-            id="modal-title"
-            size={18}
-          >
-            Admin Kullanıcı Grupları
-          </Text>
+          <div className="flex flex-col w-full gap-3">
+            <Text
+              className="text-[#7408a6] font-semibold"
+              id="modal-title"
+              size={18}
+            >
+              Admin Kullanıcı Grupları
+            </Text>
+            <Button
+              flat
+              color="secondary"
+              onClick={() => {
+                setAddGType('add')
+                setGName('')
+                setGDesc('')
+                setAddGVisible(true)
+              }}
+            >
+              Admin Grubu Ekle
+            </Button>
+          </div>
         </Modal.Header>
         <Modal.Body>
           {groups.length > 0 ? (
             <>
               <div>
                 <Table
+                  bordered
+                  lined
+                  shadow={false}
                   aria-label="Example table with static content"
                   css={{
                     height: 'auto',
@@ -1219,23 +1402,39 @@ const DNSN = ({ data }) => {
                 >
                   <Table.Header>
                     <Table.Column>Grup Adı</Table.Column>
+                    <Table.Column>Grup Açıklaması</Table.Column>
                     <Table.Column align="center">Aksiyonlar</Table.Column>
                   </Table.Header>
                   <Table.Body>
                     {groups.map((g) => (
                       <Table.Row key={g.GroupId}>
                         <Table.Cell>{g.GroupName}</Table.Cell>
+                        <Table.Cell>{g.GroupDescription}</Table.Cell>
                         <Table.Cell>
                           <div
                             className={`table-actions color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
                           >
                             <Tooltip content="Düzenle" color="primary">
                               <FiEdit3
+                                onClick={() => {
+                                  setEditGID(g.GroupId)
+                                  setAddGType('edit')
+                                  setAddGVisible(true)
+                                  setGName(g.GroupName)
+                                  setGDesc(g.GroupDescription)
+                                }}
                                 className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
                               />
                             </Tooltip>
                             <Tooltip content="Sil" color="error">
                               <TbTrash
+                                onClick={() => {
+                                  setEditGID(g.GroupId)
+                                  setAddGType('delete')
+                                  setAddGVisible(true)
+                                  setGName(g.GroupName)
+                                  setGDesc(g.GroupDescription)
+                                }}
                                 className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
                               />
                             </Tooltip>
@@ -1467,6 +1666,15 @@ const DNSN = ({ data }) => {
                   </Table.Row>
                 ))}
               </Table.Body>
+              {data.length > 9 && (
+                <Table.Pagination
+                  shadow
+                  color="secondary"
+                  align="center"
+                  rowsPerPage={9}
+                  onPageChange={(page) => console.log({ page })}
+                />
+              )}
             </Table>
           ) : (
             <div className="border-2 border-dashed border-[#7408a6] text-center rounded-2xl">
@@ -1572,6 +1780,15 @@ const DNSN = ({ data }) => {
                   </Table.Row>
                 ))}
               </Table.Body>
+              {customerUsers.length > 9 && (
+                <Table.Pagination
+                  shadow
+                  color="secondary"
+                  align="center"
+                  rowsPerPage={9}
+                  onPageChange={(page) => console.log({ page })}
+                />
+              )}
             </Table>
           ) : (
             <div className="border-2 border-dashed border-[#7408a6] text-center rounded-2xl">
