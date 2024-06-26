@@ -273,8 +273,7 @@ function useQuestionChanges() {
     <Drawer anchor="right" open={open} onClose={() => setOpen(false)}>
       <div className="relative sm:w-[500px] px-8 sm:px-0">
         <IconButton
-          className="absolute"
-          style={{ top: 12, right: 12 }}
+          style={{ position: 'absolute', top: 12, right: 12 }}
           onClick={closeDrawer}
         >
           <MdClose />
