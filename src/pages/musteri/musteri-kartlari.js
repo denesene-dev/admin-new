@@ -4783,24 +4783,34 @@ const CustomerManagement = ({ data }) => {
                             setter={setStreetId}
                           />
                         </div>
-                        <Field
-                          required={true}
-                          bordered
-                          name="AddressNumber"
-                          label="Adres Numarası"
-                          placeholder="Adres Numarası"
-                          color="secondary"
-                          as={Input}
-                        />
-                        <Field
-                          required={true}
-                          name="AddressPart"
-                          label="Adres Açıklaması"
-                          placeholder="Adres Açıklaması"
-                          color="secondary"
-                          as={Input}
-                          bordered
-                        />
+                        <div className="relative">
+                          <Field
+                            required={true}
+                            bordered
+                            name="AddressNumber"
+                            label="Adres Numarası"
+                            placeholder="Adres Numarası"
+                            color="secondary"
+                            as={Input}
+                          />
+                          <p className="absolute text-[10px] font-semibold text-gray-400">
+                            - Blok No, Apartman No vb. giriniz.
+                          </p>
+                        </div>
+                        <div className="relative">
+                          <Field
+                            required={true}
+                            name="AddressPart"
+                            label="Adres Açıklaması"
+                            placeholder="Adres Açıklaması"
+                            color="secondary"
+                            as={Input}
+                            bordered
+                          />
+                          <p className="absolute text-[10px] font-semibold text-gray-400">
+                            - Bina Adı vb. tamamlayıcı bilgileri giriniz.
+                          </p>
+                        </div>
                         {hasError && (
                           <small className="text-red-800 font-semibold block p-2 tracking-tighter">
                             Lütfen adres kısmına mahalle, sokak ya da cadde
