@@ -1283,6 +1283,9 @@ const DNSN = ({ data }) => {
                 value={gDesc}
                 onChange={(e) => setGDesc(e.target.value)}
               />
+              <p className="text-[#7828C8] text-sm -my-1 mb-1">
+                Grubun Erişebileceği Sayfalar
+              </p>
               <FormControl className="w-full" sx={{ m: 1, width: 300 }}>
                 <InputLabel color="secondary" id="demo-multiple-chip-label">
                   Sayfalar

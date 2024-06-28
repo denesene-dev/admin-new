@@ -58,6 +58,7 @@ import ProductCategory from '@/components/custom/ProductCategory'
 import * as yup from 'yup'
 import Link from 'next/link'
 import { limitString } from '@/utils'
+import CustomersTable from '@/components/customers_table'
 
 function AdForm({
   brandId,
@@ -932,19 +933,19 @@ const CustomerManagement = ({ data }) => {
   const [promotionImage, setPromotionImage] = useState(null)
   const [promotionImageSrc, setPromotionImageSrc] = useState('')
   const [promotionProps, setPromotionProps] = useState(null)
-  const [searchInput, setSearchInput] = useState('')
+  //const [searchInput, setSearchInput] = useState('')
 
-  const searchedCustomers = useMemo(() => {
-    return customers.filter((customer) => {
-      const { CustomerName, CustomerShortName } = customer
-      const searchValue = searchInput.toLocaleLowerCase('tr-TR')
-      const shortName = CustomerShortName.toLocaleLowerCase('tr-TR')
-      const customerName = CustomerName.toLocaleLowerCase('tr-TR')
-      return (
-        shortName.includes(searchValue) || customerName.includes(searchValue)
-      )
-    })
-  }, [searchInput, customers])
+  // const searchedCustomers = useMemo(() => {
+  //   return customers.filter((customer) => {
+  //     const { CustomerName, CustomerShortName } = customer
+  //     const searchValue = searchInput.toLocaleLowerCase('tr-TR')
+  //     const shortName = CustomerShortName.toLocaleLowerCase('tr-TR')
+  //     const customerName = CustomerName.toLocaleLowerCase('tr-TR')
+  //     return (
+  //       shortName.includes(searchValue) || customerName.includes(searchValue)
+  //     )
+  //   })
+  // }, [searchInput, customers])
 
   const { base64url, postImage, isDataAvailable, reset, setPreviewMode } =
     useImageStore()
@@ -5535,7 +5536,24 @@ const CustomerManagement = ({ data }) => {
           </Modal.Body>
         </Modal>
 
-        <form
+        <CustomersTable
+          onRowEdit={(item) => {
+            if (item.Base64Logo) {
+              setPreviewMode(item.Base64Logo)
+            }
+            setCityId(item.CityId)
+            setTownId(item.TownId)
+            setDistrictId(item.DistrictId)
+            setStreetId(item.StreetId)
+            setVisible(true)
+            setModalType('edit')
+            setSingleCustomer(item)
+            getCustomerContacts(item.CustomerId)
+            setEditCustomerId(item.CustomerId)
+          }}
+        />
+
+        {/* <form
           className="relative mx-auto transition-all"
           style={{ width: `${searchInput.trim().length ? 400 : 340}px` }}
         >
@@ -5708,7 +5726,7 @@ const CustomerManagement = ({ data }) => {
             rowsPerPage={10}
             onPageChange={(page) => console.log({ page })}
           />
-        </Table>
+        </Table> */}
       </Container>
     </>
   )
