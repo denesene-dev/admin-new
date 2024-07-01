@@ -58,7 +58,8 @@ import ProductCategory from '@/components/custom/ProductCategory'
 import * as yup from 'yup'
 import Link from 'next/link'
 import { limitString } from '@/utils'
-import CustomersTable from '@/components/customers_table'
+// import CustomersTable from '@/components/customers_table'
+import CustomerTable from '@/components/customer_table'
 
 function AdForm({
   brandId,
@@ -4660,8 +4661,9 @@ const CustomerManagement = ({ data }) => {
                       }
                     )
 
-                    getCustomers()
+                    // await getCustomers()
                     setVisible(false)
+                    setDummy((n) => n + 1)
                     toast.success(data.message)
                   } catch (e) {
                     console.error(e)
@@ -5046,7 +5048,7 @@ const CustomerManagement = ({ data }) => {
                       {modalType === 'add' ? (
                         <p>MÜŞTERİ EKLE</p>
                       ) : (
-                        <p>MÜŞTERİ DÜZENLE</p>
+                        <p>MÜŞTERİYİ DÜZENLE</p>
                       )}
                     </Button>
                   </Form>
@@ -5536,7 +5538,7 @@ const CustomerManagement = ({ data }) => {
           </Modal.Body>
         </Modal>
 
-        <CustomersTable
+        <CustomerTable
           onRowEdit={(item) => {
             if (item.Base64Logo) {
               setPreviewMode(item.Base64Logo)

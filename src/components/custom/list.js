@@ -46,7 +46,7 @@ const List = ({ data = [], setNewOptModal, setItem, isBonus = false }) => {
   return (
     <>
       <TableContainer sx={{ marginBottom: '1.5em' }}>
-        <Table sx={{ minWidth: 650 }} size="small" aria-label="a dense table">
+        <Table size="small" aria-label="a dense table">
           <TableHead>
             <TableRow>
               <TableCell>Soru</TableCell>

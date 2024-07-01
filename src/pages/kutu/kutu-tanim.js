@@ -237,7 +237,7 @@ const BoxDefinitions = () => {
                           <Tooltip
                             content={
                               <Image
-                                className="rounded-xl"
+                                className="rounded-xl object-contain"
                                 src={`https://api.dnsn.com.tr/FileManager/DNSN/BoxPhotos/${box.BoxPhoto}`}
                                 alt="BoxImage"
                                 width={200}
@@ -246,13 +246,14 @@ const BoxDefinitions = () => {
                             }
                             color="secondary"
                           >
-                            <Image
-                              className="rounded-xl"
-                              src={`https://api.dnsn.com.tr/FileManager/DNSN/BoxPhotos/${box.BoxPhoto}`}
-                              alt="BoxImage"
-                              width={50}
-                              height={50}
-                            />
+                            <div className="w-[50px] h-[50px] relative">
+                              <Image
+                                className="object-contain"
+                                src={`https://api.dnsn.com.tr/FileManager/DNSN/BoxPhotos/${box.BoxPhoto}`}
+                                alt="BoxImage"
+                                fill
+                              />
+                            </div>
                           </Tooltip>
                         </div>
                       )}
