@@ -27,27 +27,16 @@ import {
   TbWorld,
   TbPlus,
   TbExternalLink,
-  TbUpload,
   TbQuestionMark,
-  TbCategoryPlus,
-  TbSquareRoundedPlus,
-  TbStar,
   TbStarFilled
 } from 'react-icons/tb'
-import { IoMdSearch } from 'react-icons/io'
 import { FiEdit2, FiSave } from 'react-icons/fi'
-import {
-  useEffect,
-  useState,
-  useLayoutEffect,
-  useCallback,
-  useMemo
-} from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import axios from 'axios'
 import Image from 'next/image'
 import { Formik, Form, Field, useField, ErrorMessage } from 'formik'
 import ImagePicker from '@/components/custom/ImagePicker'
-import { Tabs, Tab, Checkbox, FormControlLabel } from '@mui/material'
+import { Tabs, Tab } from '@mui/material'
 import { TabPanel } from '@/components/modals/boxdef'
 import { useImageStore } from '@/store'
 import { toast } from 'react-toastify'
@@ -58,8 +47,14 @@ import ProductCategory from '@/components/custom/ProductCategory'
 import * as yup from 'yup'
 import Link from 'next/link'
 import { limitString } from '@/utils'
-// import CustomersTable from '@/components/customers_table'
 import CustomerTable from '@/components/customer_table'
+
+const customerValidationSchema = yup.object({
+  Phone1: yup
+    .string()
+    .matches(/^\(5\d{2}\) \d{3}-\d{4}$/, 'Geçersiz telefon numarası')
+    .required('Lütfen bir bir telefon numarası girin')
+})
 
 function AdForm({
   brandId,
@@ -4626,6 +4621,7 @@ const CustomerManagement = ({ data }) => {
                 initialValues={
                   modalType === 'add' ? initialValues : singleCustomer
                 }
+                validationSchema={customerValidationSchema}
                 onSubmit={async (values, { setSubmitting }) => {
                   setSubmitting(true)
 
@@ -4661,10 +4657,8 @@ const CustomerManagement = ({ data }) => {
                       }
                     )
 
-                    // await getCustomers()
-                    setVisible(false)
-                    setDummy((n) => n + 1)
                     toast.success(data.message)
+                    window.location.reload()
                   } catch (e) {
                     console.error(e)
                   } finally {
@@ -4831,6 +4825,9 @@ const CustomerManagement = ({ data }) => {
                             mask="(999) 999-9999"
                             className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-[14px] text-gray-800"
                           />
+                          <small className="text-red-500">
+                            <ErrorMessage name="Phone1" />
+                          </small>
                         </div>
 
                         <div>
