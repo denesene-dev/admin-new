@@ -266,35 +266,13 @@ export const AddModal = ({ ...props }) => {
 
           <ImagePicker />
 
-          {/*<div
-            className="flex justify-between w-full"
-            style={{
-              padding: binaryData !== null ? '0 1em' : '0',
-              height: binaryData !== null ? '150px' : 'auto',
-              alignItems: binaryData !== null ? 'center' : 'flex-start'
-            }}
-          >
-            <input type="file" onChange={handleFileChange} />
-            {preview && (
-              <div className="w-[250px] h-full overflow-hidden rounded-2xl">
-                <img
-                  src={`data:image/jpeg;base64,${btoa(preview)}`}
-                  alt="Uploaded"
-                  className="object-fit w-full h-full"
-                />
-              </div>
-            )}
-          </div>*/}
           <Button
             icon={<VscGitPullRequestCreate size={22} />}
             flat
             type="submit"
             color="secondary"
             auto
-            disabled={
-              //!binaryData || !name || !headerName || !score
-              !name || !headerName || !score
-            }
+            disabled={!name || !headerName || !score}
           >
             İlgi Alanı Oluştur
           </Button>

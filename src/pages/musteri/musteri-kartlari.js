@@ -1951,7 +1951,7 @@ const CustomerManagement = ({ data }) => {
 
                       <div>
                         <p className="text-[#7408a6]">Marka Logosu</p>
-                        <ImagePicker />
+                        <ImagePicker imageType="Logo" />
                       </div>
 
                       <div className="flex flex-col items-start text-[#7408a6]">
@@ -5002,7 +5002,7 @@ const CustomerManagement = ({ data }) => {
                     <p className="text-[#7828c8] text-sm !-mb-2">
                       Müşteri Logosu
                     </p>
-                    <ImagePicker />
+                    <ImagePicker imageType="Logo" />
 
                     {modalType !== 'add' && (
                       <div className="grid grid-cols-4 gap-3 items-start text-[#7408a6]">
@@ -5552,181 +5552,6 @@ const CustomerManagement = ({ data }) => {
             setEditCustomerId(item.CustomerId)
           }}
         />
-
-        {/* <form
-          className="relative mx-auto transition-all"
-          style={{ width: `${searchInput.trim().length ? 400 : 340}px` }}
-        >
-          <IoMdSearch
-            className="absolute left-[12px] top-2/4"
-            style={{ transform: 'translateY(-50%)' }}
-            color="#7408a6"
-            size={24}
-          />
-          <input
-            className="py-3 pr-4 border-[2px] border-[#7408a6] bg-[#7408a620] rounded-[40px] w-full"
-            placeholder="Müşterilerde Arayın.."
-            style={{ paddingLeft: 'calc(1rem + 32px)' }}
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            type="search"
-          />
-        </form>
-
-        <Table
-          striped
-          sticked
-          aria-label="Example static striped collection table"
-          css={{
-            height: 'auto',
-            minWidth: '100%'
-          }}
-        >
-          <Table.Header>
-            <Table.Column align="center">DNSN Kodu</Table.Column>
-            <Table.Column align="center">Müşteri Kısa Adı</Table.Column>
-            <Table.Column align="center">Müşteri Adı</Table.Column>
-            <Table.Column align="center">Fatura Unvanı</Table.Column>
-            <Table.Column align="center">Sektör</Table.Column>
-            <Table.Column align="center">Lokasyon</Table.Column>
-            <Table.Column align="center">Cari Bakiye</Table.Column>
-            <Table.Column align="center">Müşteri Temsilcisi</Table.Column>
-            <Table.Column align="center">Satış Temsilcisi</Table.Column>
-            <Table.Column align="center">Durum</Table.Column>
-            <Table.Column align="center">Çalışma Durumu</Table.Column>
-            <Table.Column align="center">Aksiyonlar</Table.Column>
-          </Table.Header>
-          <Table.Body>
-            {searchedCustomers.map((customer) => (
-              <Table.Row key={customer.CustomerId}>
-                <Table.Cell>
-                  <div className="text-center">
-                    {customer.CustomerCode ? (
-                      <p className="text-sm font-semibold text-[#7408a6]">
-                        {customer.CustomerCode}
-                      </p>
-                    ) : (
-                      <p className="text-xs font-semibold text-[#ff4800]">
-                        Müşteri Tanımlanmadı.
-                      </p>
-                    )}
-                  </div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-sm text-center">
-                    {customer.CustomerShortName}
-                  </div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-sm text-center">
-                    {customer.CustomerName}
-                  </div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-sm text-center">-</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-sm text-center">-</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-sm text-center">-</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-sm text-center">-</div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-sm text-center">
-                    {customer.CustomerRepresentativeName}
-                  </div>
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-sm text-center">
-                    {customer.SalesRepresentativeName}
-                  </div>
-                </Table.Cell>
-                <Table.Cell>
-                  {customer.StatusId === 1 && (
-                    <div className="text-sm text-center">
-                      <Badge color="primary" variant="flat">
-                        Potansiyel
-                      </Badge>
-                    </div>
-                  )}
-                  {customer.StatusId === 2 && (
-                    <div className="text-sm text-center">
-                      <Badge color="success" variant="flat">
-                        Aday
-                      </Badge>
-                    </div>
-                  )}
-                  {customer.StatusId === 3 && (
-                    <div className="text-sm text-center">
-                      <Badge color="secondary" variant="flat">
-                        Müşteri
-                      </Badge>
-                    </div>
-                  )}
-                </Table.Cell>
-                <Table.Cell>
-                  {customer.Active === 1 && (
-                    <div className="text-center">
-                      <Badge color="secondary" variant="flat">
-                        Çalışıyor
-                      </Badge>
-                    </div>
-                  )}
-                  {customer.Active === 2 && (
-                    <div className="text-center">
-                      <Badge color="error" variant="flat">
-                        Çalışmıyor
-                      </Badge>
-                    </div>
-                  )}
-                  {customer.Active === 3 && (
-                    <div className="text-center">
-                      <Badge color="warning" variant="flat">
-                        Pasif
-                      </Badge>
-                    </div>
-                  )}
-                </Table.Cell>
-                <Table.Cell>
-                  <div className="text-center">
-                    <div
-                      className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
-                    >
-                      <Tooltip content="Düzenle" color="primary">
-                        <FiEdit2
-                          onClick={() => {
-                            if (customer.Base64Logo) {
-                              setPreviewMode(customer.Base64Logo)
-                            }
-                            setCityId(customer.CityId)
-                            setTownId(customer.TownId)
-                            setDistrictId(customer.DistrictId)
-                            setStreetId(customer.StreetId)
-                            setVisible(true)
-                            setModalType('edit')
-                            setSingleCustomer(customer)
-                            getCustomerContacts(customer.CustomerId)
-                            setEditCustomerId(customer.CustomerId)
-                          }}
-                          className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                        />
-                      </Tooltip>
-                    </div>
-                  </div>
-                </Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>{' '}
-          <Table.Pagination
-            color="secondary"
-            align="center"
-            rowsPerPage={10}
-            onPageChange={(page) => console.log({ page })}
-          />
-        </Table> */}
       </Container>
     </>
   )
