@@ -48,6 +48,7 @@ import * as yup from 'yup'
 import Link from 'next/link'
 import { limitString } from '@/utils'
 import CustomerTable from '@/components/customer_table'
+import RevisionInfo from '@/components/revision-info'
 
 const customerValidationSchema = yup.object({
   Phone1: yup
@@ -1950,10 +1951,10 @@ const CustomerManagement = ({ data }) => {
                         <ImagePicker imageType="Logo" />
                       </div>
 
-                      <div className="flex flex-col items-start text-[#7408a6]">
-                        <p>{singleBrand?.CardCreationTimeStr}</p>
-                        <p>{singleBrand?.CardUpdateTimeStr}</p>
-                      </div>
+                      {singleBrand ? (
+                        <RevisionInfo info={singleBrand.$revisionInfo} />
+                      ) : null}
+
                       <Button
                         flat
                         color="secondary"
@@ -3669,10 +3670,10 @@ const CustomerManagement = ({ data }) => {
                         <ImagePicker />
                       </div>
 
-                      <div className="flex flex-col items-start text-[#7408a6]">
-                        <p>{singleProduct?.CardCreationTimeStr}</p>
-                        <p>{singleProduct?.CardUpdateTimeStr}</p>
-                      </div>
+                      {singleProduct ? (
+                        <RevisionInfo info={singleProduct.$revisionInfo} />
+                      ) : null}
+
                       <Button
                         color="secondary"
                         className="w-full -mb-5"
@@ -5004,36 +5005,49 @@ const CustomerManagement = ({ data }) => {
                     <ImagePicker imageType="Logo" />
 
                     {modalType !== 'add' && (
-                      <div className="grid grid-cols-4 gap-3 items-start text-[#7408a6]">
-                        <p className="border-2 border-[#7408a6] border-solid">
-                          {singleCustomer?.PotentialCustomerRecordDate ? (
-                            <>
-                              {' '}
-                              <p className="text-center font-semibold border-b-[1px] border-b-black border-solid">
-                                Potansiyel Müşteri Kayıt
-                              </p>
-                              <p>
-                                {singleCustomer?.PotentialCustomerRecordDate} -{' '}
-                                {singleCustomer?.SalesRepresentativeName}
-                              </p>
-                            </>
-                          ) : (
-                            'Potansiyel Müşteri Sicil kaydına ulaşılamıyor.'
-                          )}
+                      <div className="grid grid-cols-2 gap-3 items-start text-[#7408a6]">
+                        <p>
+                          <div>
+                            <p className="text-center font-semibold border-b border-solid rounded-xl border-[#7408a6]">
+                              Potansiyel Müşteri Kayıt
+                            </p>
+                            <p className="text-center py-2">
+                              {singleCustomer?.PotentialCustomerRecordDate ? (
+                                <p className="text-center py-2">
+                                  {new Date(
+                                    singleCustomer.PotentialCustomerRecordDate
+                                  ).toLocaleString('tr-TR')}
+                                </p>
+                              ) : (
+                                'Potansiyel Müşteri Sicil kaydına ulaşılamıyor.'
+                              )}
+                            </p>
+                          </div>
                         </p>
                         <p>
-                          {singleCustomer?.CandidateCustomerDate
-                            ? singleCustomer?.CandidateCustomerDate
-                            : 'Henüz Aday Müşteri Sicil Girişi yapılmadı.'}
+                          <div>
+                            <p className="text-center font-semibold border-b border-solid rounded-xl border-[#7408a6]">
+                              Aday Müşteri Kayıt
+                            </p>
+                            <p className="text-center py-2">
+                              {singleCustomer?.CandidateCustomerDate ? (
+                                <p className="text-center py-2">
+                                  {new Date(
+                                    singleCustomer.CandidateCustomerDate
+                                  ).toLocaleString('tr-TR')}
+                                </p>
+                              ) : (
+                                'Henüz Aday Müşteri Sicil Girişi yapılmadı.'
+                              )}
+                            </p>
+                          </div>
                         </p>
-                        <p>
-                          {singleCustomer?.CustomerDate
-                            ? singleCustomer?.CustomerDate
-                            : 'Müşteri Sicil Girişi yapılmadı.'}
-                        </p>
-                        <p>{singleCustomer?.CardUpdateTimeStr}</p>
                       </div>
                     )}
+
+                    {singleCustomer ? (
+                      <RevisionInfo info={singleCustomer.$revisionInfo} />
+                    ) : null}
 
                     <Button
                       color="secondary"
