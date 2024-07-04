@@ -83,7 +83,7 @@ const BoxDefModal = ({ state, type, setData }) => {
     if (state[0] && type?.t === 'edit' && typeof type?.data !== 'undefined') {
       if (type.data?.BoxPhoto && type.data.BoxPhoto.length > 0) {
         const photo =
-          'http://api.dene-sene.xyz/FileManager/DNSN/BoxPhotos/' +
+          'https://api.dnsn.com.tr/FileManager/DNSN/BoxPhotos/' +
           type.data.BoxPhoto
         setPreviewMode(photo)
       }
@@ -257,7 +257,7 @@ const BoxDefModal = ({ state, type, setData }) => {
 
       <Modal.Footer>
         <Button auto flat size="lg" color="error" onPress={closeHandler}>
-          Vazgeç
+          Kapat
         </Button>
         <Button
           auto

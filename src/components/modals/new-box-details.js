@@ -16,6 +16,7 @@ import { toast } from 'react-toastify'
 import Criterias from '@/components/layout/criterias'
 import BoxMatcing from '../layout/box-matching'
 import SurveyVars from '../layout/survey-vars'
+import PhotoGallery from '../photo-gallery'
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props
@@ -206,13 +207,17 @@ export default function NewBoxDetails({ formState, id, type }) {
         indicatorColor="secondary"
         centered={true}
       >
-        <Tab value={0} label="KUTU İÇERİĞİ" />
-        <Tab value={1} label="PROFİL KRİTERLERİ" />
-        <Tab value={2} label="ANKET KRİTERLERİ" />
-        <Tab value={3} label="ÖN EŞLEŞME" />
-        <Tab value={4} label="SON EŞLEŞME" />
+        <Tab value={0} label="FOTOĞRAF GALERİSİ" />
+        <Tab value={1} label="KUTU İÇERİĞİ" />
+        <Tab value={2} label="PROFİL KRİTERLERİ" />
+        <Tab value={3} label="ANKET KRİTERLERİ" />
+        <Tab value={4} label="ÖN EŞLEŞME" />
+        <Tab value={5} label="SON EŞLEŞME" />
       </Tabs>
       <TabPanel value={tabIndex} index={0}>
+        <PhotoGallery boxId={id} />
+      </TabPanel>
+      <TabPanel value={tabIndex} index={1}>
         <div className="border-2 rounded-xl border-dashed border-[#7408a6] p-10">
           <form onSubmit={handleBoxFormSubmit}>
             <h1 className="font-bold text-2xl mb-4 tracking-tihgt">
@@ -348,16 +353,16 @@ export default function NewBoxDetails({ formState, id, type }) {
           </Table>
         </div>
       </TabPanel>
-      <TabPanel value={tabIndex} index={1}>
+      <TabPanel value={tabIndex} index={2}>
         <Criterias type={2} $id={id} />
       </TabPanel>
-      <TabPanel value={tabIndex} index={2}>
+      <TabPanel value={tabIndex} index={3}>
         <SurveyVars formState={formState} boxId={id} type={type} />
       </TabPanel>
-      <TabPanel value={tabIndex} index={3}>
+      <TabPanel value={tabIndex} index={4}>
         <BoxMatcing boxId={id} type="pre-match" />
       </TabPanel>
-      <TabPanel value={tabIndex} index={4}>
+      <TabPanel value={tabIndex} index={5}>
         <BoxMatcing boxId={id} type="final-match" />
       </TabPanel>
     </Box>

@@ -9,8 +9,7 @@ import {
   Input,
   Textarea,
   Text,
-  Switch,
-  useCollator
+  Switch
 } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import StockCards from '@/components/layout/stock-cards'
@@ -154,33 +153,6 @@ function AdForm({
     StartTime: validationRule,
     EndTime: validationRule
   })
-
-  /* new shits */
-
-  const collator = useCollator({ numeric: true })
-  async function load({ signal }) {
-    const res = await fetch('https://m.dnsn.com.tr/customer', {
-      signal
-    })
-    const json = await res.json()
-    return {
-      items: json.results
-    }
-  }
-  async function sort({ items, sortDescriptor }) {
-    return {
-      items: items.sort((a, b) => {
-        let first = a[sortDescriptor.column]
-        let second = b[sortDescriptor.column]
-        let cmp = collator.compare(first, second)
-        if (sortDescriptor.direction === 'descending') {
-          cmp *= -1
-        }
-        return cmp
-      })
-    }
-  }
-  const list = useAsyncList({ load, sort })
 
   return (
     <div className="grid grid-cols-2 gap-6">
@@ -1951,7 +1923,7 @@ const CustomerManagement = ({ data }) => {
                         <ImagePicker imageType="Logo" />
                       </div>
 
-                      {singleBrand ? (
+                      {modalType != 'add' && singleBrand ? (
                         <RevisionInfo info={singleBrand.$revisionInfo} />
                       ) : null}
 
@@ -3092,7 +3064,7 @@ const CustomerManagement = ({ data }) => {
                     }
                     const { method, endpoint } =
                       submitConifguration[insideModalType]
-                    console.log(values, values.Active, values.Active === 'true')
+
                     const { data } = await axios[method](
                       `https://dene-sene.net/api/${endpoint}`,
                       {
@@ -3670,7 +3642,7 @@ const CustomerManagement = ({ data }) => {
                         <ImagePicker />
                       </div>
 
-                      {singleProduct ? (
+                      {modalType != 'add' && singleProduct ? (
                         <RevisionInfo info={singleProduct.$revisionInfo} />
                       ) : null}
 
@@ -4667,7 +4639,7 @@ const CustomerManagement = ({ data }) => {
                   }
                 }}
               >
-                {({ isSubmitting }) => (
+                {({ isSubmitting, values }) => (
                   <Form className="flex flex-col gap-3">
                     <div className="grid grid-cols-2 gap-3">
                       <Field
@@ -5045,7 +5017,7 @@ const CustomerManagement = ({ data }) => {
                       </div>
                     )}
 
-                    {singleCustomer ? (
+                    {modalType != 'add' && singleCustomer ? (
                       <RevisionInfo info={singleCustomer.$revisionInfo} />
                     ) : null}
 
