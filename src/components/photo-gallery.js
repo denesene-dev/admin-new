@@ -270,7 +270,7 @@ export default function PhotoGallery({ boxId }) {
                     <div className="relative w-[100px] h-[100px]">
                       <Link href={item.SourceURL} target="_blank">
                         <Image
-                          src={item.SourceURL}
+                          src={item.ThumbnailURL}
                           alt="img"
                           className="rounded-xl select-none object-cover"
                           fill
