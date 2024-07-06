@@ -241,8 +241,7 @@ const Surveys = () => {
             <Table.Column align="center">Anket Tipi</Table.Column>
             <Table.Column align="center">Oluşturma Tarihi</Table.Column>
             <Table.Column align="center">Oluşturan</Table.Column>
-            <Table.Column align="center">Aksiyonlar</Table.Column>{' '}
-            align='center'
+            <Table.Column align="center">Aksiyonlar</Table.Column>
           </Table.Header>
           <Table.Body>
             <Table.Row>
