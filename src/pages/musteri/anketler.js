@@ -4,12 +4,15 @@ import { Button, Input, Modal, Radio, Table, Tooltip } from '@nextui-org/react'
 
 import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
 import { useEffect, useState } from 'react'
-import { TbListDetails } from 'react-icons/tb'
+import { TbArrowBack, TbLayoutGridAdd, TbListDetails } from 'react-icons/tb'
 import { FiEdit2 } from 'react-icons/fi'
 import { MdOutlineDelete } from 'react-icons/md'
 import s from '@/styles/table.module.css'
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material'
 import axios from 'axios'
+import { toast } from 'react-toastify'
+import { PiSealQuestion, PiSealQuestionBold } from 'react-icons/pi'
+import { Controls, DotLottiePlayer } from '@dotlottie/react-player'
 
 export const getServerSideProps = async (ctx) => {
   checkCookie(ctx)
@@ -32,13 +35,45 @@ const Surveys = () => {
   const [desi, setDesi] = useState(null)
   const [brands, setBrands] = useState(null)
   const [products, setProducts] = useState(null)
+  const [questions, setQuestions] = useState(null)
   const [customerId, setCustomerId] = useState(null)
   const [brandId, setBrandId] = useState(null)
   const [productId, setProductId] = useState(null)
-  const [visible, setVisible] = useState(true)
+  const [visible, setVisible] = useState(false)
+  const [visible2, setVisible2] = useState(false)
   const [surveyType, setSurveyType] = useState('')
+  const [modalType, setModalType] = useState('questions')
+
   const closeHandler = () => {
     setVisible(false)
+    setVisible2(false)
+  }
+  const closeHandler2 = () => {
+    setVisible2(false)
+  }
+
+  const handleSurveySubmit = async (e) => {
+    try {
+      await axios.post(
+        `https://m.dnsn.com.tr/isurvey`,
+        {
+          survey_type_enum: Number(surveyType),
+          heading: surveyHeader,
+          linked_product_id: productId,
+          customer_id: customerId
+        },
+        {
+          headers: {
+            Authorization: 'Bearer ' + localStorage.getItem('apiToken-v2')
+          }
+        }
+      )
+
+      toast('Anket başarıyla oluşturuldu!')
+    } catch (err) {
+      console.error(err)
+      toast.error('Anket kaydedilemedi!')
+    }
   }
 
   const fetchData = async () => {
@@ -203,10 +238,69 @@ const Surveys = () => {
               </Radio>
             </Radio.Group>
           </div>
-          <Button color="secondary" flat>
+          <Button color="secondary" flat onClick={() => handleSurveySubmit()}>
             KAYDET
           </Button>
         </Modal.Body>
+        <Modal.Footer></Modal.Footer>
+      </Modal>
+
+      <Modal
+        width="1400px"
+        closeButton
+        aria-labelledby="modal-title"
+        open={visible2}
+        onClose={closeHandler2}
+      >
+        {modalType === 'questions' && (
+          <>
+            <div className="flex items-center justify-between px-12 mt-6">
+              <p className="font-semibold text-lg text-[#7408a6]">
+                Anket Önizleme Ekranı
+              </p>
+              <Button
+                flat
+                color="secondary"
+                icon={<TbLayoutGridAdd size={22} />}
+                onClick={() => setModalType('addQuestion')}
+              >
+                Soru Ekle
+              </Button>
+            </div>
+            {questions ? (
+              <div className="mt-4 grid grid-cols-2 gap-4 mb-4 w-full">
+                <div></div>
+              </div>
+            ) : (
+              <div className="mt-4 flex items-center justify-center text-center mb-4 w-full px-12">
+                <div className="border-2 border-solid border-[#7408a6] rounded-2xl text-center w-full p-6 flex items-center justify-center">
+                  <DotLottiePlayer
+                    className="w-[150px]"
+                    src="/lottie/nosurveyque.lottie"
+                    autoplay
+                    loop
+                  ></DotLottiePlayer>
+                  <p className="text-lg font-semibold">
+                    Bu ankete herhangi bir soru eklenmedi!
+                  </p>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+        {modalType === 'addQuestion' && (
+          <div className="items-center justify-start">
+            <Button
+              onClick={() => setModalType('questions')}
+              light
+              color="secondary"
+              className="hover:underline"
+            >
+              <TbArrowBack size={21} /> {'  '}Geri
+            </Button>
+          </div>
+        )}
+
         <Modal.Footer></Modal.Footer>
       </Modal>
 
@@ -262,6 +356,12 @@ const Surveys = () => {
                 <div
                   className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
                 >
+                  <Tooltip content="Sorular" color="secondary">
+                    <PiSealQuestionBold
+                      onClick={() => setVisible2(true)}
+                      className={`cursor-pointer text-lg inline-block transition-all text-slate-400 hover:text-purple-500 hover:scale-125 ${s['scale-onhover']}`}
+                    />
+                  </Tooltip>
                   <Tooltip content="Düzenle" color="primary">
                     <FiEdit2
                       className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
