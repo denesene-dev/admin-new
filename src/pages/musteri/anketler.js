@@ -1,6 +1,14 @@
 import Head from 'next/head'
 import Container from '@/components/layout/content'
-import { Button, Input, Modal, Radio, Table, Tooltip } from '@nextui-org/react'
+import {
+  Badge,
+  Button,
+  Input,
+  Modal,
+  Radio,
+  Table,
+  Tooltip
+} from '@nextui-org/react'
 
 import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
 import { useEffect, useState } from 'react'
@@ -11,8 +19,8 @@ import s from '@/styles/table.module.css'
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material'
 import axios from 'axios'
 import { toast } from 'react-toastify'
-import { PiSealQuestion, PiSealQuestionBold } from 'react-icons/pi'
-import { Controls, DotLottiePlayer } from '@dotlottie/react-player'
+import { PiSealQuestionBold } from 'react-icons/pi'
+import { DotLottiePlayer } from '@dotlottie/react-player'
 
 export const getServerSideProps = async (ctx) => {
   checkCookie(ctx)
@@ -32,10 +40,11 @@ const Surveys = () => {
   const t = 'Anketler'
   const pageTitle = title(t)
   const [surveyHeader, setSurveyHeader] = useState('')
+  const [surveys, setSurveys] = useState(null)
   const [desi, setDesi] = useState(null)
   const [brands, setBrands] = useState(null)
   const [products, setProducts] = useState(null)
-  const [questions, setQuestions] = useState(null)
+  const [questions, setQuestions] = useState([])
   const [customerId, setCustomerId] = useState(null)
   const [brandId, setBrandId] = useState(null)
   const [productId, setProductId] = useState(null)
@@ -44,12 +53,53 @@ const Surveys = () => {
   const [surveyType, setSurveyType] = useState('')
   const [modalType, setModalType] = useState('questions')
 
+  function displayCreationDate(d) {
+    const date = new Date(d)
+    return date.toLocaleString('tr-TR')
+  }
+
   const closeHandler = () => {
     setVisible(false)
     setVisible2(false)
+    setQuestions(null)
   }
   const closeHandler2 = () => {
     setVisible2(false)
+    setQuestions(null)
+  }
+
+  const getSurveys = async () => {
+    try {
+      const { data } = await axios.get(
+        'https://m.dnsn.com.tr/isurvey/table-data',
+        {
+          headers: {
+            Authorization: 'Bearer ' + localStorage.getItem('apiToken-v2')
+          }
+        }
+      )
+      setSurveys(data)
+    } catch (e) {
+      // handle error
+      console.error(e)
+    }
+  }
+
+  const getSurveyQuestions = async (surveyId) => {
+    try {
+      const { data } = await axios.get(
+        `https://m.dnsn.com.tr/isurvey/${surveyId}/questions`,
+        {
+          headers: {
+            Authorization: 'Bearer ' + localStorage.getItem('apiToken-v2')
+          }
+        }
+      )
+      setQuestions(data)
+    } catch (e) {
+      // handle error
+      console.error(e)
+    }
   }
 
   const handleSurveySubmit = async (e) => {
@@ -68,8 +118,9 @@ const Surveys = () => {
           }
         }
       )
-
-      toast('Anket başarıyla oluşturuldu!')
+      toast.success('Anket başarıyla oluşturuldu!')
+      setVisible(false)
+      getSurveys()
     } catch (err) {
       console.error(err)
       toast.error('Anket kaydedilemedi!')
@@ -126,6 +177,7 @@ const Surveys = () => {
 
   https: useEffect(() => {
     fetchData()
+    getSurveys()
   }, [])
 
   const [token] = findAuthToken()
@@ -267,9 +319,9 @@ const Surveys = () => {
                 Soru Ekle
               </Button>
             </div>
-            {questions ? (
+            {questions != null || questions != [] || questions != {} ? (
               <div className="mt-4 grid grid-cols-2 gap-4 mb-4 w-full">
-                <div></div>
+                <div>theres question</div>
               </div>
             ) : (
               <div className="mt-4 flex items-center justify-center text-center mb-4 w-full px-12">
@@ -289,15 +341,25 @@ const Surveys = () => {
           </>
         )}
         {modalType === 'addQuestion' && (
-          <div className="items-center justify-start">
-            <Button
-              onClick={() => setModalType('questions')}
-              light
-              color="secondary"
-              className="hover:underline"
-            >
-              <TbArrowBack size={21} /> {'  '}Geri
-            </Button>
+          <div>
+            <div className="items-center justify-start">
+              <Button
+                onClick={() => setModalType('questions')}
+                light
+                color="secondary"
+                className="hover:underline"
+              >
+                <TbArrowBack size={21} /> {'  '}Geri
+              </Button>
+            </div>
+            <div className="grid grid-cols-2 w-full items-center justify-center gap-6 px-8">
+              <div className="border-2 border-solid border-[#7408a6] rounded-2xl p-6">
+                SORU ALANI
+              </div>
+              <div className="border-2 border-dashed border-[#7408a6] rounded-2xl p-6">
+                SEÇENEK ALANI
+              </div>
+            </div>
           </div>
         )}
 
@@ -332,49 +394,93 @@ const Surveys = () => {
           <Table.Header>
             <Table.Column>Müşteri</Table.Column>
             <Table.Column align="center">Anket Adı</Table.Column>
+            <Table.Column align="center">Marka</Table.Column>
+            <Table.Column align="center">Ürün</Table.Column>
             <Table.Column align="center">Anket Tipi</Table.Column>
             <Table.Column align="center">Oluşturma Tarihi</Table.Column>
             <Table.Column align="center">Oluşturan</Table.Column>
+            <Table.Column align="center">Platform</Table.Column>
             <Table.Column align="center">Aksiyonlar</Table.Column>
           </Table.Header>
           <Table.Body>
-            <Table.Row>
-              <Table.Cell>Tony</Table.Cell>
-              <Table.Cell>
-                <div className="text-center">1</div>
-              </Table.Cell>
-              <Table.Cell>
-                <div className="text-center">2</div>
-              </Table.Cell>
-              <Table.Cell>
-                <div className="text-center">3</div>
-              </Table.Cell>
-              <Table.Cell>
-                <div className="text-center">4</div>
-              </Table.Cell>
-              <Table.Cell>
-                <div
-                  className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
-                >
-                  <Tooltip content="Sorular" color="secondary">
-                    <PiSealQuestionBold
-                      onClick={() => setVisible2(true)}
-                      className={`cursor-pointer text-lg inline-block transition-all text-slate-400 hover:text-purple-500 hover:scale-125 ${s['scale-onhover']}`}
-                    />
-                  </Tooltip>
-                  <Tooltip content="Düzenle" color="primary">
-                    <FiEdit2
-                      className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                    />
-                  </Tooltip>
-                  <Tooltip content="Sil" color="error">
-                    <MdOutlineDelete
-                      className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
-                    />
-                  </Tooltip>
-                </div>
-              </Table.Cell>
-            </Table.Row>
+            {surveys &&
+              surveys.map((survey) => (
+                <Table.Row key={survey.survey_id}>
+                  <Table.Cell>
+                    <div className="font-semibold text-[#7408a6]">
+                      {survey.customer_name}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">{survey.heading}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">{survey.brand_name}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">{survey.product_name}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">
+                      {survey.survey_type === 'Ön Anket' ? (
+                        <Badge isSquared color="success" variant="bordered">
+                          {survey.survey_type}
+                        </Badge>
+                      ) : (
+                        <Badge isSquared color="error" variant="bordered">
+                          {survey.survey_type}
+                        </Badge>
+                      )}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">
+                      {displayCreationDate(survey.created_at)}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">{survey.creatorFullName}</div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div className="text-center">
+                      {survey.userType === 'admin' ? (
+                        <Badge color="secondary" variant="flat">
+                          a.dnsn
+                        </Badge>
+                      ) : (
+                        <Badge color="warning" variant="flat">
+                          c.dnsn
+                        </Badge>
+                      )}
+                    </div>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <div
+                      className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                    >
+                      <Tooltip content="Sorular" color="secondary">
+                        <PiSealQuestionBold
+                          onClick={() => {
+                            getSurveyQuestions(survey.survey_id)
+                            setVisible2(true)
+                          }}
+                          className={`cursor-pointer text-lg inline-block transition-all text-slate-400 hover:text-purple-500 hover:scale-125 ${s['scale-onhover']}`}
+                        />
+                      </Tooltip>
+                      <Tooltip content="Düzenle" color="primary">
+                        <FiEdit2
+                          className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                        />
+                      </Tooltip>
+                      <Tooltip content="Sil" color="error">
+                        <MdOutlineDelete
+                          className={`cursor-pointer inline-block transition-all text-slate-400 text-lg hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
+                        />
+                      </Tooltip>
+                    </div>
+                  </Table.Cell>
+                </Table.Row>
+              ))}
           </Table.Body>
         </Table>
       </Container>
