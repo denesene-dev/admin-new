@@ -645,9 +645,15 @@ const Surveys = () => {
                       <option value={0} selected hidden>
                         Seçiniz
                       </option>
-                      <option value={'RADIO_BUTTON'}>Tek Cevaplı Şık</option>
-                      <option value={'CHECKBOX'}>Çok Cevaplı Şık</option>
-                      <option value={'BUTTON'}>Tek Cevaplı Buton</option>
+                      <option value={'RADIO_BUTTON'}>
+                        Tek Cevaplı Çoktan Seçmeli
+                      </option>
+                      <option value={'CHECKBOX'}>
+                        Çok Cevaplı Çoktan Seçmeli
+                      </option>
+                      <option value={'BUTTON'}>
+                        Tek Cevaplı Çoktan Seçmeli
+                      </option>
                     </select>
                   </div>
 
@@ -737,6 +743,7 @@ const Surveys = () => {
                       label="Puan"
                       placeholder="Seçenek Puanı"
                       color="secondary"
+                      type="number"
                       bordered
                       value={optionScore}
                       onChange={(e) => setOptionScore(e.target.value)}
