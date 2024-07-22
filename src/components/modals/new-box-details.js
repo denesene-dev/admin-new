@@ -10,13 +10,14 @@ import {
 } from '@mui/material'
 import { Tooltip, Button, Table, Modal, Text } from '@nextui-org/react'
 import axios from 'axios'
-import { useState, useEffect, useLayoutEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { MdOutlineDelete } from 'react-icons/md'
 import { toast } from 'react-toastify'
 import Criterias from '@/components/layout/criterias'
 import BoxMatcing from '../layout/box-matching'
 import SurveyVars from '../layout/survey-vars'
 import PhotoGallery from '../photo-gallery'
+import { log } from 'next/dist/server/typescript/utils'
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props
@@ -87,6 +88,14 @@ export default function NewBoxDetails({ formState, id, type }) {
       setSelectedProductId(null)
       setSelectedPreSurvey(null)
       setSelectedProductSurvey(null)
+
+      axios
+        .get('https://m.dnsn.com.tr/isurvey/pre-surveys', {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+          }
+        })
+        .then(({ data }) => setPreSurveys(data))
     }
   }
 
@@ -114,7 +123,7 @@ export default function NewBoxDetails({ formState, id, type }) {
         setProducts($products)
       })
 
-    axios
+    /*axios
       .get(
         `${process.env.NEXT_PUBLIC_API_URL}/GetBrandPreSurveys?brandId=undefined`
       )
@@ -128,7 +137,15 @@ export default function NewBoxDetails({ formState, id, type }) {
         }, [])
 
         setPreSurveys($preSurveys)
+      })*/
+
+    axios
+      .get('https://m.dnsn.com.tr/isurvey/pre-surveys', {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+        }
       })
+      .then(({ data }) => setPreSurveys(data))
 
     axios
       .get(
@@ -231,6 +248,7 @@ export default function NewBoxDetails({ formState, id, type }) {
                   handleAutocompleteChange(e, products, setSelectedProductId)
                 }
                 color="secondary"
+                value={selectedProductId}
                 renderInput={(params) => (
                   <TextField {...params} label="Ürün Adı" />
                 )}
@@ -239,6 +257,7 @@ export default function NewBoxDetails({ formState, id, type }) {
                 label="Adet"
                 type="number"
                 variant="outlined"
+                value={Quantity}
                 onChange={(e) => {
                   setQuantity(Number(e.target.value))
                 }}
@@ -246,6 +265,7 @@ export default function NewBoxDetails({ formState, id, type }) {
               <Autocomplete
                 disablePortal
                 options={preSurveys}
+                value={selectedPreSurvey}
                 onChange={(e) =>
                   handleAutocompleteChange(e, preSurveys, setSelectedPreSurvey)
                 }
@@ -256,6 +276,7 @@ export default function NewBoxDetails({ formState, id, type }) {
               />
               <Autocomplete
                 disablePortal
+                value={selectedProductSurvey}
                 options={productSurveys}
                 onChange={(e) =>
                   handleAutocompleteChange(
