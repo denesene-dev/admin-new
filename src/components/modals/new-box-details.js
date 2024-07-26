@@ -18,6 +18,7 @@ import BoxMatcing from '../layout/box-matching'
 import SurveyVars from '../layout/survey-vars'
 import PhotoGallery from '../photo-gallery'
 import { log } from 'next/dist/server/typescript/utils'
+import BoxContent from '@/components/custom/box-content'
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props
@@ -235,7 +236,8 @@ export default function NewBoxDetails({ formState, id, type }) {
         <PhotoGallery boxId={id} />
       </TabPanel>
       <TabPanel value={tabIndex} index={1}>
-        <div className="border-2 rounded-xl border-dashed border-[#7408a6] p-10">
+        <BoxContent id={id} />
+        {/*<div className="border-2 rounded-xl border-dashed border-[#7408a6] p-10">
           <form onSubmit={handleBoxFormSubmit}>
             <h1 className="font-bold text-2xl mb-4 tracking-tihgt">
               Kutu İçerik Ekleme Formu
@@ -372,7 +374,7 @@ export default function NewBoxDetails({ formState, id, type }) {
               ))}
             </Table.Body>
           </Table>
-        </div>
+        </div>*/}
       </TabPanel>
       <TabPanel value={tabIndex} index={2}>
         <Criterias type={2} $id={id} />

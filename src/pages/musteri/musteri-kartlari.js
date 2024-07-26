@@ -53,7 +53,7 @@ const customerValidationSchema = yup.object({
   Phone1: yup
     .string()
     .matches(/^\(5\d{2}\) \d{3}-\d{4}$/, 'Geçersiz telefon numarası')
-    .required('Lütfen bir bir telefon numarası girin')
+    .required('Lütfen bir telefon numarası girin')
 })
 
 function AdForm({

@@ -112,6 +112,11 @@ button {
   @apply bg-purple-950 hover:bg-purple-900;
 }
 
+.small-sized-collapse-title .nextui-collapse-title{
+  font-size: 14px;
+  color: #444
+}
+
 .form-err {
   @apply text-xs text-red-500 block leading-3 pt-4;
 }
