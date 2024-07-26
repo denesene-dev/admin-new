@@ -871,9 +871,9 @@ const Surveys = () => {
                         autoplay
                         loop
                       ></DotLottiePlayer>
-                      Sorunuza yeteri kadar seçenek eklediğinizde ön izleme
-                      yapabilirsiniz. Sorunuza en az iki(2) seçenek
-                      eklemelisiniz.
+                      Sorunuza Yeteri Kadar Seçenek Eklediğinizde Ön İzleme
+                      Yapabilirsiniz. Sorunuza En Az İki(2) Seçenek
+                      Eklemelisiniz.
                     </div>
                   )}
                 </div>
