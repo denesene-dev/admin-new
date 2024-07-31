@@ -3588,13 +3588,13 @@ const CustomerManagement = ({ data }) => {
                             <option value={0} selected hidden>
                               Seçiniz
                             </option>
-                            <option key={3} value={3}>
+                            <option key={1} value={1}>
                               Aktif
                             </option>
                             <option key={2} value={2}>
                               Pasif
                             </option>
-                            <option key={1} value={1}>
+                            <option key={3} value={3}>
                               Kayıp
                             </option>
                           </Field>
