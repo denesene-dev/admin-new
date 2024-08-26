@@ -133,10 +133,13 @@ const modal = ({ state, setState, item, modalType = 'add' }) => {
         }
       }
 
-      window.location.reload()
+
     } catch (e) {
       console.error(e)
-      toast.error(e.message)
+      // toast.error(e.message)
+    } finally {
+      toast.success('Başarılı!')
+      window.location.reload()
     }
   }
 
