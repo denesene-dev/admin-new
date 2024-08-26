@@ -1,0 +1,326 @@
+[
+  {
+    "id": "bursa",
+    "code": 16
+  },
+  {
+    "id": "aydin",
+    "code": 9
+  },
+  {
+    "id": "canakkale",
+    "code": 17
+  },
+  {
+    "id": "erzincan",
+    "code": 24
+  },
+  {
+    "id": "duzce",
+    "code": 81
+  },
+  {
+    "id": "corum",
+    "code": 19
+  },
+  {
+    "id": "elazig",
+    "code": 23
+  },
+  {
+    "id": "manisa",
+    "code": 45
+  },
+  {
+    "id": "gaziantep",
+    "code": 27
+  },
+  {
+    "id": "isparta",
+    "code": 32
+  },
+  {
+    "id": "edirne",
+    "code": 22
+  },
+  {
+    "id": "siirt",
+    "code": 56
+  },
+  {
+    "id": "karabuk",
+    "code": 78
+  },
+  {
+    "id": "rize",
+    "code": 53
+  },
+  {
+    "id": "van",
+    "code": 65
+  },
+  {
+    "id": "osmaniye",
+    "code": 80
+  },
+  {
+    "id": "burdur",
+    "code": 15
+  },
+  {
+    "id": "hakkari",
+    "code": 30
+  },
+  {
+    "id": "bitlis",
+    "code": 13
+  },
+  {
+    "id": "erzurum",
+    "code": 25
+  },
+  {
+    "id": "konya",
+    "code": 42
+  },
+  {
+    "id": "artvin",
+    "code": 8
+  },
+  {
+    "id": "afyonkarahisar",
+    "code": 3
+  },
+  {
+    "id": "amasya",
+    "code": 5
+  },
+  {
+    "id": "ordu",
+    "code": 52
+  },
+  {
+    "id": "bayburt",
+    "code": 69
+  },
+  {
+    "id": "gumushane",
+    "code": 29
+  },
+  {
+    "id": "kirikkale",
+    "code": 71
+  },
+  {
+    "id": "zonguldak",
+    "code": 67
+  },
+  {
+    "id": "sinop",
+    "code": 57
+  },
+  {
+    "id": "denizli",
+    "code": 20
+  },
+  {
+    "id": "sirnak",
+    "code": 73
+  },
+  {
+    "id": "mardin",
+    "code": 47
+  },
+  {
+    "id": "kirsehir",
+    "code": 40
+  },
+  {
+    "id": "mus",
+    "code": 49
+  },
+  {
+    "id": "igdir",
+    "code": 76
+  },
+  {
+    "id": "ankara",
+    "code": 6
+  },
+  {
+    "id": "cankiri",
+    "code": 18
+  },
+  {
+    "id": "istanbul",
+    "code": 34
+  },
+  {
+    "id": "sivas",
+    "code": 58
+  },
+  {
+    "id": "tunceli",
+    "code": 62
+  },
+  {
+    "id": "mersin",
+    "code": 33
+  },
+  {
+    "id": "bartin",
+    "code": 74
+  },
+  {
+    "id": "tekirdag",
+    "code": 59
+  },
+  {
+    "id": "yozgat",
+    "code": 66
+  },
+  {
+    "id": "balikesir",
+    "code": 10
+  },
+  {
+    "id": "bolu",
+    "code": 14
+  },
+  {
+    "id": "kayseri",
+    "code": 38
+  },
+  {
+    "id": "aksaray",
+    "code": 68
+  },
+  {
+    "id": "bingol",
+    "code": 12
+  },
+  {
+    "id": "sanliurfa",
+    "code": 63
+  },
+  {
+    "id": "usak",
+    "code": 64
+  },
+  {
+    "id": "hatay",
+    "code": 31
+  },
+  {
+    "id": "kastamonu",
+    "code": 37
+  },
+  {
+    "id": "bilecik",
+    "code": 11
+  },
+  {
+    "id": "samsun",
+    "code": 55
+  },
+  {
+    "id": "trabzon",
+    "code": 61
+  },
+  {
+    "id": "kars",
+    "code": 36
+  },
+  {
+    "id": "diyarbakir",
+    "code": 21
+  },
+  {
+    "id": "sakarya",
+    "code": 54
+  },
+  {
+    "id": "kocaeli",
+    "code": 41
+  },
+  {
+    "id": "nigde",
+    "code": 51
+  },
+  {
+    "id": "kutahya",
+    "code": 43
+  },
+  {
+    "id": "mugla",
+    "code": 48
+  },
+  {
+    "id": "agri",
+    "code": 4
+  },
+  {
+    "id": "nevsehir",
+    "code": 50
+  },
+  {
+    "id": "adiyaman",
+    "code": 2
+  },
+  {
+    "id": "kirklareli",
+    "code": 39
+  },
+  {
+    "id": "kilis",
+    "code": 79
+  },
+  {
+    "id": "yalova",
+    "code": 77
+  },
+  {
+    "id": "izmir",
+    "code": 35
+  },
+  {
+    "id": "ardahan",
+    "code": 75
+  },
+  {
+    "id": "giresun",
+    "code": 28
+  },
+  {
+    "id": "eskisehir",
+    "code": 26
+  },
+  {
+    "id": "karaman",
+    "code": 70
+  },
+  {
+    "id": "adana",
+    "code": 1
+  },
+  {
+    "id": "antalya",
+    "code": 7
+  },
+  {
+    "id": "batman",
+    "code": 72
+  },
+  {
+    "id": "malatya",
+    "code": 44
+  },
+  {
+    "id": "kahramanmaras",
+    "code": 46
+  },
+  {
+    "id": "tokat",
+    "code": 60
+  }
+]
