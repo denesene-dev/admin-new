@@ -63,7 +63,7 @@ const PersonalPreferences = ({ data }) => {
             onClick={() => {
               setModalType('newQuestion')
               setModalVisibility(true)
-              setSelectedItem(2)
+              setSelectedItem(54)
             }}
           >
             Soru Ekle
