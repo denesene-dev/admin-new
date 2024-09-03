@@ -153,3 +153,7 @@ export function limitString(str, maxLen = 10) {
   }
   return str
 }
+
+export function capitalizeFirstLetter(string) {
+  return string.charAt(0).toLocaleUpperCase('tr-TR') + string.slice(1)
+}

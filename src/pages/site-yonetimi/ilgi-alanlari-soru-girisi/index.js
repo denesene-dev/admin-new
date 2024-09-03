@@ -277,7 +277,7 @@ const InterestsPage = ({ data, interests }) => {
                     typeof item?.imageUrl !== 'undefined' &&
                     item.imageUrl !== null &&
                     item.imageUrl.length > 0
-                      ? manipulateURL(item.imageUrl)
+                      ? item.imageUrl
                       : ''
                   }
                 />
