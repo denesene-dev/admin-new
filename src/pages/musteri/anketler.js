@@ -21,7 +21,8 @@ import {
   TbLayoutGridAdd,
   TbListDetails,
   TbPlus,
-  TbTrash
+  TbTrash,
+  TbSwipe
 } from 'react-icons/tb'
 import { FiEdit, FiEdit2 } from 'react-icons/fi'
 import { MdOutlineDelete } from 'react-icons/md'
@@ -525,7 +526,7 @@ const Surveys = () => {
                       className={`absolute top-5 right-7 cursor-pointer inline-block transition-all text-slate-900 hover:text-red-500 hover:scale-125 ${s['scale-onhover']}`}
                     />
                     <p className="font-semibold text-start mt-4 ">
-                      &#128966; {question.question_text}
+                      <TbSwipe /> {question.question_text}
                     </p>
                     {question.component_type === 'CHECKBOX' && (
                       <div key={question.component_type} className="pb-8 mt-3">
@@ -831,14 +832,14 @@ const Surveys = () => {
                   </p>
                   {options.length < 2 && (
                     <p className="font-semibold text-start mt-2 text-lg">
-                      &#128966; Sorunuz burada ön izlenecektir.
+                      <TbSwipe /> Sorunuz burada ön izlenecektir.
                     </p>
                   )}
 
                   {optionType != '' && options.length > 1 ? (
                     <div className="p-8 border-[1px] border-solid shadow-lg mt-3 bg-white rounded-2xl border-gray-200">
                       <p className="font-semibold text-start mt-2 text-lg">
-                        &#128966; {question}
+                        <TbSwipe /> {question}
                       </p>
                       {optionType === 'CHECKBOX' && (
                         <div>

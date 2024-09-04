@@ -2,6 +2,10 @@
   transform: scale(1.2);
 }
 
+.sca-onhover:hover {
+  transform: scale(1.05);
+}
+
 .image-box {
   position: absolute;
   top: 0;
