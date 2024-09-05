@@ -145,30 +145,41 @@ export default function ProjectReviewAnalyzes() {
             </p>
             <div className="grid grid-cols-5 gap-5 px-24 pt-6 pb-8">
               {items.map((customer, i) => (
-                <div
+                <motion.div
                   key={i}
-                  onClick={() => {
-                    setSelectedCustomer(customer.CustomerId)
-                    getCustomerBrands(customer.CustomerId)
+                  initial={{ opacity: 0, scale: 0.75 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{
+                    duration: 0.5,
+                    delay: 0.1 * i
                   }}
-                  className={`p-5 border-[1px] cursor-pointer border-gray-300 ${s['sca-onhover']} transition-all border-solid rounded-2xl flex flex-col items-center justify-center`}
+                  exit={{ opacity: 0, scale: 0.75 }}
                 >
-                  <div className="relative w-[125px] h-[125px] flex items-center justify-center">
-                    <Image
-                      src={
-                        customer.Base64Logo != null
-                          ? customer.Base64Logo
-                          : '/images/logobutton.svg'
-                      }
-                      alt="cust_logo"
-                      fill
-                      className="object-contain"
-                    />
+                  <div
+                    key={i}
+                    onClick={() => {
+                      setSelectedCustomer(customer.CustomerId)
+                      getCustomerBrands(customer.CustomerId)
+                    }}
+                    className={`p-5 border-[1px] cursor-pointer border-gray-300 ${s['sca-onhover']} transition-all border-solid rounded-2xl flex flex-col items-center justify-center`}
+                  >
+                    <div className="relative w-[125px] h-[125px] flex items-center justify-center">
+                      <Image
+                        src={
+                          customer.Base64Logo != null
+                            ? customer.Base64Logo
+                            : '/images/logobutton.svg'
+                        }
+                        alt="cust_logo"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
+                    <p className="w-full text-center font-semibold text-sm">
+                      {customer.CustomerName}
+                    </p>
                   </div>
-                  <p className="w-full text-center font-semibold text-sm">
-                    {customer.CustomerName}
-                  </p>
-                </div>
+                </motion.div>
               ))}
             </div>
             <div className="flex items-center justify-center">
@@ -201,32 +212,43 @@ export default function ProjectReviewAnalyzes() {
                 <div>
                   <div className="grid grid-cols-5 gap-5 px-24 pt-6 pb-8">
                     {brands.map((brand, i) => (
-                      <div
+                      <motion.div
                         key={i}
-                        onClick={() => {
-                          getBrandLikedProducts(brand.BrandId)
-                          getOverview(brand.BrandId)
-                          getDistribution(brand.BrandId)
-                          setSelectedBrand(brand.BrandId)
+                        initial={{ opacity: 0, scale: 0.75 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{
+                          duration: 0.5,
+                          delay: 0.1 * i
                         }}
-                        className={`p-5 border-[1px] cursor-pointer border-gray-300 ${s['sca-onhover']} transition-all border-solid rounded-2xl flex flex-col items-center justify-center`}
+                        exit={{ opacity: 0, scale: 0.75 }}
                       >
-                        <div className="relative w-[125px] h-[125px] flex items-center justify-center">
-                          <Image
-                            src={
-                              brand.BrandPhoto != null
-                                ? brand.BrandPhoto
-                                : '/images/logobutton.svg'
-                            }
-                            alt="cust_logo"
-                            fill
-                            className="object-contain"
-                          />
+                        <div
+                          key={i}
+                          onClick={() => {
+                            getBrandLikedProducts(brand.BrandId)
+                            getOverview(brand.BrandId)
+                            getDistribution(brand.BrandId)
+                            setSelectedBrand(brand.BrandId)
+                          }}
+                          className={`p-5 border-[1px] cursor-pointer border-gray-300 ${s['sca-onhover']} transition-all border-solid rounded-2xl flex flex-col items-center justify-center`}
+                        >
+                          <div className="relative w-[125px] h-[125px] flex items-center justify-center">
+                            <Image
+                              src={
+                                brand.BrandPhoto != null
+                                  ? brand.BrandPhoto
+                                  : '/images/logobutton.svg'
+                              }
+                              alt="cust_logo"
+                              fill
+                              className="object-contain"
+                            />
+                          </div>
+                          <p className="w-full text-center font-semibold text-sm">
+                            {brand.BrandName}
+                          </p>
                         </div>
-                        <p className="w-full text-center font-semibold text-sm">
-                          {brand.BrandName}
-                        </p>
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 </div>
