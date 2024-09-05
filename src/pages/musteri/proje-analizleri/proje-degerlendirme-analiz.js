@@ -31,7 +31,7 @@ function Counter({ from, to }) {
     const controls = animate(from, to, {
       duration: 2,
       onUpdate(value) {
-        node.textContent = value.toFixed(0)
+        node.textContent = value
       }
     })
 
@@ -250,7 +250,10 @@ export default function ProjectReviewAnalyzes() {
                     </p>
                     <div className="p-4 w-full rounded-xl">
                       <div className="bg-white w-full rounded-xl h-16 p-4">
-                        <Counter from={0} to={overviews.active_questions} />
+                        <Counter
+                          from={0}
+                          to={Number(overviews.active_questions)}
+                        />
                       </div>
                     </div>
                   </div>
@@ -260,7 +263,10 @@ export default function ProjectReviewAnalyzes() {
                     </p>
                     <div className="p-4 w-full rounded-xl">
                       <div className="bg-white w-full rounded-xl h-16 p-4">
-                        <Counter from={0} to={overviews.unique_answers} />
+                        <Counter
+                          from={0}
+                          to={Number(overviews.unique_answers)}
+                        />
                       </div>
                     </div>
                   </div>
@@ -270,7 +276,10 @@ export default function ProjectReviewAnalyzes() {
                     </p>
                     <div className="p-4 w-full rounded-xl">
                       <div className="bg-white w-full rounded-xl h-16 p-4">
-                        <Counter from={0} to={overviews.answering_ratio} />
+                        <Counter
+                          from={0}
+                          to={Number(overviews.answering_ratio)}
+                        />
                       </div>
                     </div>
                   </div>
@@ -282,7 +291,7 @@ export default function ProjectReviewAnalyzes() {
                       <div className="bg-white w-full rounded-xl h-16 p-4">
                         <Counter
                           from={0}
-                          to={overviews.changed_answers_count}
+                          to={Number(overviews.changed_answers_count)}
                         />
                       </div>
                     </div>
