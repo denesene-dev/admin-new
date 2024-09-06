@@ -37,7 +37,7 @@ export function ISelect({
   const addNewCat = async () => {
     try {
       await axios.post(
-        `https://m.dnsn.com.tr/product/property/${fetchDetail}`,
+        `http://localhost:3333/product/property/${fetchDetail}`,
         payload,
         {
           headers: {

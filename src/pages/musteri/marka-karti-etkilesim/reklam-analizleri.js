@@ -63,19 +63,24 @@ export default function AdAnalyzes() {
   }, [page, customers])
 
   const getCustomers = async () => {
-    const { data } = await axios.get('https://m.dnsn.com.tr/customer')
+    const { data } = await axios.get('http://localhost:3333/customer')
     setCustomers(data)
   }
   const getCustomerClicks = async (customerId) => {
     const { data } = await axios.get(
-      `https://m.dnsn.com.tr/anlx/ads/clicks/all?customerId=${customerId}`
+      `http://localhost:3333/anlx/ads/clicks/all?customerId=${customerId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+        }
+      }
     )
     setClicks(data)
   }
 
   const getGraphData = async (customerId) => {
     const { data } = await axios.get(
-      `https://m.dnsn.com.tr/anlx/ads/socials/all?customerId=${customerId}`,
+      `http://localhost:3333/anlx/ads/socials/all?customerId=${customerId}`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`

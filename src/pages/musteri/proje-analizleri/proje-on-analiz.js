@@ -25,7 +25,7 @@ export default function ProjectPreAnalyzes() {
   }, [page, customers])
 
   const getCustomers = async () => {
-    const { data } = await axios.get('https://m.dnsn.com.tr/customer')
+    const { data } = await axios.get('http://localhost:3333/customer')
     setCustomers(data)
   }
 

@@ -65,19 +65,19 @@ export default function ProjectReviewAnalyzes() {
   }, [page, customers])
 
   const getCustomers = async () => {
-    const { data } = await axios.get('https://m.dnsn.com.tr/customer')
+    const { data } = await axios.get('http://localhost:3333/customer')
     setCustomers(data)
   }
   const getCustomerBrands = async (customerId) => {
     const { data } = await axios.get(
-      `https://m.dnsn.com.tr/customer/${customerId}/brands`
+      `http://localhost:3333/customer/${customerId}/brands`
     )
     setBrands(data)
   }
 
   const getOverview = async (brandId) => {
     const { data } = await axios.get(
-      `https://m.dnsn.com.tr/analytics/brand/${brandId}/surveys/overview`,
+      `http://localhost:3333/analytics/brand/${brandId}/surveys/overview`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
@@ -89,7 +89,7 @@ export default function ProjectReviewAnalyzes() {
 
   const getBrandLikedProducts = async (brandId) => {
     const { data } = await axios.get(
-      `https://m.dnsn.com.tr/analytics/brand/${brandId}/most-liked-products`,
+      `http://localhost:3333/analytics/brand/${brandId}/most-liked-products`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
@@ -101,7 +101,7 @@ export default function ProjectReviewAnalyzes() {
 
   const getDistribution = async (brandId) => {
     const { data } = await axios.get(
-      `https://m.dnsn.com.tr/analytics/brand/${brandId}/surveys/answer-distribution`,
+      `http://localhost:3333/analytics/brand/${brandId}/surveys/answer-distribution`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`

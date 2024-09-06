@@ -131,7 +131,7 @@ const Surveys = () => {
   const getSurveys = async () => {
     try {
       const { data } = await axios.get(
-        'https://m.dnsn.com.tr/isurvey/table-data',
+        'http://localhost:3333/isurvey/table-data',
         {
           headers: {
             Authorization: 'Bearer ' + localStorage.getItem('apiToken-v2')
@@ -148,7 +148,7 @@ const Surveys = () => {
   const getSurveyQuestions = async (surveyId) => {
     try {
       const { data } = await axios.get(
-        `https://m.dnsn.com.tr/isurvey/${surveyId}/questions`,
+        `http://localhost:3333/isurvey/${surveyId}/questions`,
         {
           headers: {
             Authorization: 'Bearer ' + localStorage.getItem('apiToken-v2')
@@ -165,7 +165,7 @@ const Surveys = () => {
   const handleSurveySubmit = async (e) => {
     try {
       await axios.post(
-        `https://m.dnsn.com.tr/isurvey`,
+        `http://localhost:3333/isurvey`,
         {
           survey_type_enum: Number(surveyType),
           heading: surveyHeader,
@@ -190,7 +190,7 @@ const Surveys = () => {
   const handleSurveyUpdate = async () => {
     try {
       await axios.put(
-        `https://m.dnsn.com.tr/isurvey/${surveyId}`,
+        `http://localhost:3333/isurvey/${surveyId}`,
         {
           survey_type_enum: Number(surveyType),
           heading: surveyHeader,
@@ -213,7 +213,7 @@ const Surveys = () => {
 
   const handleSurveyDelete = async () => {
     try {
-      await axios.delete(`https://m.dnsn.com.tr/isurvey/${surveyId}`, {
+      await axios.delete(`http://localhost:3333/isurvey/${surveyId}`, {
         headers: {
           Authorization: 'Bearer ' + localStorage.getItem('apiToken-v2')
         }
@@ -230,7 +230,7 @@ const Surveys = () => {
   const addQuestion = async () => {
     try {
       await axios.post(
-        `https://m.dnsn.com.tr/isurvey/${surveyId}/question`,
+        `http://localhost:3333/isurvey/${surveyId}/question`,
         {
           question_text: question,
           options_arr: options,
@@ -259,7 +259,7 @@ const Surveys = () => {
   const handleQuestionDelete = async () => {
     try {
       await axios.delete(
-        `https://m.dnsn.com.tr/isurvey/question/${questionId}`,
+        `http://localhost:3333/isurvey/question/${questionId}`,
         {
           headers: {
             Authorization: 'Bearer ' + localStorage.getItem('apiToken-v2')
@@ -277,7 +277,7 @@ const Surveys = () => {
 
   const fetchData = async () => {
     try {
-      const { data } = await axios.get('https://m.dnsn.com.tr/customer', {
+      const { data } = await axios.get('http://localhost:3333/customer', {
         headers: {
           Authorization: 'Bearer ' + localStorage.getItem('apiToken-v2')
         }
@@ -292,7 +292,7 @@ const Surveys = () => {
   const fetchBrandData = async (customerId) => {
     try {
       const { data } = await axios.get(
-        `https://m.dnsn.com.tr/customer/${customerId}/brands`,
+        `http://localhost:3333/customer/${customerId}/brands`,
         {
           headers: {
             Authorization: 'Bearer ' + localStorage.getItem('apiToken-v2')
@@ -309,7 +309,7 @@ const Surveys = () => {
   const fetchProductData = async (brandId) => {
     try {
       const { data } = await axios.get(
-        `https://m.dnsn.com.tr/brand/${brandId}/products`,
+        `http://localhost:3333/brand/${brandId}/products`,
         {
           headers: {
             Authorization: 'Bearer ' + localStorage.getItem('apiToken-v2')
@@ -788,7 +788,7 @@ const Surveys = () => {
                                 if (modalType === 'editQuestion') {
                                   try {
                                     axios.delete(
-                                      `https://m.dnsn.com.tr/isurvey/${questionId}/${option.id}`,
+                                      `http://localhost:3333/isurvey/${questionId}/${option.id}`,
                                       {
                                         headers: {
                                           Authorization:

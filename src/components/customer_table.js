@@ -22,7 +22,7 @@ export default function CustomerTable({ onRowEdit }) {
 
   const list = useAsyncList({
     async load({ signal }) {
-      const res = await fetch('https://m.dnsn.com.tr/customer', {
+      const res = await fetch('http://localhost:3333/customer', {
         signal
       })
       return { items: await res.json() }
@@ -48,7 +48,7 @@ export default function CustomerTable({ onRowEdit }) {
       event.preventDefault()
       setSearching(true)
       try {
-        const { data } = await axios.get('https://m.dnsn.com.tr/customer')
+        const { data } = await axios.get('http://localhost:3333/customer')
         const results = data.filter((customer) => {
           const lcCustomerName = customer.CustomerName.toLowerCase()
           const lcSearchQuery = searchQuery.toLowerCase()
