@@ -2,8 +2,8 @@ import { ISelect, ISelectProvider, SubmitButton, Wrapper } from './iSelect'
 
 const ProductCategory = ({ productId }) => (
   <ISelectProvider
-    defaultOptionsUri={`http://localhost:3333/product/${productId}/property`}
-    optionsUri="http://localhost:3333/product/properties?scope=all"
+    defaultOptionsUri={`https://m.dnsn.com.tr/product/${productId}/property`}
+    optionsUri="https://m.dnsn.com.tr/product/properties?scope=all"
     mainId={productId}
   >
     <Wrapper title="Ürün Kategorilerini Düzenle">
@@ -150,7 +150,7 @@ const ProductCategory = ({ productId }) => (
       />
     </Wrapper>
 
-    <SubmitButton formDataPostUri="http://localhost:3333/product/:mainId/property" />
+    <SubmitButton formDataPostUri="https://m.dnsn.com.tr/product/:mainId/property" />
   </ISelectProvider>
 )
 

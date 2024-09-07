@@ -128,7 +128,7 @@ export default function BoxContent({ id }) {
   const getBoxContent = useCallback(async () => {
     try {
       const { data } = await axios.get(
-        `http://localhost:3333/isurvey/admin/${id}/box-content`,
+        `https://m.dnsn.com.tr/isurvey/admin/${id}/box-content`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
@@ -156,7 +156,7 @@ export default function BoxContent({ id }) {
       }))
 
       await axios.post(
-        `http://localhost:3333/isurvey/admin/${id}/box-content/save`,
+        `https://m.dnsn.com.tr/isurvey/admin/${id}/box-content/save`,
         { items },
         {
           headers: {
@@ -176,7 +176,7 @@ export default function BoxContent({ id }) {
   const getSurveys = useCallback(async (productId) => {
     try {
       const { data: preSurveys } = await axios.get(
-        `http://localhost:3333/isurvey/admin/product/${productId}/unredeemed-pre-surveys`,
+        `https://m.dnsn.com.tr/isurvey/admin/product/${productId}/unredeemed-pre-surveys`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
@@ -184,7 +184,7 @@ export default function BoxContent({ id }) {
         }
       )
       const { data: productSurveys } = await axios.get(
-        `http://localhost:3333/isurvey/admin/product/${productId}/unredeemed-product-surveys`,
+        `https://m.dnsn.com.tr/isurvey/admin/product/${productId}/unredeemed-product-surveys`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
@@ -200,7 +200,7 @@ export default function BoxContent({ id }) {
 
   useEffect(() => {
     axios
-      .get('http://localhost:3333/isurvey/admin/products', {
+      .get('https://m.dnsn.com.tr/isurvey/admin/products', {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
         }

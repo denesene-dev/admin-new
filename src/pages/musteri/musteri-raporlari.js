@@ -181,7 +181,7 @@ const CustomerManagement = ({ data }) => {
   }
 
   const getCustomers = async (districtId) => {
-    const { data } = await axios.get(`http://localhost:3333/customer`, {
+    const { data } = await axios.get(`https://m.dnsn.com.tr/customer`, {
       headers: {
         Authorization: 'Bearer ' + token
       }

@@ -31,7 +31,7 @@ function Counter({ from, to }) {
     const controls = animate(from, to, {
       duration: 2,
       onUpdate(value) {
-        node.textContent = value
+        node.textContent = value.toFixed(0)
       }
     })
 
@@ -65,19 +65,19 @@ export default function ProjectReviewAnalyzes() {
   }, [page, customers])
 
   const getCustomers = async () => {
-    const { data } = await axios.get('http://localhost:3333/customer')
+    const { data } = await axios.get('https://m.dnsn.com.tr/customer')
     setCustomers(data)
   }
   const getCustomerBrands = async (customerId) => {
     const { data } = await axios.get(
-      `http://localhost:3333/customer/${customerId}/brands`
+      `https://m.dnsn.com.tr/customer/${customerId}/brands`
     )
     setBrands(data)
   }
 
   const getOverview = async (brandId) => {
     const { data } = await axios.get(
-      `http://localhost:3333/analytics/brand/${brandId}/surveys/overview`,
+      `https://m.dnsn.com.tr/analytics/brand/${brandId}/surveys/overview`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
@@ -89,7 +89,7 @@ export default function ProjectReviewAnalyzes() {
 
   const getBrandLikedProducts = async (brandId) => {
     const { data } = await axios.get(
-      `http://localhost:3333/analytics/brand/${brandId}/most-liked-products`,
+      `https://m.dnsn.com.tr/analytics/brand/${brandId}/most-liked-products`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
@@ -101,7 +101,7 @@ export default function ProjectReviewAnalyzes() {
 
   const getDistribution = async (brandId) => {
     const { data } = await axios.get(
-      `http://localhost:3333/analytics/brand/${brandId}/surveys/answer-distribution`,
+      `https://m.dnsn.com.tr/analytics/brand/${brandId}/surveys/answer-distribution`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
@@ -387,7 +387,7 @@ export default function ProjectReviewAnalyzes() {
                   {distribution &&
                     distribution.map((option, index) => (
                       <Chart
-                        className="min-h-[400px]"
+                        className="min-h-[600px]"
                         option={option}
                         key={index}
                       />

@@ -63,19 +63,19 @@ export default function SalesAnalyzes() {
   }, [page, customers])
 
   const getCustomers = async () => {
-    const { data } = await axios.get('http://localhost:3333/customer')
+    const { data } = await axios.get('https://m.dnsn.com.tr/customer')
     setCustomers(data)
   }
   const getCustomerBrands = async (customerId) => {
     const { data } = await axios.get(
-      `http://localhost:3333/customer/${customerId}/brands`
+      `https://m.dnsn.com.tr/customer/${customerId}/brands`
     )
     setBrands(data)
   }
 
   const getGraphData = async (brandId) => {
     const { data } = await axios.get(
-      `http://localhost:3333/anlx/${brandId}/affiliate-link-clicks`,
+      `https://m.dnsn.com.tr/anlx/${brandId}/affiliate-link-clicks`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`

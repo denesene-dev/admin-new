@@ -5,11 +5,20 @@ import { useEffect, useMemo, useState } from 'react'
 import { apiUrl, checkCookie, findAuthToken, title } from '@/utils'
 import Container from '@/components/layout/content'
 import s from '@/styles/table.module.css'
+import Chart from 'echarts-for-react'
+import {
+  MotionValue,
+  animate,
+  motion,
+  useSpring,
+  useTransform
+} from 'framer-motion'
 
-export default function ProjectPreAnalyzes() {
+export default function ProjectSurveyAnalyzes() {
   const [customers, setCustomers] = useState([])
+  const [graphData, setGraphData] = useState(null)
   const [selectedCustomer, setSelectedCustomer] = useState(0)
-  const t = 'Proje Ön Analizi'
+  const t = 'Proje Süreç Analizi'
   const pageTitle = title(t)
 
   const [page, setPage] = useState(1)
@@ -25,8 +34,19 @@ export default function ProjectPreAnalyzes() {
   }, [page, customers])
 
   const getCustomers = async () => {
-    const { data } = await axios.get('http://localhost:3333/customer')
+    const { data } = await axios.get('https://m.dnsn.com.tr/customer')
     setCustomers(data)
+  }
+  const getGraphData = async (customerId) => {
+    const { data } = await axios.get(
+      `https://m.dnsn.com.tr/anlx/pre-survey/pie?customerId=${customerId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+        }
+      }
+    )
+    setGraphData(Object.entries(data))
   }
 
   useEffect(() => {
@@ -63,29 +83,40 @@ export default function ProjectPreAnalyzes() {
             </p>
             <div className="grid grid-cols-5 gap-5 px-24 pt-6 pb-8">
               {items.map((customer, i) => (
-                <div
+                <motion.div
                   key={i}
-                  onClick={() => {
-                    setSelectedCustomer(customer.CustomerId)
+                  initial={{ opacity: 0, scale: 0.75 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{
+                    duration: 0.5,
+                    delay: 0.1 * i
                   }}
-                  className={`p-5 border-[1px] cursor-pointer border-gray-300 ${s['sca-onhover']} transition-all border-solid rounded-2xl flex flex-col items-center justify-center`}
+                  exit={{ opacity: 0, scale: 0.75 }}
                 >
-                  <div className="relative w-[125px] h-[125px] flex items-center justify-center">
-                    <Image
-                      src={
-                        customer.Base64Logo != null
-                          ? customer.Base64Logo
-                          : '/images/logobutton.svg'
-                      }
-                      alt="cust_logo"
-                      fill
-                      className="object-contain"
-                    />
+                  <div
+                    onClick={() => {
+                      setSelectedCustomer(customer.CustomerId)
+                      getGraphData(customer.CustomerId)
+                    }}
+                    className={`p-5 border-[1px] cursor-pointer border-gray-300 ${s['sca-onhover']} transition-all border-solid rounded-2xl flex flex-col items-center justify-center`}
+                  >
+                    <div className="relative w-[125px] h-[125px] flex items-center justify-center">
+                      <Image
+                        src={
+                          customer.Base64Logo != null
+                            ? customer.Base64Logo
+                            : '/images/logobutton.svg'
+                        }
+                        alt="cust_logo"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
+                    <p className="w-full text-center font-semibold text-sm">
+                      {customer.CustomerName}
+                    </p>
                   </div>
-                  <p className="w-full text-center font-semibold text-sm">
-                    {customer.CustomerName}
-                  </p>
-                </div>
+                </motion.div>
               ))}
             </div>
             <div className="flex items-center justify-center">
@@ -99,10 +130,46 @@ export default function ProjectPreAnalyzes() {
             </div>
           </div>
         ) : (
-          <div>
-            <Button onClick={() => setSelectedCustomer(0)}>Geri</Button>
-            kıyar
-          </div>
+          <>
+            <div>
+              <Button
+                size="sm"
+                color="secondary"
+                onClick={() => {
+                  setSelectedCustomer(0)
+                  setGraphData(null)
+                }}
+              >
+                Geri
+              </Button>
+            </div>
+            <div>
+              {graphData != null ? (
+                graphData.map(([surveyName, options], i) => (
+                  <div key={i}>
+                    <p className="text-2xl font-semibold mb-12 text-[#7408a6] w-full text-center">
+                      {surveyName}
+                    </p>
+                    <div className="grid grid-cols-2 gap-3">
+                      {options.map((option, j) => (
+                        <Chart
+                          className="min-h-[600px]"
+                          option={option}
+                          key={j}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <>
+                  <div className="border-2 border-dasher border-[#7408a6] rounded-2xl p-8 text-center font-semibold">
+                    Bu markaya ait herhangi bir ön anket analizine ulaşılamadı!
+                  </div>
+                </>
+              )}
+            </div>
+          </>
         )}
       </Container>
     </>

@@ -54,7 +54,7 @@ function UploadPhotoModal({ open, closeHandler, boxId }) {
 
       // Make the POST request
       const response = await axios.post(
-        `http://localhost:3333/box/${boxId}/photo-gallery/upload`,
+        `https://m.dnsn.com.tr/box/${boxId}/photo-gallery/upload`,
         formData,
         {
           headers: {
@@ -149,7 +149,7 @@ export default function PhotoGallery({ boxId }) {
       setIsLoading(true)
       try {
         const { data } = await axios.get(
-          `http://localhost:3333/box/${boxId}/photo-gallery/photos`,
+          `https://m.dnsn.com.tr/box/${boxId}/photo-gallery/photos`,
           {
             headers: {
               Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
@@ -189,7 +189,7 @@ export default function PhotoGallery({ boxId }) {
   const handleRemove = async () => {
     try {
       const { data } = await axios.delete(
-        `http://localhost:3333/box/photo-gallery/${photoId}`,
+        `https://m.dnsn.com.tr/box/photo-gallery/${photoId}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`

@@ -15,6 +15,7 @@ import {
   useSpring,
   useTransform
 } from 'framer-motion'
+import { TbClick } from 'react-icons/tb'
 
 const ratingStyles = {
   itemShapes: Heart,
@@ -31,7 +32,7 @@ function Counter({ from, to }) {
     const controls = animate(from, to, {
       duration: 2,
       onUpdate(value) {
-        node.textContent = value
+        node.textContent = value.toFixed(0)
       }
     })
 
@@ -63,12 +64,12 @@ export default function AdAnalyzes() {
   }, [page, customers])
 
   const getCustomers = async () => {
-    const { data } = await axios.get('http://localhost:3333/customer')
+    const { data } = await axios.get('https://m.dnsn.com.tr/customer')
     setCustomers(data)
   }
   const getCustomerClicks = async (customerId) => {
     const { data } = await axios.get(
-      `http://localhost:3333/anlx/ads/clicks/all?customerId=${customerId}`,
+      `https://m.dnsn.com.tr/anlx/ads/clicks/all?customerId=${customerId}`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
@@ -80,7 +81,7 @@ export default function AdAnalyzes() {
 
   const getGraphData = async (customerId) => {
     const { data } = await axios.get(
-      `http://localhost:3333/anlx/ads/socials/all?customerId=${customerId}`,
+      `https://m.dnsn.com.tr/anlx/ads/socials/all?customerId=${customerId}`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
@@ -183,6 +184,18 @@ export default function AdAnalyzes() {
                 >
                   Geri
                 </Button>
+              </div>
+              <div className="flex mt-4 flex-row max-w-[490px] justify-center items-center p-2 shadow-lg rounded-lg mb-16 gap-8 bg-[#7408a6]">
+                <p className="text-white">
+                  <TbClick size={34} />
+                </p>
+                <p className="text-white">
+                  Reklam Üzerinden Marka/Ürün
+                  <br /> Sayfası İnceleme Sayısı
+                </p>
+                <p className="text-2xl bg-white rounded-lg font-semibold min-w-[65px] text-center py-4 px-6">
+                  <Counter from={0} to={Number(clicks.count)} />
+                </p>
               </div>
 
               <div className="p-16">

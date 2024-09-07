@@ -74,7 +74,7 @@ function AdForm({
     setIsLoading(true)
     try {
       const { data } = await axios.get(
-        `http://localhost:3333/advertisements/${
+        `https://m.dnsn.com.tr/advertisements/${
           isProduct ? 'product' : 'brand'
         }/${item.__id}/assets`,
         {
@@ -114,7 +114,7 @@ function AdForm({
 
     try {
       await axios.post(
-        `http://localhost:3333/advertisements/brand/upload/${
+        `https://m.dnsn.com.tr/advertisements/brand/upload/${
           adType == 1 ? 'image' : 'video'
         }`,
         formData,
@@ -196,7 +196,7 @@ function AdForm({
             delete postData.ShownPages
 
             const { data } = await axios[type === 'create' ? 'post' : 'put'](
-              `http://localhost:3333/advertisements/${
+              `https://m.dnsn.com.tr/advertisements/${
                 isProduct ? 'product' : 'brand'
               }/${type === 'create' ? 'new' : adId}`,
               postData,
@@ -450,7 +450,7 @@ function AdForm({
                           >
                             <Tooltip content="İçeriğe Git" color="primary">
                               <Link
-                                href={`http://localhost:3333/${item.SourcePath.substring(
+                                href={`https://m.dnsn.com.tr/${item.SourcePath.substring(
                                   8
                                 )}`}
                                 target="__blank"
@@ -553,7 +553,7 @@ function AdvertisementManager({ brandId, isProduct }) {
     setLoading(true)
     try {
       const { data } = await axios.get(
-        `http://localhost:3333/advertisements/${
+        `https://m.dnsn.com.tr/advertisements/${
           isProduct ? 'product' : 'brand'
         }/${brandId}/admin`,
         {
@@ -934,7 +934,7 @@ const CustomerManagement = ({ data }) => {
 
     try {
       const { data } = await axios.post(
-        'http://localhost:3333/product/promotion',
+        'https://m.dnsn.com.tr/product/promotion',
         formData,
         {
           headers: {
@@ -1015,7 +1015,7 @@ const CustomerManagement = ({ data }) => {
   const getOptionsForTrieds = async () => {
     try {
       const { data } = await axios.get(
-        `http://localhost:3333/product/properties?scope=all`
+        `https://m.dnsn.com.tr/product/properties?scope=all`
       )
       setTriedOps(data)
     } catch (e) {
@@ -1026,7 +1026,7 @@ const CustomerManagement = ({ data }) => {
   const getPromotionProps = async () => {
     try {
       const { data } = await axios.get(
-        `http://localhost:3333/product/promotion/${singleProduct.ProductId}`
+        `https://m.dnsn.com.tr/product/promotion/${singleProduct.ProductId}`
       )
       setPromotionProps(data)
     } catch (e) {
@@ -1043,7 +1043,7 @@ const CustomerManagement = ({ data }) => {
 
   const getCustomerBrands = async () => {
     const { data } = await axios.get(
-      `http://localhost:3333/customer/${singleCustomer.CustomerId}/brands`,
+      `https://m.dnsn.com.tr/customer/${singleCustomer.CustomerId}/brands`,
       {
         headers: {
           Authorization: 'Bearer ' + token
@@ -1102,28 +1102,28 @@ const CustomerManagement = ({ data }) => {
 
   const getBrandSurveyQues = async () => {
     const { data } = await axios.get(
-      `http://localhost:3333/survey/brand/${singleBrand?.BrandId}`
+      `https://m.dnsn.com.tr/survey/brand/${singleBrand?.BrandId}`
     )
     setBrandSurveyQues(data)
   }
 
   const getProductSurveyQues = async () => {
     const { data } = await axios.get(
-      `http://localhost:3333/survey/product/${singleProduct?.ProductId}`
+      `https://m.dnsn.com.tr/survey/product/${singleProduct?.ProductId}`
     )
     setProductSurveyQues(data)
   }
 
   const getBrandSTKs = async () => {
     const { data } = await axios.get(
-      `http://localhost:3333/collaboration/${singleBrand?.BrandId}/brand`
+      `https://m.dnsn.com.tr/collaboration/${singleBrand?.BrandId}/brand`
     )
     setBrandSTKs(data)
   }
 
   const getProductSTKs = async () => {
     const { data } = await axios.get(
-      `http://localhost:3333/collaboration/${singleProduct?.ProductId}/product`
+      `https://m.dnsn.com.tr/collaboration/${singleProduct?.ProductId}/product`
     )
     setProductSTKs(data)
   }
@@ -1131,7 +1131,7 @@ const CustomerManagement = ({ data }) => {
   const addBrandSTKCollab = async () => {
     try {
       await axios.post(
-        `http://localhost:3333/collaboration/${singleBrand?.BrandId}/brand`,
+        `https://m.dnsn.com.tr/collaboration/${singleBrand?.BrandId}/brand`,
         {
           BrandId: singleBrand?.BrandId,
           STKid: collabSTK
@@ -1152,7 +1152,7 @@ const CustomerManagement = ({ data }) => {
   const addBrandSurveyQuestion = async () => {
     try {
       await axios.post(
-        `http://localhost:3333/survey/brand/${singleBrand?.BrandId}`,
+        `https://m.dnsn.com.tr/survey/brand/${singleBrand?.BrandId}`,
         {
           Question: surveyQuestion,
           Options: brandSurveyOptions,
@@ -1170,7 +1170,7 @@ const CustomerManagement = ({ data }) => {
   const addProductSurveyQuestion = async () => {
     try {
       await axios.post(
-        `http://localhost:3333/survey/product/${singleProduct.ProductId}`,
+        `https://m.dnsn.com.tr/survey/product/${singleProduct.ProductId}`,
         {
           Question: surveyQuestion,
           Options: brandSurveyOptions,
@@ -1187,7 +1187,7 @@ const CustomerManagement = ({ data }) => {
 
   const editSurveyQuestion = async () => {
     try {
-      await axios.put(`http://localhost:3333/survey/${deleteSurveyQuestion}`, {
+      await axios.put(`https://m.dnsn.com.tr/survey/${deleteSurveyQuestion}`, {
         Question: surveyQuestion,
         Options: brandSurveyOptions,
         IsActive: questionActivity
@@ -1204,7 +1204,7 @@ const CustomerManagement = ({ data }) => {
   const addProductSTKCollab = async () => {
     try {
       await axios.post(
-        `http://localhost:3333/collaboration/${singleProduct?.ProductId}/product`,
+        `https://m.dnsn.com.tr/collaboration/${singleProduct?.ProductId}/product`,
         {
           BrandId: singleBrand.BrandId,
           ProductId: singleProduct?.ProductId,
@@ -1225,7 +1225,7 @@ const CustomerManagement = ({ data }) => {
 
   const removeSurveyQuestion = async () => {
     try {
-      await axios.delete(`http://localhost:3333/survey/${deleteSurveyQuestion}`)
+      await axios.delete(`https://m.dnsn.com.tr/survey/${deleteSurveyQuestion}`)
       toast.success('Değerlendirme Sorusu başarıyla kaldırıldı!')
       setVisible4(false)
       getBrandSurveyQues()
@@ -1239,7 +1239,7 @@ const CustomerManagement = ({ data }) => {
   const removeCollabSTK = async () => {
     try {
       await axios.delete(
-        `http://localhost:3333/collaboration/${deleteCollabSTK}`
+        `https://m.dnsn.com.tr/collaboration/${deleteCollabSTK}`
       )
       toast.success('STK İşbirliği başarıyla kaldırıldı!')
       setVisible4(false)
@@ -1280,7 +1280,7 @@ const CustomerManagement = ({ data }) => {
 
   const getCustomerContacts = async (customerId) => {
     const { data } = await axios.get(
-      `http://localhost:3333/customer/${customerId}/contacts`,
+      `https://m.dnsn.com.tr/customer/${customerId}/contacts`,
       {
         headers: {
           Authorization: 'Bearer ' + token
@@ -1292,7 +1292,7 @@ const CustomerManagement = ({ data }) => {
 
   const getCustomerProducts = async (customerId) => {
     const { data } = await axios.get(
-      `http://localhost:3333/customer/${customerId}/products`,
+      `https://m.dnsn.com.tr/customer/${customerId}/products`,
       {
         headers: {
           Authorization: 'Bearer ' + token
@@ -1304,7 +1304,7 @@ const CustomerManagement = ({ data }) => {
 
   const getBrandProducts = async (brandId) => {
     const { data } = await axios.get(
-      `http://localhost:3333/brand/${brandId}/products`,
+      `https://m.dnsn.com.tr/brand/${brandId}/products`,
       {
         headers: {
           Authorization: 'Bearer ' + token
@@ -1386,7 +1386,7 @@ const CustomerManagement = ({ data }) => {
   }
 
   const getCustomers = async () => {
-    const { data } = await axios.get('http://localhost:3333/customer')
+    const { data } = await axios.get('https://m.dnsn.com.tr/customer')
     setCustomers(data)
   }
 
@@ -1433,7 +1433,7 @@ const CustomerManagement = ({ data }) => {
                 onClick={async () => {
                   try {
                     const { data } = await axios.get(
-                      `http://localhost:3333/product/links/${singleProduct.ProductId}`,
+                      `https://m.dnsn.com.tr/product/links/${singleProduct.ProductId}`,
                       {
                         headers: {
                           Authorization: `Bearer ${localStorage['apiToken-v2']}`
@@ -1504,7 +1504,7 @@ const CustomerManagement = ({ data }) => {
                 onClick={async () => {
                   try {
                     const { data } = await axios.get(
-                      `http://localhost:3333/brand/links/${singleBrand.BrandId}`
+                      `https://m.dnsn.com.tr/brand/links/${singleBrand.BrandId}`
                     )
 
                     setAmazonLink(data.AmazonLink)
@@ -1626,7 +1626,7 @@ const CustomerManagement = ({ data }) => {
                         }
 
                         const { data } = await axios[method](
-                          `http://localhost:3333/${endpoint}`,
+                          `https://m.dnsn.com.tr/${endpoint}`,
                           {
                             ...values,
                             StatusId: Number(values.StatusId),
@@ -1658,7 +1658,7 @@ const CustomerManagement = ({ data }) => {
                           )
 
                           await axios.put(
-                            `http://localhost:3333/brand/${
+                            `https://m.dnsn.com.tr/brand/${
                               insideModalType === 'addBrand'
                                 ? data.id
                                 : singleBrand.BrandId
@@ -2143,7 +2143,7 @@ const CustomerManagement = ({ data }) => {
                     onClick={async () => {
                       try {
                         const { data } = await axios.post(
-                          `http://localhost:3333/brand/links/${singleBrand.BrandId}`,
+                          `https://m.dnsn.com.tr/brand/links/${singleBrand.BrandId}`,
                           {
                             AmazonLink: amazonLink,
                             TrendyolLink: trendyolLink,
@@ -3373,7 +3373,7 @@ const CustomerManagement = ({ data }) => {
                           submitConifguration[insideModalType]
 
                         const { data } = await axios[method](
-                          `http://localhost:3333${endpoint}`,
+                          `https://m.dnsn.com.tr${endpoint}`,
                           {
                             ...values,
                             StatusId: Number(values.StatusId),
@@ -3413,7 +3413,7 @@ const CustomerManagement = ({ data }) => {
                           )
 
                           await axios.put(
-                            `http://localhost:3333/product/${
+                            `https://m.dnsn.com.tr/product/${
                               insideModalType === 'addProduct'
                                 ? data.id
                                 : singleProduct.ProductId
@@ -3695,7 +3695,7 @@ const CustomerManagement = ({ data }) => {
                     onClick={async () => {
                       try {
                         const { data } = await axios.post(
-                          `http://localhost:3333/product/links/${singleProduct.ProductId}`,
+                          `https://m.dnsn.com.tr/product/links/${singleProduct.ProductId}`,
                           {
                             AmazonLink: amazonLink,
                             TrendyolLink: trendyolLink,
@@ -4103,7 +4103,7 @@ const CustomerManagement = ({ data }) => {
                         }
 
                         await axios.put(
-                          `http://localhost:3333/product/promotion/props/${singleProduct.ProductId}`,
+                          `https://m.dnsn.com.tr/product/promotion/props/${singleProduct.ProductId}`,
                           requestBody
                         )
                         toast.success('Değişiklikler başarıyla kaydedildi!')
@@ -4602,11 +4602,11 @@ const CustomerManagement = ({ data }) => {
                     const config = {
                       add: {
                         method: 'post',
-                        url: 'http://localhost:3333/customer'
+                        url: 'https://m.dnsn.com.tr/customer'
                       },
                       edit: {
                         method: 'put',
-                        url: `http://localhost:3333/customer/${editCustomerId}`
+                        url: `https://m.dnsn.com.tr/customer/${editCustomerId}`
                       }
                     }
                     const requestConfig = config[modalType]

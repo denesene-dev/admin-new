@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const QuonBankClient = axios.create({
-  baseURL: 'http://localhost:3333/v1/quonbank'
+  baseURL: 'https://m.dnsn.com.tr/v1/quonbank'
 })
 
 QuonBankClient.interceptors.request.use(

@@ -91,7 +91,7 @@ export default function NewBoxDetails({ formState, id, type }) {
       setSelectedProductSurvey(null)
 
       axios
-        .get('http://localhost:3333/isurvey/pre-surveys', {
+        .get('https://m.dnsn.com.tr/isurvey/pre-surveys', {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
           }
@@ -106,7 +106,7 @@ export default function NewBoxDetails({ formState, id, type }) {
 
   useEffect(() => {
     axios
-      .get(`http://localhost:3333/product/all`, {
+      .get(`https://m.dnsn.com.tr/product/all`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
         }
@@ -141,7 +141,7 @@ export default function NewBoxDetails({ formState, id, type }) {
       })*/
 
     axios
-      .get('http://localhost:3333/isurvey/pre-surveys', {
+      .get('https://m.dnsn.com.tr/isurvey/pre-surveys', {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
         }
