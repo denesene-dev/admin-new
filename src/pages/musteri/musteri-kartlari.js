@@ -4977,49 +4977,50 @@ const CustomerManagement = ({ data }) => {
                     <ImagePicker imageType="Logo" />
 
                     {modalType !== 'add' && (
-                      <div className="grid grid-cols-2 gap-3 items-start text-[#7408a6]">
-                        <p>
-                          <div>
-                            <p className="text-center font-semibold border-b border-solid rounded-xl border-[#7408a6]">
-                              Potansiyel Müşteri Kayıt
-                            </p>
-                            <p className="text-center py-2">
-                              {singleCustomer?.PotentialCustomerRecordDate ? (
-                                <p className="text-center py-2">
-                                  {new Date(
-                                    singleCustomer.PotentialCustomerRecordDate
-                                  ).toLocaleString('tr-TR')}
-                                </p>
-                              ) : (
-                                'Potansiyel Müşteri Sicil kaydına ulaşılamıyor.'
-                              )}
-                            </p>
-                          </div>
-                        </p>
-                        <p>
-                          <div>
-                            <p className="text-center font-semibold border-b border-solid rounded-xl border-[#7408a6]">
-                              Aday Müşteri Kayıt
-                            </p>
-                            <p className="text-center py-2">
-                              {singleCustomer?.CandidateCustomerDate ? (
-                                <p className="text-center py-2">
-                                  {new Date(
-                                    singleCustomer.CandidateCustomerDate
-                                  ).toLocaleString('tr-TR')}
-                                </p>
-                              ) : (
-                                'Henüz Aday Müşteri Sicil Girişi yapılmadı.'
-                              )}
-                            </p>
-                          </div>
-                        </p>
+                      <div className="grid grid-cols-2 gap-3 items-start">
+                        <div className="grid grid-cols-2 gap-3 items-start text-[#7408a6]">
+                          <p>
+                            <div>
+                              <p className="text-center font-semibold border-b border-solid rounded-xl border-[#7408a6]">
+                                Potansiyel Müşteri Kayıt
+                              </p>
+                              <p className="text-center py-2">
+                                {singleCustomer?.PotentialCustomerRecordDate ? (
+                                  <p className="text-center py-2">
+                                    {new Date(
+                                      singleCustomer.PotentialCustomerRecordDate
+                                    ).toLocaleString('tr-TR')}
+                                  </p>
+                                ) : (
+                                  'Potansiyel Müşteri Sicil kaydına ulaşılamıyor.'
+                                )}
+                              </p>
+                            </div>
+                          </p>
+                          <p>
+                            <div>
+                              <p className="text-center font-semibold border-b border-solid rounded-xl border-[#7408a6]">
+                                Aday Müşteri Kayıt
+                              </p>
+                              <p className="text-center py-2">
+                                {singleCustomer?.CandidateCustomerDate ? (
+                                  <p className="text-center py-2">
+                                    {new Date(
+                                      singleCustomer.CandidateCustomerDate
+                                    ).toLocaleString('tr-TR')}
+                                  </p>
+                                ) : (
+                                  'Henüz Aday Müşteri Sicil Girişi yapılmadı.'
+                                )}
+                              </p>
+                            </div>
+                          </p>
+                        </div>
+                        {modalType != 'add' && singleCustomer ? (
+                          <RevisionInfo info={singleCustomer.$revisionInfo} />
+                        ) : null}
                       </div>
                     )}
-
-                    {modalType != 'add' && singleCustomer ? (
-                      <RevisionInfo info={singleCustomer.$revisionInfo} />
-                    ) : null}
 
                     <Button
                       color="secondary"
