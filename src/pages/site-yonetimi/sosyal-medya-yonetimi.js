@@ -35,6 +35,7 @@ export default function SocialMediaManagement() {
   const [availablePlatforms, setAvailablePlatforms] = useState(null)
   const [currentAccountId, setCurrentAccountId] = useState(null)
   const [accounts, setAccounts] = useState(null)
+  const [method, setMethod] = useState('post')
 
   const getActiveAccounts = async (signal) => {
     try {
@@ -99,8 +100,17 @@ export default function SocialMediaManagement() {
   }
 
   const handler = async () => {
+    setMethod('post')
     setAvailablePlatforms(await getAvailableSocialMediaPlatforms())
     setVisible(true)
+  }
+
+  const handleEdit = async ({ id, url }) => {
+    setMethod('put')
+    setAvailablePlatforms(await getAvailableSocialMediaPlatforms())
+    setVisible(true)
+    setCurrentAccountId(id)
+    setUrl(url)
   }
 
   const closeHandler = () => {
@@ -182,6 +192,29 @@ export default function SocialMediaManagement() {
     }
   }
 
+  const editAccountLink = async () => {
+    try {
+      await axios.put(
+        `https://m.dnsn.com.tr/smpid/${currentAccountId}`,
+        {
+          link: url
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+          }
+        }
+      )
+      toast.success('Sosyal medya linki başarıyla düzenlendi!')
+      getActiveAccounts()
+    } catch (error) {
+      console.error(error)
+      toast.error('Hata: Daha sonra tekrar deneyiniz')
+    } finally {
+      closeHandler()
+    }
+  }
+
   useEffect(() => {
     const reqController = new AbortController()
     getActiveAccounts(reqController.signal)
@@ -192,31 +225,37 @@ export default function SocialMediaManagement() {
     <>
       <Modal open={visible} onClose={closeHandler} closeButton>
         <Modal.Header>
-          <Text h5>Yeni sosyal medya platformu ekle</Text>
+          <Text h5>
+            {method === 'post'
+              ? 'Yeni sosyal medya platformu ekle'
+              : 'Linki düzenle'}
+          </Text>
         </Modal.Header>
         <Modal.Body>
           {availablePlatforms ? (
             <div className="flex flex-col gap-4">
-              <FormControl fullWidth>
-                <InputLabel id="demo-simple-select-label">
-                  Platform Seçin
-                </InputLabel>
-                <Select
-                  value={selectedPlatformId}
-                  label="Platform Seçin"
-                  onChange={handleChange}
-                  color="secondary"
-                >
-                  {availablePlatforms.map((platform) => (
-                    <MenuItem
-                      value={platform.social_media_platform_id}
-                      key={platform.social_media_platform_id}
-                    >
-                      {platform.platform_name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+              {method === 'post' && (
+                <FormControl fullWidth>
+                  <InputLabel id="demo-simple-select-label">
+                    Platform Seçin
+                  </InputLabel>
+                  <Select
+                    value={selectedPlatformId}
+                    label="Platform Seçin"
+                    onChange={handleChange}
+                    color="secondary"
+                  >
+                    {availablePlatforms.map((platform) => (
+                      <MenuItem
+                        value={platform.social_media_platform_id}
+                        key={platform.social_media_platform_id}
+                      >
+                        {platform.platform_name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              )}
 
               <TextField
                 label="URL"
@@ -236,7 +275,10 @@ export default function SocialMediaManagement() {
           <Button auto flat color="error" onPress={closeHandler}>
             Kapat
           </Button>
-          <Button auto onPress={addAccount}>
+          <Button
+            auto
+            onPress={method === 'post' ? addAccount : editAccountLink}
+          >
             Kaydet
           </Button>
         </Modal.Footer>
@@ -288,7 +330,14 @@ export default function SocialMediaManagement() {
                           </Text>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Button className="min-w-fit" color="warning" flat>
+                          <Button
+                            className="min-w-fit"
+                            color="warning"
+                            onClick={() =>
+                              handleEdit({ id: account.id, url: account.link })
+                            }
+                            flat
+                          >
                             <TbEdit size={18} />
                           </Button>
                           <Button
