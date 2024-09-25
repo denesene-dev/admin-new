@@ -231,7 +231,7 @@ function AdForm({
           setSubmitting(false)
         }}
       >
-        {({ isSubmitting }) => (
+        {({ isSubmitting, values }) => (
           <Form>
             <div
               className={`grid ${
@@ -379,7 +379,10 @@ function AdForm({
                 disabled={
                   isSubmitting ||
                   (type !== 'edit' && adType == 1 && !files) ||
-                  (type !== 'edit' && adType == 2 && !files)
+                  (type !== 'edit' && adType == 2 && !files) ||
+                  (!values.ShownPages.includes('home_page') &&
+                    !values.ShownPages.includes('brand_page') &&
+                    !values.ShownPages.includes('product_page'))
                 }
               >
                 {isSubmitting ? 'Gönderiliyor..' : 'Gönder'}
