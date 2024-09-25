@@ -378,8 +378,8 @@ function AdForm({
                 type="submit"
                 disabled={
                   isSubmitting ||
-                  (adType == 1 && !files) ||
-                  (adType == 2 && !files)
+                  (type !== 'edit' && adType == 1 && !files) ||
+                  (type !== 'edit' && adType == 2 && !files)
                 }
               >
                 {isSubmitting ? 'Gönderiliyor..' : 'Gönder'}
