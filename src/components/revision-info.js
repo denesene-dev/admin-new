@@ -27,7 +27,7 @@ export default function RevisionInfo({ info }) {
           <p className="text-center py-2">
             {
               <p className="text-center py-2 text-[#7408a6]">
-                {new Date(update.time).toLocaleString('tr-TR')}
+                {new Date(update?.time).toLocaleString('tr-TR')}
               </p>
             }
           </p>
