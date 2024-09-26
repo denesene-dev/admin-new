@@ -13,7 +13,15 @@ import {
 } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import StockCards from '@/components/layout/stock-cards'
-import { apiUrl, findAuthToken, title, UNEXPECTED_ERR } from '@/utils'
+import {
+  apiUrl,
+  blobToFile,
+  findAuthToken,
+  getCroppedImg,
+  getCroppedImgBlob,
+  title,
+  UNEXPECTED_ERR
+} from '@/utils'
 import {
   TbBrandFacebook,
   TbBrandInstagram,
@@ -30,12 +38,12 @@ import {
   TbStarFilled
 } from 'react-icons/tb'
 import { FiEdit2, FiSave } from 'react-icons/fi'
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import axios from 'axios'
 import Image from 'next/image'
 import { Formik, Form, Field, useField, ErrorMessage } from 'formik'
 import ImagePicker from '@/components/custom/ImagePicker'
-import { Tabs, Tab } from '@mui/material'
+import { Tabs, Tab, Slider, Alert, Chip } from '@mui/material'
 import { TabPanel } from '@/components/modals/boxdef'
 import { useImageStore } from '@/store'
 import { toast } from 'react-toastify'
@@ -48,6 +56,12 @@ import Link from 'next/link'
 import { limitString } from '@/utils'
 import CustomerTable from '@/components/customer_table'
 import RevisionInfo from '@/components/revision-info'
+import Cropper from 'react-easy-crop'
+import { MdDeselect } from 'react-icons/md'
+
+const MB = 1024 * 1024
+const MAX_AD_IMG_SIZE = 1 * MB
+const MAX_AD_VIDEO_SIZE = 1 * MB
 
 const customerValidationSchema = yup.object({
   Phone1: yup
@@ -66,8 +80,17 @@ function AdForm({
 }) {
   const [isLoading, setIsLoading] = useState(false)
   const [assets, setAssets] = useState([])
-  const [files, setFiles] = useState(null)
+  const [file, setFile] = useState(null)
+  const [files, setFiles] = useState([])
   const [response, setResponse] = useState({})
+  const [base64Image, setBase64Image] = useState('')
+  const [crop, setCrop] = useState({ x: 0, y: 0 })
+  const [zoom, setZoom] = useState(1)
+  //const [croppedImg, setCroppedImg] = useState('')
+  const [modalOpen, setModalOpen] = useState(false)
+  //const [isAssetAccepted, setIsAssetAccepted] = useState(false)
+  const fileSelecterRef = useRef(null)
+
   const item = initialValues ?? response
 
   const getAssets = async () => {
@@ -132,8 +155,68 @@ function AdForm({
     }
   }
 
-  const handleFileChange = (event) => {
-    setFiles(event.target.files)
+  const handleFileChange = (e) => {
+    const file = e.target.files[0]
+
+    if (file) {
+      if (adType == 1) {
+        const reader = new FileReader()
+        reader.onloadend = () => {
+          const base64 = reader.result
+          setBase64Image(base64)
+        }
+        reader.readAsDataURL(file)
+        if (file.size > MAX_AD_IMG_SIZE) {
+          setModalOpen(true)
+        } else {
+          setFiles((prevFiles) => (prevFiles ? prevFiles.concat(file) : [file]))
+        }
+      } else {
+        if (file.size <= MAX_AD_VIDEO_SIZE) {
+          setFiles((prevFiles) => (prevFiles ? prevFiles.concat(file) : [file]))
+        }
+      }
+    }
+  }
+
+  const onModalClose = () => {
+    setModalOpen(false)
+    setBase64Image('')
+    //setCroppedImg('')
+    setZoom(1)
+    setFile(null)
+    setCrop({ x: 0, y: 0 })
+
+    if (fileSelecterRef.current) {
+      fileSelecterRef.current.value = null
+    }
+  }
+
+  const onCropComplete = async (_, croppedAreaPixels) => {
+    try {
+      // const croppedImgBase64 = await getCroppedImg(
+      //   base64Image,
+      //   croppedAreaPixels
+      // )
+      const croppedImgBlob = await getCroppedImgBlob(
+        base64Image,
+        croppedAreaPixels
+      )
+      const hasAccepted = croppedImgBlob.size <= MAX_AD_IMG_SIZE
+      if (hasAccepted) {
+        const file = blobToFile(croppedImgBlob, 'image')
+        setFile(file)
+        //setIsAssetAccepted(croppedImgBlob.size <= MAX_AD_IMG_SIZE)
+      } else {
+        setFile(null)
+      }
+
+      // if (croppedImgBase64) {
+      //   setCroppedImg(croppedImgBase64)
+      // }
+    } catch (e) {
+      console.log('Crop-err: ', e.message)
+    }
   }
 
   const [adType, setAdType] = useState(
@@ -154,363 +237,489 @@ function AdForm({
     EndTime: validationRule
   })
 
-  return (
-    <div className="grid grid-cols-2 gap-6">
-      <Formik
-        initialValues={
-          initialValues ?? {
-            AdTitle: '',
-            IsActive: '',
-            StartTime: '',
-            EndTime: '',
-            ShownPages: []
+  const handleCompleteCrop = () => {
+    setFiles((prevFiles) => (prevFiles ? prevFiles.concat(file) : [file]))
+    onModalClose()
+  }
+
+  const handleAssetDeletion = async (item) => {
+    const hasConfirmed = confirm('İçeriği silmek istediğinize emin misiniz?')
+    if (hasConfirmed) {
+      try {
+        await axios.delete(
+          `https://m.dnsn.com.tr/advertisements/asset/${item.AssetId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+            }
           }
-        }
-        validationSchema={validationSchema}
-        onSubmit={async (values, { setSubmitting }) => {
-          setSubmitting(true)
-          try {
-            let shown_pages = values.ShownPages ?? []
-            const startTime = new Date(values.StartTime)
-            const endTime = new Date(values.EndTime)
-            if (endTime < startTime) {
-              console.warn(
-                'Form action blocked because that the end time before from the start time'
+        )
+        await getAssets()
+        toast.success('İçerik başarıyla silindi!')
+      } catch (e) {
+        console.error(e)
+        alert('İçerik silinemedi.')
+      }
+    } else {
+      alert('İçerik silinmedi.')
+    }
+  }
+
+  return (
+    <>
+      <Modal open={modalOpen} onClose={onModalClose} closeButton>
+        <Modal.Header>
+          <Text h3>Resmi Kırp</Text>
+        </Modal.Header>
+        <Modal.Body>
+          <div
+            className="relative overflow-hidden h-[15rem] rounded-3xl transition-all"
+            style={{
+              //outline: `6px solid #${isAssetAccepted ? '52b788' : 'ef233c'}`
+              outline: `6px solid #${file ? '52b788' : 'ef233c'}`
+            }}
+          >
+            <Cropper
+              image={base64Image}
+              crop={crop}
+              zoom={zoom}
+              aspect={1 / 1}
+              onCropChange={setCrop}
+              onCropComplete={onCropComplete}
+              onZoomChange={setZoom}
+            />
+          </div>
+          {!file && (
+            <Text className="text-red-500" h6>
+              Görselin boyutu optimal boyut sınırını aşmaktadır, resmi
+              yakınlaştırıp boyutu küçültmeyi tercih edebilirsiniz.
+            </Text>
+          )}
+          <div className="py-4">
+            <Text h5>Ölçeklendir</Text>
+            <Slider
+              value={zoom}
+              min={1}
+              max={3}
+              step={0.1}
+              onChange={(_, zoom) => setZoom(zoom)}
+              aria-labelledby="Zoom"
+            />
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="flex gap-2">
+            <Button color="error" size="sm" onPress={onModalClose} flat>
+              Vazgeç
+            </Button>
+            <Button
+              color="secondary"
+              size="sm"
+              disabled={!file}
+              onPress={handleCompleteCrop}
+            >
+              Tamamla
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
+      <div className="grid grid-cols-2 gap-6">
+        <Formik
+          initialValues={
+            initialValues ?? {
+              AdTitle: '',
+              IsActive: '',
+              StartTime: '',
+              EndTime: '',
+              ShownPages: []
+            }
+          }
+          validationSchema={validationSchema}
+          onSubmit={async (values, { setSubmitting }) => {
+            setSubmitting(true)
+            try {
+              let shown_pages = values.ShownPages ?? []
+              const startTime = new Date(values.StartTime)
+              const endTime = new Date(values.EndTime)
+              if (endTime < startTime) {
+                console.warn(
+                  'Form action blocked because that the end time before from the start time'
+                )
+                return
+              }
+
+              let postData = {
+                ...values,
+                StartTime: startTime.toISOString(),
+                EndTime: endTime.toISOString(),
+                IsActive: values.IsActive === '2',
+                AdType: Number(adType),
+                CampaignId: null,
+                ShowInHomePage: shown_pages.includes('home_page'),
+                ShowInBrandPage: shown_pages.includes('brand_page'),
+                ShowInProductPage: shown_pages.includes('product_page')
+              }
+              postData[isProduct ? 'ProductId' : 'BrandId'] = brandId
+
+              delete postData.ShownPages
+
+              const { data } = await axios[type === 'create' ? 'post' : 'put'](
+                `https://m.dnsn.com.tr/advertisements/${
+                  isProduct ? 'product' : 'brand'
+                }/${type === 'create' ? 'new' : adId}`,
+                postData,
+                {
+                  headers: {
+                    Authorization: `Bearer ${localStorage.getItem(
+                      'apiToken-v2'
+                    )}`
+                  }
+                }
               )
-              return
-            }
 
-            let postData = {
-              ...values,
-              StartTime: startTime.toISOString(),
-              EndTime: endTime.toISOString(),
-              IsActive: values.IsActive === '2',
-              AdType: Number(adType),
-              CampaignId: null,
-              ShowInHomePage: shown_pages.includes('home_page'),
-              ShowInBrandPage: shown_pages.includes('brand_page'),
-              ShowInProductPage: shown_pages.includes('product_page')
-            }
-            postData[isProduct ? 'ProductId' : 'BrandId'] = brandId
-
-            delete postData.ShownPages
-
-            const { data } = await axios[type === 'create' ? 'post' : 'put'](
-              `https://m.dnsn.com.tr/advertisements/${
-                isProduct ? 'product' : 'brand'
-              }/${type === 'create' ? 'new' : adId}`,
-              postData,
-              {
-                headers: {
-                  Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+              if (files) {
+                const promises = Array.from(files).map((file) =>
+                  handleSubmit(file, data?.__id)
+                )
+                await Promise.all(promises)
+                setFiles(null)
+                // await handleSubmit(data?.__id)
+                if (type === 'create') {
+                  callbackFnc()
                 }
               }
-            )
 
-            if (files) {
-              const promises = Array.from(files).map((file) =>
-                handleSubmit(file, data?.__id)
-              )
-              await Promise.all(promises)
-              setFiles(null)
-              // await handleSubmit(data?.__id)
-              if (type === 'create') {
-                callbackFnc()
-              }
+              setResponse(data)
+              // callbackFnc()
+              toast.success('Değişiklikler kaydedildi!')
+            } catch (e) {
+              console.error(e)
+              toast.error('Bir sorun oluştu..')
+            } finally {
+              callbackFnc()
             }
+            setSubmitting(false)
+          }}
+        >
+          {({ isSubmitting, values }) => (
+            <Form>
+              <div
+                className={`grid ${
+                  type === 'create' ? 'grid-cols-2' : 'grid-cols-1'
+                } gap-3`}
+              >
+                <div>
+                  <Field
+                    name="AdTitle"
+                    color="secondary"
+                    label="Reklam Başlığı"
+                    placeholder="Reklama bir isim verin"
+                    fullWidth
+                    bordered
+                    as={Input}
+                  />
+                  <small className="form-err">
+                    <ErrorMessage name="AdTitle" />
+                  </small>
+                </div>
 
-            setResponse(data)
-            // callbackFnc()
-            toast.success('Değişiklikler kaydedildi!')
-          } catch (e) {
-            console.error(e)
-            toast.error('Bir sorun oluştu..')
-          } finally {
-            callbackFnc()
-          }
-          setSubmitting(false)
-        }}
-      >
-        {({ isSubmitting, values }) => (
-          <Form>
-            <div
-              className={`grid ${
-                type === 'create' ? 'grid-cols-2' : 'grid-cols-1'
-              } gap-3`}
-            >
+                {type === 'create' && (
+                  <>
+                    <div>
+                      <p className="text-[#7828c8] text-sm mb-[6px]">
+                        Reklam Tipi
+                      </p>
+                      <select
+                        required={true}
+                        value={adType}
+                        disabled={type !== 'create'}
+                        onChange={(e) => {
+                          setAdType(e.target.value)
+                          setFiles([])
+                        }}
+                        className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+                      >
+                        <option value={0} selected hidden>
+                          Seçiniz
+                        </option>
+                        <option value={1}>Görsel Reklam</option>
+                        <option value={2}>Video Reklam</option>
+                        {!isProduct ? (
+                          <option value={3}>Logo Reklam</option>
+                        ) : (
+                          ''
+                        )}
+                      </select>
+                      <small className="form-err">
+                        <ErrorMessage name="AdType" />
+                      </small>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div>
+                <p className="text-[#7828c8] text-sm mb-[6px]">Reklam Durumu</p>
+                <Field
+                  name="IsActive"
+                  as="select"
+                  required={true}
+                  className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
+                >
+                  <option value={0} selected hidden>
+                    Seçiniz
+                  </option>
+                  <option value={1}>Pasif</option>
+                  <option value={2}>Aktif</option>
+                </Field>
+                <small className="form-err">
+                  <ErrorMessage name="IsActive" />
+                </small>
+              </div>
+
               <div>
                 <Field
-                  name="AdTitle"
+                  name="StartTime"
                   color="secondary"
-                  label="Reklam Başlığı"
-                  placeholder="Reklama bir isim verin"
+                  label="Başlangıç Tarihi"
+                  type="datetime-local"
                   fullWidth
                   bordered
                   as={Input}
                 />
                 <small className="form-err">
-                  <ErrorMessage name="AdTitle" />
+                  <ErrorMessage name="StartTime" />
                 </small>
               </div>
 
-              {type === 'create' && (
+              <div>
+                <Field
+                  name="EndTime"
+                  color="secondary"
+                  label="Bitiş Tarihi"
+                  type="datetime-local"
+                  fullWidth
+                  bordered
+                  as={Input}
+                />
+                <small className="form-err">
+                  <ErrorMessage name="EndTime" />
+                </small>
+              </div>
+
+              {(adType == 1 || adType == 2) && (
+                <div className="grid grid-cols-4 gap-4 items-center justify-center">
+                  <label>
+                    <Field
+                      type="checkbox"
+                      name="ShownPages"
+                      value="home_page"
+                      className="w-8 accent-purple-500"
+                    />
+                    Ana Sayfa
+                  </label>
+                  <label>
+                    <Field
+                      type="checkbox"
+                      name="ShownPages"
+                      value="brand_page"
+                      className="w-8 accent-purple-500"
+                    />
+                    Marka Sayfası
+                  </label>
+                  <label>
+                    <Field
+                      type="checkbox"
+                      name="ShownPages"
+                      value="product_page"
+                      className="w-8 accent-purple-500"
+                    />
+                    Ürün Sayfası
+                  </label>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4 mt-4">
+                <Button
+                  auto
+                  flat
+                  color="error"
+                  onPress={() => callbackFnc(true)}
+                  type="button"
+                >
+                  Vazgeç
+                </Button>
+                <Button
+                  auto
+                  color="secondary"
+                  type="submit"
+                  disabled={
+                    isSubmitting ||
+                    ((adType == 1 || adType == 2) &&
+                      type === 'create' &&
+                      !files) ||
+                    (!values.ShownPages.includes('home_page') &&
+                      !values.ShownPages.includes('brand_page') &&
+                      !values.ShownPages.includes('product_page'))
+                  }
+                >
+                  {isSubmitting ? 'Gönderiliyor..' : 'Gönder'}
+                </Button>
+              </div>
+            </Form>
+          )}
+        </Formik>
+        <div>
+          {isLoading ? (
+            <>Yükleniyor..</>
+          ) : (
+            <>
+              {((adType == 2 && !assets.length) || adType == 1) && (
                 <>
                   <div>
-                    <p className="text-[#7828c8] text-sm mb-[6px]">
-                      Reklam Tipi
-                    </p>
-                    <select
-                      required={true}
-                      value={adType}
-                      disabled={type !== 'create'}
-                      onChange={(e) => setAdType(e.target.value)}
-                      className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
-                    >
-                      <option value={0} selected hidden>
-                        Seçiniz
-                      </option>
-                      <option value={1}>Görsel Reklam</option>
-                      <option value={2}>Video Reklam</option>
-                      {!isProduct ? <option value={3}>Logo Reklam</option> : ''}
-                    </select>
-                    <small className="form-err">
-                      <ErrorMessage name="AdType" />
-                    </small>
+                    <Text h4>Reklam İçeriği</Text>
+
+                    <div className="relative w-fit">
+                      <Button color="secondary" className="z-10">
+                        {adType == 1 ? 'Resim' : 'Video'} Yükleyin
+                      </Button>
+
+                      <input
+                        type="file"
+                        onChange={handleFileChange}
+                        ref={fileSelecterRef}
+                        className="absolute top-0 left-0 w-full h-full inline-block z-20 cursor-pointer opacity-0"
+                        accept={
+                          adType == 1
+                            ? '.png, .jpg, .jpeg'
+                            : '.mp4, .webm, .mov, .avi'
+                        }
+                      />
+                    </div>
                   </div>
+                  {files && files.length ? (
+                    <div className="flex items-center gap-2 mt-4">
+                      <Chip
+                        color="secondary"
+                        label={`${files.length} adet reklam içeriği yüklendi`}
+                      />
+                      <Button
+                        icon={<MdDeselect />}
+                        onPress={() => setFiles(null)}
+                        color="error"
+                      >
+                        Seçimlerimi Kaldır
+                      </Button>
+                    </div>
+                  ) : null}
+
+                  <Alert severity="info" className="my-4 !rounded-3xl">
+                    Maksimum dosya boyutu <b>{adType == 1 ? 10 : 12}MB</b>{' '}
+                    olmalıdır. Desteklenen dosya uzantıları:{' '}
+                    {adType == 1
+                      ? '.jpg, .png, .jpeg'
+                      : '.mp4, .webm, .mov, .avi. Her bir reklam için en fazla bir adet reklam videosu yükleyebilirsiniz.'}
+                  </Alert>
+
+                  <hr />
                 </>
               )}
-            </div>
-
-            <div>
-              <p className="text-[#7828c8] text-sm mb-[6px]">Reklam Durumu</p>
-              <Field
-                name="IsActive"
-                as="select"
-                required={true}
-                className="py-2 px-3 border-2 border-[#00000026] w-full hover:border-[#7828c8] transition-all rounded-xl text-gray-800"
-              >
-                <option value={0} selected hidden>
-                  Seçiniz
-                </option>
-                <option value={1}>Pasif</option>
-                <option value={2}>Aktif</option>
-              </Field>
-              <small className="form-err">
-                <ErrorMessage name="IsActive" />
-              </small>
-            </div>
-
-            <div>
-              <Field
-                name="StartTime"
-                color="secondary"
-                label="Başlangıç Tarihi"
-                type="datetime-local"
-                fullWidth
-                bordered
-                as={Input}
-              />
-              <small className="form-err">
-                <ErrorMessage name="StartTime" />
-              </small>
-            </div>
-
-            <div>
-              <Field
-                name="EndTime"
-                color="secondary"
-                label="Bitiş Tarihi"
-                type="datetime-local"
-                fullWidth
-                bordered
-                as={Input}
-              />
-              <small className="form-err">
-                <ErrorMessage name="EndTime" />
-              </small>
-            </div>
-
-            {(adType == 1 || adType == 2) && (
-              <div className="grid grid-cols-4 gap-4 items-center justify-center">
-                <label>
-                  <Field
-                    type="checkbox"
-                    name="ShownPages"
-                    value="home_page"
-                    className="w-8"
-                  />
-                  Ana Sayfa
-                </label>
-                <label>
-                  <Field
-                    type="checkbox"
-                    name="ShownPages"
-                    value="brand_page"
-                    className="w-8"
-                  />
-                  Marka Sayfası
-                </label>
-                <label>
-                  <Field
-                    type="checkbox"
-                    name="ShownPages"
-                    value="product_page"
-                    className="w-8"
-                  />
-                  Ürün Sayfası
-                </label>
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-4 mt-4">
-              <Button
-                auto
-                flat
-                color="error"
-                onPress={() => callbackFnc(true)}
-                type="button"
-              >
-                Vazgeç
-              </Button>
-              <Button
-                auto
-                color="secondary"
-                type="submit"
-                disabled={
-                  isSubmitting ||
-                  (type !== 'edit' && adType == 1 && !files) ||
-                  (type !== 'edit' && adType == 2 && !files) ||
-                  (!values.ShownPages.includes('home_page') &&
-                    !values.ShownPages.includes('brand_page') &&
-                    !values.ShownPages.includes('product_page'))
-                }
-              >
-                {isSubmitting ? 'Gönderiliyor..' : 'Gönder'}
-              </Button>
-            </div>
-          </Form>
-        )}
-      </Formik>
-      <div>
-        {isLoading ? (
-          <>Yükleniyor..</>
-        ) : (
-          <>
-            {((adType == 2 && !assets.length) || adType == 1) && (
-              <>
-                <div>
-                  <Text h4>{adType == 1 ? 'Resim' : 'Video'} Yükleyin</Text>
-                  <input
-                    type="file"
-                    onChange={handleFileChange}
-                    multiple
-                    accept={
-                      adType == 1
-                        ? '.png, .jpg, .jpeg'
-                        : '.mp4, .webm, .mov, .avi'
-                    }
-                  />
-                </div>
-
-                <p className="block py-4 leading-5">
-                  Maksimum dosya boyutu <b>{adType == 1 ? 10 : 12}MB</b>{' '}
-                  olmalıdır. Desteklenen dosya uzantıları:{' '}
-                  {adType == 1
-                    ? '.jpg, .png, .jpeg'
-                    : '.mp4, .webm, .mov, .avi. Her bir reklam için en fazla bir adet reklam videosu yükleyebilirsiniz.'}
-                </p>
-
-                <hr />
-              </>
-            )}
-            {assets.length ? (
-              <Table
-                lined
-                shadow={false}
-                css={{
-                  height: 'auto',
-                  minWidth: '100%'
-                }}
-              >
-                <Table.Header>
-                  <Table.Column>Sistem Dosya Adı</Table.Column>
-                  <Table.Column>Oluşturanın Adı</Table.Column>
-                  <Table.Column>Yüklenme Tarihi</Table.Column>
-                  <Table.Column>Aksiyonlar</Table.Column>
-                </Table.Header>
-                <Table.Body>
-                  {assets.map((item) => (
-                    <Table.Row key={item.AssetId}>
-                      <Table.Cell>{getFileName(item.SourcePath)}</Table.Cell>
-                      <Table.Cell>{item.FullName}</Table.Cell>
-                      <Table.Cell>
-                        {new Date(item.CreatedAt).toLocaleDateString('tr-TR')}
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="text-center">
-                          <div
-                            className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
-                          >
-                            <Tooltip content="İçeriğe Git" color="primary">
-                              <Link
-                                href={`https://m.dnsn.com.tr/${item.SourcePath.substring(
-                                  8
-                                )}`}
-                                target="__blank"
-                              >
-                                <TbExternalLink
+              {assets.length ? (
+                <Table
+                  lined
+                  shadow={false}
+                  css={{
+                    height: 'auto',
+                    minWidth: '100%'
+                  }}
+                >
+                  <Table.Header>
+                    <Table.Column>Sistem Dosya Adı</Table.Column>
+                    <Table.Column>Oluşturanın Adı</Table.Column>
+                    <Table.Column>Yüklenme Tarihi</Table.Column>
+                    <Table.Column>Aksiyonlar</Table.Column>
+                  </Table.Header>
+                  <Table.Body>
+                    {assets.map((item) => (
+                      <Table.Row key={item.AssetId}>
+                        <Table.Cell>{getFileName(item.SourcePath)}</Table.Cell>
+                        <Table.Cell>{item.FullName}</Table.Cell>
+                        <Table.Cell>
+                          {new Date(item.CreatedAt).toLocaleDateString('tr-TR')}
+                        </Table.Cell>
+                        <Table.Cell>
+                          <div className="text-center">
+                            <div
+                              className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                            >
+                              <Tooltip content="İçeriğe Git" color="primary">
+                                <Link
+                                  href={`https://m.dnsn.com.tr/${item.SourcePath.substring(
+                                    8
+                                  )}`}
+                                  target="__blank"
+                                  className="inline-flex items-center justify-center"
+                                >
+                                  <TbExternalLink
+                                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                                  />
+                                </Link>
+                              </Tooltip>
+                              <Tooltip content="İçeriğe Git" color="primary">
+                                <TbTrash
                                   className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                                  onClick={() => handleAssetDeletion(item)}
                                 />
-                              </Link>
-                            </Tooltip>
+                              </Tooltip>
+                            </div>
                           </div>
+                        </Table.Cell>
+                      </Table.Row>
+                    ))}
+                  </Table.Body>
+                  <Table.Pagination
+                    shadow
+                    noMargin
+                    align="center"
+                    rowsPerPage={10}
+                    color="secondary"
+                  />
+                </Table>
+              ) : (
+                <>
+                  {adType == 1 || adType == 2 ? (
+                    <p className="text-center py-8">
+                      Henüz bir içerik yüklemediniz!
+                    </p>
+                  ) : (
+                    <>
+                      <div className="px-8 flex flex-col w-full justify-center items-center border-l-2 ">
+                        <p className="text-xl font-semibold text-[#7408a6] my-6">
+                          Logo Reklamı
+                        </p>
+                        <div className="flex justify-center items-center border-dashed border-2 rounded-xl border-[#7408a6]">
+                          <Image
+                            alt="logobanner"
+                            className="object-contain rounded-xl"
+                            src="/images/logobanner.png"
+                            width={500}
+                            height={120}
+                          />
                         </div>
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-                <Table.Pagination
-                  shadow
-                  noMargin
-                  align="center"
-                  rowsPerPage={10}
-                  color="secondary"
-                />
-              </Table>
-            ) : (
-              <>
-                {adType == 1 || adType == 2 ? (
-                  <p className="text-center py-8">
-                    Henüz bir içerik yüklemediniz!
-                  </p>
-                ) : (
-                  <>
-                    <div className="px-8 flex flex-col w-full justify-center items-center border-l-2 ">
-                      <p className="text-xl font-semibold text-[#7408a6] my-6">
-                        Logo Reklamı
-                      </p>
-                      <div className="flex justify-center items-center border-dashed border-2 rounded-xl border-[#7408a6]">
-                        <Image
-                          alt="logobanner"
-                          className="object-contain rounded-xl"
-                          src="/images/logobanner.png"
-                          width={500}
-                          height={120}
-                        />
+                        <p className="mt-4 text-center px-6">
+                          Markanıza Logo Reklamı vererek, DNSN Ana Sayfa ve DNSN
+                          Marka sayfalarında parlayarak ilerlemesi izleyin!
+                        </p>
                       </div>
-                      <p className="mt-4 text-center px-6">
-                        Markanıza Logo Reklamı vererek, DNSN Ana Sayfa ve DNSN
-                        Marka sayfalarında parlayarak ilerlemesi izleyin!
-                      </p>
-                    </div>
-                  </>
-                )}
-              </>
-            )}
-          </>
-        )}
+                    </>
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   )
 }
 

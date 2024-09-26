@@ -157,3 +157,82 @@ export function limitString(str, maxLen = 10) {
 export function capitalizeFirstLetter(string) {
   return string.charAt(0).toLocaleUpperCase('tr-TR') + string.slice(1)
 }
+
+export const getCroppedImg = (imageSrc, crop) => {
+  const image = new Image()
+  image.src = imageSrc
+
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')
+
+  const maxSize = 200 // Set the maximum size for the cropped image
+
+  canvas.width = maxSize
+  canvas.height = maxSize
+
+  ctx.drawImage(
+    image,
+    crop.x,
+    crop.y,
+    crop.width,
+    crop.height,
+    0,
+    0,
+    maxSize,
+    maxSize
+  )
+
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => {
+      const reader = new FileReader()
+      reader.readAsDataURL(blob)
+      reader.onloadend = () => {
+        const base64data = reader.result
+        resolve(base64data)
+      }
+    }, 'image/jpeg')
+  })
+}
+
+export const getCroppedImgBlob = (imageSrc, pixelCrop) => {
+  return new Promise((resolve, reject) => {
+    const image = new Image()
+    image.src = imageSrc
+
+    image.onload = () => {
+      const canvas = document.createElement('canvas')
+      const ctx = canvas.getContext('2d')
+
+      canvas.width = pixelCrop.width
+      canvas.height = pixelCrop.height
+
+      ctx.drawImage(
+        image,
+        pixelCrop.x,
+        pixelCrop.y,
+        pixelCrop.width,
+        pixelCrop.height,
+        0,
+        0,
+        pixelCrop.width,
+        pixelCrop.height
+      )
+
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          reject(new Error('Canvas is empty'))
+          return
+        }
+        resolve(blob)
+      }, 'image/jpeg')
+    }
+
+    image.onerror = () => {
+      reject(new Error('Image failed to load'))
+    }
+  })
+}
+
+export function blobToFile(blob, fileName) {
+  return new File([blob], fileName, { type: blob.type })
+}
