@@ -9,7 +9,8 @@ import {
   Input,
   Textarea,
   Text,
-  Switch
+  Switch,
+  Loading
 } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import StockCards from '@/components/layout/stock-cards'
@@ -35,7 +36,8 @@ import {
   TbPlus,
   TbExternalLink,
   TbQuestionMark,
-  TbStarFilled
+  TbStarFilled,
+  TbMedal
 } from 'react-icons/tb'
 import { FiEdit2, FiSave } from 'react-icons/fi'
 import { useEffect, useState, useCallback, useRef } from 'react'
@@ -60,8 +62,10 @@ import Cropper from 'react-easy-crop'
 import { MdDeselect } from 'react-icons/md'
 
 const MB = 1024 * 1024
-const MAX_AD_IMG_SIZE = 1 * MB
-const MAX_AD_VIDEO_SIZE = 1 * MB
+const MAX_AD_IMG_SIZE = 10 * MB
+const MAX_AD_VIDEO_SIZE = 12 * MB
+
+const datetimeFormatter = new Intl.DateTimeFormat('tr-TR')
 
 const customerValidationSchema = yup.object({
   Phone1: yup
@@ -88,6 +92,9 @@ function AdForm({
   const [zoom, setZoom] = useState(1)
   //const [croppedImg, setCroppedImg] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
+  const [promoteModal, setPromoteModal] = useState(false)
+  const [promotions, setPromotions] = useState([])
+  const [isPromotionsLoading, setIsPromotionsLoading] = useState(false)
   //const [isAssetAccepted, setIsAssetAccepted] = useState(false)
   const fileSelecterRef = useRef(null)
 
@@ -172,6 +179,7 @@ function AdForm({
           setFiles((prevFiles) => (prevFiles ? prevFiles.concat(file) : [file]))
         }
       } else {
+        console.log(file.size)
         if (file.size <= MAX_AD_VIDEO_SIZE) {
           setFiles((prevFiles) => (prevFiles ? prevFiles.concat(file) : [file]))
         }
@@ -265,8 +273,104 @@ function AdForm({
     }
   }
 
+  const closePromoteModal = () => {
+    setPromoteModal(false)
+  }
+
+  const openPromoteMedal = (item) => {
+    getPromotions(item.AssetId)
+    setPromoteModal(true)
+  }
+
+  const getPromotions = async (id) => {
+    try {
+      setIsPromotionsLoading(true)
+      const { data: response } = await axios.get(
+        `https://m.dnsn.com.tr/advertisements/promotions/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+          }
+        }
+      )
+      console.log(`LOG: ${response.message}`)
+      setPromotions(response.data)
+      setIsPromotionsLoading(false)
+    } catch (e) {
+      console.error('Error while fetching advertisement promotions:', e)
+      toast.error('Öne Çıkarılmalar Getirilemedi')
+    }
+  }
+
   return (
     <>
+      <Modal onClose={closePromoteModal} open={promoteModal} width={950}>
+        <Modal.Header>
+          <Text h3>İçeriği Öne Çıkarın</Text>
+        </Modal.Header>
+        <Modal.Body>
+          {isPromotionsLoading ? (
+            <Loading color="secondary">Lütfen bekleyin..</Loading>
+          ) : (
+            <Table>
+              <Table.Header>
+                <Table.Column>#</Table.Column>
+                <Table.Column>Paket Numarası</Table.Column>
+                <Table.Column>Başlangıç Zamanı</Table.Column>
+                <Table.Column>Bitiş Zamanı</Table.Column>
+                <Table.Column>Durum</Table.Column>
+                <Table.Column>Düzenlenme Tarihi</Table.Column>
+                <Table.Column>Oluşturulma Tarihi</Table.Column>
+                <Table.Column />
+              </Table.Header>
+              <Table.Body items={promotions}>
+                {(item) => (
+                  <Table.Row key={item.id}>
+                    <Table.Cell>{item.id}</Table.Cell>
+                    <Table.Cell>{item.promotion_level}</Table.Cell>
+                    <Table.Cell>
+                      {datetimeFormatter.format(new Date(item.start_date))}
+                    </Table.Cell>
+                    <Table.Cell>
+                      {datetimeFormatter.format(new Date(item.end_date))}
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Chip
+                        color={item.is_active ? 'success' : 'error'}
+                        label={item.is_active ? 'Aktif' : 'Pasif'}
+                      />
+                    </Table.Cell>
+                    <Table.Cell>
+                      {item.updated_at
+                        ? datetimeFormatter.format(new Date(item.updated_at))
+                        : '-'}
+                    </Table.Cell>
+                    <Table.Cell>
+                      {datetimeFormatter.format(new Date(item.created_at))}
+                    </Table.Cell>
+                    <Table.Cell>
+                      <div className="text-center">
+                        <div
+                          className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
+                        >
+                          <TbTrash
+                            className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                          />
+                        </div>
+                      </div>
+                    </Table.Cell>
+                  </Table.Row>
+                )}
+              </Table.Body>
+            </Table>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button onPress={closePromoteModal} color="error" className="w-full">
+            Kapat
+          </Button>
+        </Modal.Footer>
+      </Modal>
       <Modal open={modalOpen} onClose={onModalClose} closeButton>
         <Modal.Header>
           <Text h3>Resmi Kırp</Text>
@@ -614,7 +718,11 @@ function AdForm({
                   ) : null}
 
                   <Alert severity="info" className="my-4 !rounded-3xl">
-                    Maksimum dosya boyutu <b>{adType == 1 ? 10 : 12}MB</b>{' '}
+                    Maksimum dosya boyutu{' '}
+                    <b>
+                      {(adType == 1 ? MAX_AD_IMG_SIZE : MAX_AD_VIDEO_SIZE) / MB}
+                      MB
+                    </b>{' '}
                     olmalıdır. Desteklenen dosya uzantıları:{' '}
                     {adType == 1
                       ? '.jpg, .png, .jpeg'
@@ -652,25 +760,26 @@ function AdForm({
                             <div
                               className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
                             >
-                              <Tooltip content="İçeriğe Git" color="primary">
-                                <Link
-                                  href={`https://m.dnsn.com.tr/${item.SourcePath.substring(
-                                    8
-                                  )}`}
-                                  target="__blank"
-                                  className="inline-flex items-center justify-center"
-                                >
-                                  <TbExternalLink
-                                    className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                                  />
-                                </Link>
-                              </Tooltip>
-                              <Tooltip content="İçeriğe Git" color="primary">
-                                <TbTrash
+                              <TbMedal
+                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                                onClick={() => openPromoteMedal(item)}
+                                size={18}
+                              />
+                              <Link
+                                href={`https://m.dnsn.com.tr/${item.SourcePath.substring(
+                                  8
+                                )}`}
+                                target="__blank"
+                                className="inline-flex items-center justify-center"
+                              >
+                                <TbExternalLink
                                   className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                                  onClick={() => handleAssetDeletion(item)}
                                 />
-                              </Tooltip>
+                              </Link>
+                              <TbTrash
+                                className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                                onClick={() => handleAssetDeletion(item)}
+                              />
                             </div>
                           </div>
                         </Table.Cell>
@@ -905,43 +1014,39 @@ function AdvertisementManager({ brandId, isProduct }) {
                         <div
                           className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
                         >
-                          <Tooltip content="Reklamı Düzenle" color="primary">
-                            <FiEdit2
-                              className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                              onClick={() => {
-                                const ShownPages = []
-                                const {
-                                  ShowInHomePage,
-                                  ShowInBrandPage,
-                                  ShowInProductPage
-                                } = item
-                                if (ShowInHomePage) {
-                                  ShownPages.push('home_page')
-                                }
-                                if (ShowInBrandPage) {
-                                  ShownPages.push('brand_page')
-                                }
-                                if (ShowInProductPage) {
-                                  ShownPages.push('product_page')
-                                }
+                          <FiEdit2
+                            className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                            onClick={() => {
+                              const ShownPages = []
+                              const {
+                                ShowInHomePage,
+                                ShowInBrandPage,
+                                ShowInProductPage
+                              } = item
+                              if (ShowInHomePage) {
+                                ShownPages.push('home_page')
+                              }
+                              if (ShowInBrandPage) {
+                                ShownPages.push('brand_page')
+                              }
+                              if (ShowInProductPage) {
+                                ShownPages.push('product_page')
+                              }
 
-                                setRow({
-                                  AdTitle: item.ad_title,
-                                  AdType:
-                                    item.ad_type === 'Görsel Reklam'
-                                      ? '1'
-                                      : '2',
-                                  IsActive: item.is_active ? '2' : '1',
-                                  StartTime: convertDateFormat(item.start_time),
-                                  EndTime: convertDateFormat(item.end_time),
-                                  ShownPages,
-                                  __id: item.__id
-                                })
-                                setFormType('edit')
-                                setVisible(true)
-                              }}
-                            />
-                          </Tooltip>
+                              setRow({
+                                AdTitle: item.ad_title,
+                                AdType:
+                                  item.ad_type === 'Görsel Reklam' ? '1' : '2',
+                                IsActive: item.is_active ? '2' : '1',
+                                StartTime: convertDateFormat(item.start_time),
+                                EndTime: convertDateFormat(item.end_time),
+                                ShownPages,
+                                __id: item.__id
+                              })
+                              setFormType('edit')
+                              setVisible(true)
+                            }}
+                          />
                         </div>
                       </div>
                     </Table.Cell>
@@ -2292,19 +2397,17 @@ const CustomerManagement = ({ data }) => {
                                   <div
                                     className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
                                   >
-                                    <Tooltip content="Düzenle" color="primary">
-                                      <FiEdit2
-                                        onClick={() => {
-                                          setSingleProduct(product)
-                                          if (product.ProductPhoto) {
-                                            setPreviewMode(product.ProductPhoto)
-                                          }
-                                          setVisible2(true)
-                                          setInsideModalType('editProduct')
-                                        }}
-                                        className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
-                                      />
-                                    </Tooltip>
+                                    <FiEdit2
+                                      onClick={() => {
+                                        setSingleProduct(product)
+                                        if (product.ProductPhoto) {
+                                          setPreviewMode(product.ProductPhoto)
+                                        }
+                                        setVisible2(true)
+                                        setInsideModalType('editProduct')
+                                      }}
+                                      className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                                    />
                                   </div>
                                 </div>
                               </Table.Cell>
