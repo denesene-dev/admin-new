@@ -10,7 +10,8 @@ import {
   Textarea,
   Text,
   Switch,
-  Loading
+  Loading,
+  Card
 } from '@nextui-org/react'
 import s from '@/styles/table.module.css'
 import StockCards from '@/components/layout/stock-cards'
@@ -37,7 +38,8 @@ import {
   TbExternalLink,
   TbQuestionMark,
   TbStarFilled,
-  TbMedal
+  TbMedal,
+  TbEdit
 } from 'react-icons/tb'
 import { FiEdit2, FiSave } from 'react-icons/fi'
 import { useEffect, useState, useCallback, useRef } from 'react'
@@ -45,7 +47,17 @@ import axios from 'axios'
 import Image from 'next/image'
 import { Formik, Form, Field, useField, ErrorMessage } from 'formik'
 import ImagePicker from '@/components/custom/ImagePicker'
-import { Tabs, Tab, Slider, Alert, Chip } from '@mui/material'
+import {
+  Tabs,
+  Tab,
+  Slider,
+  Alert,
+  Chip,
+  Select as MuiSelect,
+  FormControl,
+  InputLabel,
+  MenuItem
+} from '@mui/material'
 import { TabPanel } from '@/components/modals/boxdef'
 import { useImageStore } from '@/store'
 import { toast } from 'react-toastify'
@@ -60,12 +72,40 @@ import CustomerTable from '@/components/customer_table'
 import RevisionInfo from '@/components/revision-info'
 import Cropper from 'react-easy-crop'
 import { MdDeselect } from 'react-icons/md'
+import { RxSwitch } from 'react-icons/rx'
 
 const MB = 1024 * 1024
 const MAX_AD_IMG_SIZE = 10 * MB
 const MAX_AD_VIDEO_SIZE = 12 * MB
 
 const datetimeFormatter = new Intl.DateTimeFormat('tr-TR')
+
+const convertDatetime = (iso) => {
+  const date = new Date(iso)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+const CustomizedSelectForFormik = ({ children, form, field, label }) => {
+  const { name, value } = field
+  const { setFieldValue } = form
+
+  return (
+    <MuiSelect
+      name={name}
+      value={value}
+      label={label}
+      onChange={(e) => {
+        setFieldValue(name, e.target.value)
+      }}
+      color="secondary"
+    >
+      {children}
+    </MuiSelect>
+  )
+}
 
 const customerValidationSchema = yup.object({
   Phone1: yup
@@ -95,8 +135,33 @@ function AdForm({
   const [promoteModal, setPromoteModal] = useState(false)
   const [promotions, setPromotions] = useState([])
   const [isPromotionsLoading, setIsPromotionsLoading] = useState(false)
+  const [promotionInformalData, setPromotionInformalData] = useState(null)
+  const [informalPromoteModalOpen, setInformalPromoteModalOpen] =
+    useState(false)
+  const [selectedAssetId, setSelectedAssetId] = useState(null)
+  const [pendingRowApproval, setPendingRowApproval] = useState(null)
+  const [promotionModalOpen, setPromotionModalOpen] = useState(false)
+  const [promotionModalType, setPromotionModalType] = useState(null)
+  const [promotionModalEditFormState, setPromotionModalEditFormState] =
+    useState(null)
   //const [isAssetAccepted, setIsAssetAccepted] = useState(false)
   const fileSelecterRef = useRef(null)
+
+  const getInformalPromoteData = async (promotionId) => {
+    try {
+      const { data } = await axios.get(
+        `https://m.dnsn.com.tr/advertisements/promotion/${promotionId}/check-activation`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+          }
+        }
+      )
+      return data
+    } catch (e) {
+      console.error('Error while getting informal promote modal data:', e)
+    }
+  }
 
   const item = initialValues ?? response
 
@@ -179,7 +244,6 @@ function AdForm({
           setFiles((prevFiles) => (prevFiles ? prevFiles.concat(file) : [file]))
         }
       } else {
-        console.log(file.size)
         if (file.size <= MAX_AD_VIDEO_SIZE) {
           setFiles((prevFiles) => (prevFiles ? prevFiles.concat(file) : [file]))
         }
@@ -238,6 +302,15 @@ function AdForm({
     .string()
     .required('Bu alanın doldurulması zorunludur')
 
+  const promoterValidationSchema = yup.object({
+    level: yup
+      .number()
+      .oneOf([1, 2, 3], 'Şu paketlerden birini seçebilirsiniz: 1,2,3')
+      .required('Zorunlu alan!'),
+    start_date: yup.date().required('Zorunlu alan!'),
+    end_date: yup.date().required('Zorunlu alan!')
+  })
+
   const validationSchema = yup.object().shape({
     AdTitle: validationRule,
     IsActive: validationRule,
@@ -275,10 +348,13 @@ function AdForm({
 
   const closePromoteModal = () => {
     setPromoteModal(false)
+    setSelectedAssetId(null)
+    setPromotions([])
   }
 
-  const openPromoteMedal = (item) => {
-    getPromotions(item.AssetId)
+  const openPromoteMedal = ({ AssetId }) => {
+    getPromotions(AssetId)
+    setSelectedAssetId(AssetId)
     setPromoteModal(true)
   }
 
@@ -302,13 +378,328 @@ function AdForm({
     }
   }
 
+  const handlePromoteRowStatusChangeConfirmation = async (row) => {
+    try {
+      if (!row.is_active) {
+        const data = await getInformalPromoteData(row.id)
+        if (data.show_confirmation_modal) {
+          setInformalPromoteModalOpen(true)
+          setPromotionInformalData(data.active_promotion)
+          setPendingRowApproval(row)
+          return
+        }
+      }
+      handlePromotionStatusChange(row.id, row.is_active)
+    } catch (e) {
+      console.error(
+        'An error occurred while initializing the promotion row edit modal:',
+        e
+      )
+    }
+  }
+
+  const handleInformalPromoteModalClose = () => {
+    setInformalPromoteModalOpen(false)
+    setPromotionInformalData(null)
+    setPendingRowApproval(null)
+  }
+
+  const onPromotionModalOpen = (type, initialValues) => {
+    setPromotionModalOpen(true)
+    setPromotionModalType(type)
+    if (type === 'edit') {
+      setPromotionModalEditFormState(initialValues)
+    }
+  }
+
+  const handlePromotionModalClose = () => {
+    setPromotionModalOpen(false)
+    setPromotionModalType(null)
+  }
+
+  const handlePromotionStatusChange = async (id, isActive) => {
+    try {
+      if (isActive) {
+        const { data } = await axios.put(
+          `https://m.dnsn.com.tr/advertisements/promotion/${id}/stop`,
+          undefined,
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+            }
+          }
+        )
+        toast.success(data.message)
+        return
+      }
+      const { data } = await axios.post(
+        `https://m.dnsn.com.tr/advertisements/promotion/${id}/start`,
+        undefined,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('apiToken-v2')}`
+          }
+        }
+      )
+      toast.success(data.message)
+    } catch (e) {
+      console.error(e)
+    } finally {
+      getPromotions(selectedAssetId)
+    }
+  }
+
+  const hasActivePromotion = Boolean(
+    promotions.find((promotion) => promotion.is_active)
+  )
+
   return (
     <>
-      <Modal onClose={closePromoteModal} open={promoteModal} width={950}>
+      <Modal
+        open={promotionModalOpen}
+        onClose={handlePromotionModalClose}
+        closeButton
+      >
+        <Modal.Header>
+          <Text h5>
+            {promotionModalType === 'new'
+              ? 'Yeni Öne Çıkarma Ayarla'
+              : 'Öne Çıkarmayı Ayarla'}
+          </Text>
+        </Modal.Header>
+        <Modal.Body>
+          <Formik
+            initialValues={
+              promotionModalType === 'new'
+                ? { level: 1, start_date: null, end_date: null }
+                : promotionModalEditFormState
+            }
+            validationSchema={promoterValidationSchema}
+            onSubmit={async (values, { setSubmitting, resetForm }) => {
+              setSubmitting(true)
+
+              if (promotionModalType === 'new') {
+                try {
+                  const { data } = await axios.post(
+                    'https://m.dnsn.com.tr/advertisements/promote/:id',
+                    values,
+                    {
+                      headers: {
+                        Authorization: `Bearer ${localStorage.getItem(
+                          'apiToken-v2'
+                        )}`
+                      }
+                    }
+                  )
+                  toast.success(data.message)
+                  resetForm()
+                  handlePromotionModalClose()
+                } catch (error) {
+                  console.error(error)
+                }
+              } else {
+                const { id, ...payload } = values
+                try {
+                  const { data } = await axios.put(
+                    `https://m.dnsn.com.tr/advertisements/promotion/${id}`,
+                    payload,
+                    {
+                      headers: {
+                        Authorization: `Bearer ${localStorage.getItem(
+                          'apiToken-v2'
+                        )}`
+                      }
+                    }
+                  )
+                  toast.success(data.message)
+                  getPromotions(selectedAssetId)
+                  resetForm()
+                  handlePromotionModalClose()
+                } catch (error) {
+                  console.error(error)
+                }
+              }
+              setSubmitting(false)
+            }}
+          >
+            <Form className="flex flex-col gap-4">
+              <div>
+                <FormControl color="secondary" fullWidth>
+                  <InputLabel>Paket Seçin</InputLabel>
+                  <Field
+                    name="level"
+                    component={CustomizedSelectForFormik}
+                    label="Paket Seçin"
+                  >
+                    <MenuItem value={1}>1</MenuItem>
+                    <MenuItem value={2}>2</MenuItem>
+                    <MenuItem value={3}>3</MenuItem>
+                  </Field>
+                </FormControl>
+                <small className="block text-red-500 mt-2 px-3">
+                  <ErrorMessage name="level" />
+                </small>
+              </div>
+              <div>
+                <Field
+                  type="date"
+                  name="start_date"
+                  as={Input}
+                  label="Başlangıç Tarihi"
+                  fullWidth
+                />
+                <small className="block text-red-500 mt-2 px-3">
+                  <ErrorMessage name="start_date" />
+                </small>
+              </div>
+              <div>
+                <Field
+                  type="date"
+                  name="end_date"
+                  as={Input}
+                  label="Bitiş Tarihi"
+                  fullWidth
+                />
+                <small className="block text-red-500 mt-2 px-3">
+                  <ErrorMessage name="end_date" />
+                </small>
+              </div>
+
+              <Button type="submit" color="secondary" className="w-full">
+                Gönder
+              </Button>
+            </Form>
+          </Formik>
+        </Modal.Body>
+      </Modal>
+      <Modal
+        open={informalPromoteModalOpen}
+        onClose={handleInformalPromoteModalClose}
+        width={800}
+      >
+        <Modal.Header>
+          <Text h5>Öne çıkarmayı aktif etmek üzeresiniz</Text>
+        </Modal.Header>
+        <Modal.Body className="pt-10">
+          {promotionInformalData ? (
+            <Card>
+              <Card.Header>
+                <Text className="mb-0" h6>
+                  # {promotionInformalData.id} nolu öne çıkarma
+                </Text>
+              </Card.Header>
+              <Card.Body>
+                <Table>
+                  <Table.Header>
+                    <Table.Column>#</Table.Column>
+                    <Table.Column>Paket Numarası</Table.Column>
+                    <Table.Column>Başlangıç Zamanı</Table.Column>
+                    <Table.Column>Bitiş Zamanı</Table.Column>
+                    <Table.Column>Durum</Table.Column>
+                    <Table.Column>Düzenlenme Tarihi</Table.Column>
+                    <Table.Column>Oluşturulma Tarihi</Table.Column>
+                  </Table.Header>
+                  <Table.Body>
+                    <Table.Row>
+                      <Table.Cell>{promotionInformalData.id}</Table.Cell>
+                      <Table.Cell>
+                        <p className="text-center">
+                          {promotionInformalData.promotion_level}
+                        </p>
+                      </Table.Cell>
+                      <Table.Cell>
+                        {datetimeFormatter.format(
+                          new Date(promotionInformalData.start_date)
+                        )}
+                      </Table.Cell>
+                      <Table.Cell>
+                        {datetimeFormatter.format(
+                          new Date(promotionInformalData.end_date)
+                        )}
+                      </Table.Cell>
+                      <Table.Cell>
+                        {promotionInformalData.is_active ? (
+                          <Badge color="success">Aktif</Badge>
+                        ) : (
+                          <Badge color="error">Pasif</Badge>
+                        )}
+                      </Table.Cell>
+                      <Table.Cell>
+                        {promotionInformalData.updated_at
+                          ? datetimeFormatter.format(
+                              new Date(promotionInformalData.updated_at)
+                            )
+                          : '-'}
+                      </Table.Cell>
+                      <Table.Cell>
+                        {datetimeFormatter.format(
+                          new Date(promotionInformalData.created_at)
+                        )}
+                      </Table.Cell>
+                    </Table.Row>
+                  </Table.Body>
+                </Table>
+              </Card.Body>
+            </Card>
+          ) : null}
+          <Text p>
+            Geçerli öne çıkarmayı aktif hale getirdiğinizde, daha önce aktif
+            ettiğiniz öne çıkarma pasif olacaktır.
+          </Text>
+        </Modal.Body>
+        <Modal.Footer>
+          <div className="grid grid-cols-2 gap-4 w-full">
+            <Button
+              color="error"
+              size="md"
+              onPress={handleInformalPromoteModalClose}
+              light
+            >
+              Vazgeç
+            </Button>
+            <Button
+              color="secondary"
+              size="md"
+              onPress={async () => {
+                console.log(promotionInformalData)
+                await handlePromotionStatusChange(
+                  pendingRowApproval.id,
+                  pendingRowApproval.is_active
+                )
+                handleInformalPromoteModalClose()
+              }}
+            >
+              Onayla
+            </Button>
+          </div>
+        </Modal.Footer>
+      </Modal>
+      <Modal
+        onClose={closePromoteModal}
+        open={promoteModal}
+        width={950}
+        closeButton
+      >
         <Modal.Header>
           <Text h3>İçeriği Öne Çıkarın</Text>
         </Modal.Header>
         <Modal.Body>
+          <div className="flex w-full justify-end">
+            <Button
+              color="secondary"
+              className="max-w-fit"
+              onClick={() => onPromotionModalOpen('new')}
+              disabled={hasActivePromotion}
+            >
+              Yeni Öne Çıkarma
+            </Button>
+          </div>
+          {hasActivePromotion && (
+            <Alert color="warning">
+              Yeni bir öne çıkarma oluşturmak için bu reklam içeriği özelinde
+              herhangi aktif bir öne çıkarma eylemi bulunmaması gerekmektedir.
+            </Alert>
+          )}
           {isPromotionsLoading ? (
             <Loading color="secondary">Lütfen bekleyin..</Loading>
           ) : (
@@ -327,7 +718,9 @@ function AdForm({
                 {(item) => (
                   <Table.Row key={item.id}>
                     <Table.Cell>{item.id}</Table.Cell>
-                    <Table.Cell>{item.promotion_level}</Table.Cell>
+                    <Table.Cell>
+                      <p className="text-center">{item.promotion_level}</p>
+                    </Table.Cell>
                     <Table.Cell>
                       {datetimeFormatter.format(new Date(item.start_date))}
                     </Table.Cell>
@@ -335,10 +728,11 @@ function AdForm({
                       {datetimeFormatter.format(new Date(item.end_date))}
                     </Table.Cell>
                     <Table.Cell>
-                      <Chip
-                        color={item.is_active ? 'success' : 'error'}
-                        label={item.is_active ? 'Aktif' : 'Pasif'}
-                      />
+                      {item.is_active ? (
+                        <Badge color="success">Aktif</Badge>
+                      ) : (
+                        <Badge color="error">Pasif</Badge>
+                      )}
                     </Table.Cell>
                     <Table.Cell>
                       {item.updated_at
@@ -353,8 +747,23 @@ function AdForm({
                         <div
                           className={`table-actions text-center color-onhover mx-auto cursor-default flex gap-2 w-max px-4 border-solid border transition-all border-gray-300 hover:bg-[#f1f3f5] h-full rounded-lg items-center justify-center py-2`}
                         >
-                          <TbTrash
+                          <TbEdit
                             className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                            onClick={() =>
+                              onPromotionModalOpen('edit', {
+                                id: item.id,
+                                level: item.promotion_level,
+                                start_date: convertDatetime(item.start_date),
+                                end_date: convertDatetime(item.end_date)
+                              })
+                            }
+                          />
+                          <RxSwitch
+                            className={`cursor-pointer inline-block transition-all text-slate-400 hover:text-blue-500 hover:scale-125 ${s['scale-onhover']}`}
+                            onClick={() =>
+                              handlePromoteRowStatusChangeConfirmation(item)
+                            }
+                            size={18}
                           />
                         </div>
                       </div>
@@ -362,6 +771,13 @@ function AdForm({
                   </Table.Row>
                 )}
               </Table.Body>
+              <Table.Pagination
+                shadow
+                noMargin
+                align="center"
+                color="secondary"
+                rowsPerPage={4}
+              />
             </Table>
           )}
         </Modal.Body>
